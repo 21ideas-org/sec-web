@@ -17,21 +17,58 @@ test('case and whitespace variants of the same product share one label', () => {
 test('brand hardware-wallet spellings merge into the brand', () => {
   assert.equal(productLabel('ledger hardware wallet'), 'Ledger');
   assert.equal(productLabel('Ledger'), 'Ledger');
+  assert.equal(productLabel('ledger signer'), 'Ledger');
   assert.equal(productLabel('keystone hardware wallet'), 'Keystone');
+  assert.equal(productLabel('keystone'), 'Keystone');
   assert.equal(productLabel('passport hardware wallet'), 'Passport');
+  assert.equal(productLabel('passport'), 'Passport');
+  assert.equal(productLabel('trezor hardware wallet'), 'Trezor');
 });
 
 test('distinct sub-products stay distinct, only casing is corrected', () => {
   assert.equal(productLabel('btcpay server docker'), 'BTCPay Server Docker');
   assert.equal(productLabel('coldcard firmware'), 'Coldcard firmware');
-  assert.equal(productLabel('ledger signer'), 'Ledger signer');
   assert.equal(productLabel('elements range proof'), 'Elements range proof');
+  assert.equal(productLabel('trezor suite'), 'Trezor Suite');
 });
 
-test('Liquid spellings share one label', () => {
+test('reviewed names for the same software share a display label', () => {
+  for (const [first, second, expected] of [
+    ['bisq2', 'bisq 2', 'Bisq 2'],
+    ['liana', 'liana wallet', 'Liana'],
+    ['gdk', 'blockstream gdk', 'Blockstream GDK'],
+    ['blink mobile', 'blink mobile wallet', 'Blink mobile wallet'],
+  ]) {
+    assert.equal(productLabel(first), expected);
+    assert.equal(productLabel(second), expected);
+  }
+  assert.equal(productLabel('bisq'), 'Bisq');
+  assert.equal(productLabel('blink wallet'), 'Blink Wallet');
+});
+
+test('reviewed brand names appear once when the vendor repeats the product', () => {
+  for (const [raw, vendor, expected] of [
+    ['alby hub', 'Alby Hub', 'Alby Hub'],
+    ['blitz wallet', 'Blitz Wallet', 'Blitz Wallet'],
+    ['blockstream', 'Blockstream', 'Blockstream'],
+    ['bluewallet', 'BlueWallet', 'BlueWallet'],
+    ['coinos', 'Coinos', 'Coinos'],
+    ['lnbits', 'LNBits', 'LNbits'],
+    ['seedsigner', 'SeedSigner', 'SeedSigner'],
+    ['wasabi wallet', 'Wasabi Wallet', 'Wasabi Wallet'],
+    ['zeus', 'Zeus', 'ZEUS'],
+  ]) {
+    assert.equal(productSubject(raw, vendor), expected);
+  }
+  assert.equal(productSubject('lnbits', 'Umbrel'), 'LNbits · Umbrel');
+});
+
+test('Liquid Network aliases share a label while Elements and the combined label stay distinct', () => {
   assert.equal(productLabel('liquid network'), 'Liquid Network');
-  assert.equal(productLabel('liquid network (elements)'), 'Liquid Network');
   assert.equal(productLabel('liquid sidechain'), 'Liquid Network');
+  assert.equal(productLabel('liquid network (elements)'), 'Liquid Network');
+  assert.equal(productLabel('elements'), 'Elements');
+  assert.equal(productLabel('elements / liquid network'), 'Elements / Liquid Network');
 });
 
 test('unknown values, package names and typosquats pass through unchanged', () => {
@@ -63,9 +100,17 @@ test('vendor duplicates share one label, other vendors are unchanged', () => {
 test('subject line omits a vendor that names the same thing as the product', () => {
   assert.equal(productSubject('core lightning', 'Core Lightning (CLN)'), 'Core Lightning');
   assert.equal(productSubject('Core Lightning', 'Core Lightning'), 'Core Lightning');
+  assert.equal(productSubject('ledger hardware wallet', 'LEDGER'), 'Ledger');
+  assert.equal(productSubject('start9', 'Start9 / StartOS'), 'start9');
   assert.equal(productSubject('startos', 'Start9 / StartOS'), 'StartOS · Start9');
   assert.equal(productSubject('btcpay server', 'GitHub Advisory Database'), 'BTCPay Server · GitHub Advisory Database');
   assert.equal(productSubject(undefined, 'Bisq'), 'Bisq');
   assert.equal(productSubject('bisq', undefined), 'Bisq');
   assert.equal(productSubject(undefined, undefined), '');
+});
+
+test('unknown product and vendor labels must match exactly to share a subject', () => {
+  assert.equal(productSubject('example-cli', 'Example-CLI'), 'example-cli · Example-CLI');
+  assert.equal(productSubject('Example  Labs', 'Example Labs'), 'Example  Labs · Example Labs');
+  assert.equal(productSubject('example-cli', 'example-cli'), 'example-cli');
 });
