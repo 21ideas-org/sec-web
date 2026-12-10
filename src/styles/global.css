@@ -481,7 +481,7 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
 .prose blockquote { margin: 0 0 16px; padding-left: 16px; border-left: 3px solid var(--hair); color: var(--mut); }
 
 .action { margin: 24px 0 28px; padding: 16px 18px 16px 22px; }
-/* Ключ командной строки целиком, без переноса по собственному дефису (`keepFlags`). */
+/* Ключ командной строки целиком, без переноса по собственному дефису (`incidentProse`). */
 .nb { white-space: nowrap; }
 .action p { margin: 8px 0 0; }
 

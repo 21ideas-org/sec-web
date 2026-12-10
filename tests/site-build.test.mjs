@@ -1749,3 +1749,26 @@ test('the Russian and English source catalogs link to the same monitored sources
     assert.ok(!urls.some((url) => url.startsWith('https://github.com/coinos/')));
   });
 });
+
+test('BTCPay 2.5.0 dotted library name renders as code on the incident page', async () => {
+  await withTemporaryDirectory(async directory => {
+    const site = join(directory, 'site');
+    await copySite(site, { emptyEnglishIncidents: true, russianIncidentIds: new Set() });
+    const slug = 'btcpay-2026-12-10-security-alert';
+    const library = 'BTCPayServer.Lightning';
+    const release = 'https://github.com/btcpayserver/btcpayserver/releases/tag/v2.5.0';
+    await writeFile(join(site, 'src/content/incidents', slug + '.md'), [
+      '---', 'title: ' + library + ' и BTCPay Server', 'description: В релизе 2.5.0 учтены исправления для ' + library + '.',
+      'action: Обновите BTCPay Server.', 'pubDate: 2026-12-10T15:11:15Z', 'audience: [merchant_infra]',
+      'vendor: BTCPay Server', 'product: ' + library, 'statusTags: []', 'hijacked: false', 'unsafeInstruction: false',
+      'incidentKey: btcpay-release', 'links:', '  - label: github.com', '    url: ' + release, '---', '',
+    ].join('\n'));
+    const build = buildSite(site);
+    assert.equal(build.status, 0, build.stderr || build.stdout);
+    const html = await text(join(site, 'dist/incidents', slug, 'index.html'));
+    assert.match(html, /<h1[^>]*><code>BTCPayServer\.Lightning<\/code> и BTCPay Server<\/h1>/);
+    assert.ok(html.includes('для <code>' + library + '</code>.'));
+    assert.ok(html.includes('href="' + release + '"'));
+    assert.doesNotMatch(html, /href="[^"]*BTCPayServer\.Lightning/i);
+  });
+});
