@@ -1,4 +1,5 @@
 ---
+import { productSubject } from '../../product.ts';
 import { render } from 'astro:content';
 import Audience from '../../components/Audience.astro';
 import IncidentCta from '../../components/IncidentCta.astro';
@@ -36,7 +37,7 @@ const date = dateLong(d.pubDate);
 // Продукт и вендор — надзаголовком. В треде из семи постов про Core Lightning
 // заголовки похожи, а «кто это сказал» различает их сразу. Вендор опускается,
 // когда совпадает с продуктом: «Core Lightning · Core Lightning» — не строка.
-const subject = [d.product, d.vendor !== d.product ? d.vendor : null].filter(Boolean).join(' · ');
+const subject = productSubject(d.product, d.vendor);
 const urgency = displayUrgency(d);
 const sourceLinks = displaySourceLinks(d.links, d);
 ---
