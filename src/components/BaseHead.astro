@@ -44,6 +44,7 @@ const counterpartLocale = locale === 'ru' ? 'en' : 'ru';
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 {rssUrl && <link rel="alternate" type="application/rss+xml" title={rssTitle} href={new URL(rssUrl, SITE_URL)} />}
+{rssUrl && <link rel="alternate" type="application/feed+json" title={rssTitle} href={new URL(locale === 'ru' ? '/feed.json' : '/en/feed.json', SITE_URL)} />}
 {
   counterpartUrl && (
     <>
