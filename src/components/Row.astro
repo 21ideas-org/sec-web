@@ -1,7 +1,7 @@
 ---
 import Audience from './Audience.astro';
 import Urgency from './Urgency.astro';
-import { dateShort, type Incident } from '../lib.ts';
+import { incidentProse, dateShort, type Incident } from '../lib.ts';
 import { displayUrgency } from '../status.ts';
 import { postAudienceIds } from '../audience-filter.ts';
 interface Props { entry: Incident; }
@@ -21,9 +21,9 @@ const audience = d.external ? [] : postAudienceIds(d.audience);
       {/* Апдейт треда помечен в ленте: без метки семь постов одной аварии Core
           Lightning читаются как семь инцидентов, то есть как шум. */}
       {d.parent && <span class="upd" title="апдейт треда">↳</span>}
-      {href ? <a href={href} rel={d.external ? 'noopener' : undefined}>{d.title}</a> : d.title}
+      {href ? <a href={href} rel={d.external ? 'noopener' : undefined} set:html={incidentProse(d.title)} /> : d.title}
     </div>
-    {d.description && <div class="de">{d.description}</div>}
+    {d.description && <div class="de" set:html={incidentProse(d.description)} />}
     {/* Тот же бейдж-ссылка, что на карточке и на странице инцидента: читатель
         уходит в отфильтрованную ленту прямо из строки. */}
     {!d.external && d.audience.length > 0 && (

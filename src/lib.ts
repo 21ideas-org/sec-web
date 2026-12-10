@@ -41,21 +41,15 @@ export const dateLongEn = (d: Date) =>
 const escapeHtml = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/**
- * Не дать ключу командной строки разорваться по собственному дефису.
- *
- * ⚠️ Перенос после дефиса законен по правилам набора, и на выдуманном контенте это
- * было незаметно. На настоящем — в строке «Что делать» поста Blockstream — `--offline`
- * встал как `--` в конце строки и `offline` в начале следующей. Это единственная
- * команда, которую читатель должен выполнить дословно, и разорванный ключ учит
- * набирать его неправильно.
- *
- * ⚠️ Текст поста при этом НЕ меняется: правится только перенос на показе. Тот же
- * приём и по той же причине, по какой бот заворачивает имена пакетов в `<code>`
- * (`lib/render.ts`, `markPackages`) — типографика ключа это часть его смысла.
- */
-export function keepFlags(text: string): string {
-  return escapeHtml(text).replace(
+/** Incident fields are plain text vetted by the producer. Preserve their spelling
+ * and escape each chunk before adding presentation markup; links are separate. */
+export function incidentProse(text: string): string {
+  const html = text.replace(/\S+/gu, chunk => {
+    const name = /^([([{"'`«“‘*]*)([\p{L}\p{N}_][\p{L}\p{M}\p{N}_-]*(?:\.[\p{L}\p{N}_][\p{L}\p{M}\p{N}_-]*)+)([)\]}"'`»”’,;:!?*.]*)$/u.exec(chunk);
+    if (!name || /^\p{N}+\./u.test(name[2]!) || !/\.[\p{N}_-]*\p{L}/u.test(name[2]!) || /^www\./iu.test(name[2]!)) return escapeHtml(chunk);
+    return escapeHtml(name[1]!) + '<code>' + escapeHtml(name[2]!) + '</code>' + escapeHtml(name[3]!);
+  });
+  return html.replace(
     /(^|[\s(«"„])(--?[a-zA-Z][\w-]*)/gu,
     (_m, before: string, flag: string) => `${before}<span class="nb">${flag}</span>`,
   );

@@ -5,7 +5,7 @@ import Counter from '../components/Counter.astro';
 import Row from '../components/Row.astro';
 import Urgency from '../components/Urgency.astro';
 import { SITE_NAME, SITE_DESCRIPTION, TELEGRAM_URL } from '../consts.ts';
-import { allIncidents, own, archive, counterAnchor, dateShort, stats } from '../lib.ts';
+import { incidentProse, allIncidents, own, archive, counterAnchor, dateShort, stats } from '../lib.ts';
 import { displayUrgency, urgencyAccent } from '../status.ts';
 
 const list = await allIncidents();
@@ -43,8 +43,8 @@ const latestUrgency = latest ? displayUrgency(latest.data) : [];
             <Audience values={latest.data.audience} />
             <span class="aud when">{latestDate}</span>
           </div>
-          <h2><a href={`/incidents/${latest.id}/`}>{latest.data.title}</a></h2>
-          <p>{latest.data.description}</p>
+          <h2><a href={`/incidents/${latest.id}/`} set:html={incidentProse(latest.data.title)} /></h2>
+          <p set:html={incidentProse(latest.data.description)} />
           <a class="go" href={`/incidents/${latest.id}/`}>Подробности</a>
         </article>
       </section>
