@@ -2,7 +2,7 @@ import { instructionWarning } from '../../instruction-safety.ts';
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_NAME } from '../../consts.ts';
-import { allEnIncidents } from '../../lib.ts';
+import { incidentProse, plainIncidentProse, allEnIncidents } from '../../lib.ts';
 import { displayUrgency } from '../../status.ts';
 import { displayAudience } from '../../audience.ts';
 import { displaySourceLinks } from '../../source-links.ts';
@@ -17,8 +17,8 @@ function content(entry: EnIncident): string {
   return [
     d.unsafeInstruction && `<p><strong>${esc(warning.title)}</strong><br>${esc(warning.action)}</p>`,
     d.hijacked && `<p><strong>The official ${esc(d.vendor ?? 'vendor')} account appears to be compromised.</strong><br>Do not follow links from its posts or enter your seed anywhere.</p>`,
-    d.description && `<p>${esc(d.description)}</p>`,
-    d.action && `<p><strong>Actions to take:</strong> ${esc(d.action)}</p>`,
+    d.description && `<p>${incidentProse(d.description)}</p>`,
+    d.action && `<p><strong>Actions to take:</strong> ${incidentProse(d.action)}</p>`,
     links.length === 1 && `<p><strong>Source:</strong> <a href="${esc(links[0]!.url)}">${esc(links[0]!.label)}</a></p>`,
     links.length > 1 && `<p><strong>Sources:</strong></p><ul>${links.map((link) => `<li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`).join('')}</ul>`,
   ].filter(Boolean).join('\n');
@@ -31,8 +31,8 @@ export async function GET(context: APIContext) {
     description: 'Bitcoin security alerts in English.',
     site: new URL('/en/', context.site!),
     items: posts.map((entry) => ({
-      title: entry.data.title,
-      description: entry.data.description,
+      title: plainIncidentProse(entry.data.title),
+      description: plainIncidentProse(entry.data.description),
       pubDate: entry.data.enPublishedAt,
       link: `/en/incidents/${entry.id}/`,
       content: content(entry),
