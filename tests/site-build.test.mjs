@@ -364,6 +364,38 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
   });
 });
 
+test('both locale incident pages render normalized product and vendor subjects', async () => {
+  const subjects = [
+    ['ledger-2026-10-13-security-alert', 'Ledger'],
+    ['bisq-2026-11-05-security-alert-upd', 'Bisq 2 · Bisq'],
+    ['liana-2026-09-15-security-alert', 'Liana · Liana / Wizardsardine'],
+    ['blockstream-green-2026-11-18-security-alert', 'Blockstream GDK · Blockstream'],
+    ['blink-2026-11-20-security-alert', 'Blink mobile wallet · Blink Wallet'],
+    ['bluewallet-2026-11-30-security-alert', 'BlueWallet'],
+    ['seedsigner-2026-10-30-security-alert', 'Trezor · SeedSigner'],
+    ['trezor-2026-10-30-security-alert', 'Trezor · Trezor / SatoshiLabs'],
+    ['keystone-2026-10-30-security-alert', 'Keystone'],
+    ['keystone-2026-11-05-security-alert', 'Keystone'],
+    ['seedsigner-2026-10-26-security-alert', 'Passport · SeedSigner'],
+    ['passport-2026-11-23-security-alert', 'Passport · Foundation Devices / Passport'],
+    ['mempool-2026-09-08-security-alert', 'Liquid Network · mempool.space'],
+    ['aqua-2026-09-17-security-alert', 'Elements · Aqua Wallet'],
+    ['blockstream-blog-2026-09-09-security-alert', 'Elements / Liquid Network · Blockstream'],
+  ];
+  await withTemporaryDirectory(async (directory) => {
+    const site = join(directory, 'site');
+    await copySite(site);
+    const build = buildSite(site);
+    assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
+    for (const locale of ['', 'en']) {
+      for (const [slug, subject] of subjects) {
+        const page = await text(join(site, 'dist', locale, 'incidents', slug, 'index.html'));
+        assert.ok(page.includes(`<div class="eyebrow">${subject}</div>`), `${locale || 'ru'}/${slug}: ${subject}`);
+      }
+    }
+  });
+});
+
 test('source display semantics are shared by incident pages and RSS', async () => {
   const cases = [
     {
