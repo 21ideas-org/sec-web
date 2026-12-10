@@ -94,8 +94,16 @@ export async function allEnArchive(): Promise<EnArchiveEntry[]> {
   return entries.sort(byDateDesc);
 }
 
-/** Собственные публикации сайта: имеют страницу и входят в RSS. */
+/** Собственные публикации сайта с постоянной страницей. */
 export const own = (list: Incident[]) => list.filter((e) => !e.data.external);
+
+/** Русская подписка включает последние 50 отдельных публикаций, в том числе апдейты. */
+export async function ruSubscriptionPosts(): Promise<Incident[]> {
+  const posts = own(await allIncidents());
+  return posts.sort((a, b) =>
+    byDateDesc(a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  ).slice(0, 50);
+}
 /** Хроника, которая ведётся руками. */
 export const archive = (list: Incident[]) => list.filter((e) => e.data.external);
 /** Начала тредов: апдейты считаются один раз с корнем, сироты — самостоятельно. */

@@ -22,12 +22,16 @@ export async function withTemporaryDirectory(run) {
   }
 }
 
-export async function copySite(target, { emptyEnglishIncidents = false } = {}) {
+export async function copySite(target, { emptyEnglishIncidents = false, russianIncidentIds } = {}) {
   const excluded = new Set(['.astro', '.astro-cache', '.git', 'dist', 'node_modules']);
   await cp(REPOSITORY, target, {
     recursive: true,
     filter(source) {
-      const first = relative(REPOSITORY, source).split('/')[0];
+      const path = relative(REPOSITORY, source);
+      if (russianIncidentIds && path.startsWith('src/content/incidents/') && path.endsWith('.md')) {
+        return russianIncidentIds.has(path.split('/').at(-1).slice(0, -3));
+      }
+      const first = path.split('/')[0];
       return !excluded.has(first);
     },
   });

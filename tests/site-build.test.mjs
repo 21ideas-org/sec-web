@@ -195,7 +195,7 @@ title: "Unknown status fixture"
 description: "Unknown canonical values stay neutral"
 pubDate: 2032-09-04T12:00:00.000Z
 urgency: ["#патч_есть"]
-audience: ["developers", "держатели", "holders", "разработчики", "<audience & unknown>"]
+audience: ["developers", "держатели", "holders", "разработчики", "всем", "<audience & unknown>"]
 product: "Fixture"
 vendor: "Fixture Vendor"
 exploitationStatus: "future_exploitation_state"
@@ -326,6 +326,7 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     const hijackId = 'fixture-en-hijack';
     await writeFile(join(site, 'src/content/en/incidents', `${hijackId}.md`), en.toString('utf8')
       .replace('Coldcard advisory update', 'English hijack warning')
+      .replace('  - "holders"', '  - "holders"\n  - "all"')
       .replace('"hijacked": false', '"hijacked": true')
       .replace('  - "patch_available"', '  - "patch_available"\n  - "patch_unavailable"')
       .replace('"enPublishedAt": "2026-09-06T00:04:59.000Z"', '"enPublishedAt": "2026-09-06T00:05:00.000Z"'));
@@ -352,6 +353,7 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     assert.match(rss, /<language>en<\/language>/);
     assert.match(rss, /<channel>.*<link>https:\/\/sec\.21ideas\.org\/en\/<\/link>/s);
     assert.match(rss, /<category>Hodlers<\/category>/);
+    assert.ok(rssItemFor(rss, hijackId, 'en').item.includes('<category>All — legacy category</category>'));
     assert.match(rss, /&lt;strong&gt;Actions to take:&lt;\/strong&gt;/);
     assert.doesNotMatch(rssItemFor(rss, hijackId, 'en').item, /coldcard\.com\/security/);
     assert.doesNotMatch(rssItemFor(rss, hijackId, 'en').item, /<category>Patch available<\/category>|<category>No patch available<\/category>/);
@@ -509,7 +511,8 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
   await withTemporaryDirectory(async (directory) => {
     created = directory;
     const site = join(directory, 'site');
-    await copySite(site);
+    // Keep the original dated producer bytes and their historical threads inside the RSS window.
+    await copySite(site, { russianIncidentIds: new Set([...INCIDENT_IDS, ...BACKFILL.map(([id]) => id)]) });
     const producer = await installProducer(site);
     const newProducers = [];
     for (const producerSpec of NEW_PRODUCERS) {
@@ -822,8 +825,9 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
     assert.equal(audienceRssItem.split('<category>Ходлеры</category>').length - 1, 1);
     assert.equal(audienceRssItem.split('<category>Разработчики</category>').length - 1, 1);
     assert.ok(audienceRssItem.includes('<category>&lt;audience &amp; unknown&gt;</category>'));
+    assert.ok(!audienceRssItem.includes('<category>Все — старая категория</category>'));
     const { item: legacyAudienceRss } = rssItemFor(rss, LEGACY_AUDIENCE_FIXTURE_ID);
-    assert.equal(legacyAudienceRss.split('<category>Все — старая категория</category>').length - 1, 1);
+    assert.ok(!legacyAudienceRss.includes('<category>Все — старая категория</category>'));
     const { item: updateAudienceRss } = rssItemFor(rss, UPDATE_FIXTURE_ID);
     assert.ok(updateAudienceRss.includes('<category>операторы</category>'));
     assert.ok(!updateAudienceRss.includes('<category>Операторы нод</category>'));
@@ -980,6 +984,10 @@ links: [{label: Source, url: "https://source.example/advice"}]
     const entries = [...await corpus(join(site, 'src/content/incidents')), ...await corpus(join(site, 'src/content/archive'))];
     const own = entries.filter(({ data }) => !data.external && !data.draft);
     const recentRoots = own.filter(({ data }) => !data.parent && data.pubDate.valueOf() >= Date.now() - 365 * 864e5);
+    for (const { id } of own) {
+      assert.ok(feed.includes(`href="/incidents/${id}/"`), `${id} missing from full Russian feed`);
+      assert.ok(existsSync(join(site, 'dist/incidents', id, 'index.html')), `${id} missing its page`);
+    }
     assert.ok(index.includes(`<span>за год<b>${recentRoots.length}</b></span>`));
     assert.ok(index.includes(`<span>всего<b>${own.length}</b></span>`));
     // Reject the retired status label without censoring the same words in source prose.
@@ -1086,7 +1094,7 @@ test('versioned English contract bytes stay paired with the authored Russian fix
 test('English and Russian collections isolate equal basenames and emit only real alternates', async () => {
   await withTemporaryDirectory(async (directory) => {
     const site = join(directory, 'site');
-    await copySite(site, { emptyEnglishIncidents: true });
+    await copySite(site, { emptyEnglishIncidents: true, russianIncidentIds: new Set(INCIDENT_IDS) });
     await mkdir(join(site, 'src/content/en/incidents'), { recursive: true });
 
     const ruBytes = await readFile(join(FIXTURES, 'site-generated-alert-ru-en-v1.md'));
