@@ -22,7 +22,7 @@
 ## Где читать
 
 - [Сайт](https://sec.21ideas.org) — полный текст и обновления инцидентов.
-- [RSS](https://sec.21ideas.org/rss.xml) — фид для ридеров.
+- [Русская RSS-лента](https://sec.21ideas.org/rss.xml) — последние 50 публикаций, включая обновления. [Полная история](https://sec.21ideas.org/feed/) доступна на сайте.
 - [Telegram-канал @bitcoin21sec](https://t.me/bitcoin21sec) — краткие оповещения.
 
 ## Поддержать проект

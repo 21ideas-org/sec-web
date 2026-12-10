@@ -102,5 +102,46 @@ test('empty RU incident data has no counter anchor and zero statistics', async (
     assert.ok(!index.includes('data-since='));
     assert.match(index, /за год<b>0<\/b>/);
     assert.match(index, /всего<b>0<\/b>/);
+    assert.doesNotMatch(await text(join(site, 'dist/rss.xml')), /<item>/);
+  });
+});
+
+test('RU subscriptions keep 50 individual posts with a deterministic cutoff and full HTML history', async () => {
+  await withTemporaryDirectory(async (directory) => {
+    const site = join(directory, 'site');
+    await copySite(site);
+    await emptyRussianContent(site);
+    const put = (id, date, fields) => writeIncident(site, id, date, fields);
+    const checkFeed = async (expectedIds) => {
+      buildAtFixedTime(site);
+      const xml = await text(join(site, 'dist/rss.xml'));
+      const guids = [...xml.matchAll(/<guid isPermaLink="true">([^<]+)<\/guid>/g)].map(match => match[1]);
+      assert.equal((xml.match(/<item>/g) ?? []).length, expectedIds.length);
+      assert.deepEqual(guids, expectedIds.map(id => `https://sec.21ideas.org/incidents/${id}/`));
+      for (const id of expectedIds) rssItemFor(xml, id);
+    };
+    const tieDate = '2026-01-01T00:00:00Z';
+    await put('rss-draft', '2030-01-02', 'draft: true');
+    await put('rss-external', '2030-01-01', 'external: true\nsourceUrl: https://source.invalid/external');
+    await put('rss-tie-a', tieDate);
+    await put('rss-orphan', '2026-05-02', 'parent: missing-root');
+    await put('rss-update', '2026-05-01', 'parent: rss-tie-a');
+    const recent = ['rss-orphan', 'rss-update'];
+    await checkFeed([...recent, 'rss-tie-a']);
+
+    const filler = [];
+    for (let day = 0; day < 47; day++) {
+      const id = `rss-post-${day}`;
+      await put(id, new Date(Date.UTC(2026, 1, day + 1)).toISOString());
+      filler.unshift(id);
+    }
+    await checkFeed([...recent, ...filler, 'rss-tie-a']);
+    // At equal times uppercase Z precedes lowercase a by ID, regardless of system locale.
+    await put('rss-tie-Z', tieDate);
+    await checkFeed([...recent, ...filler, 'rss-tie-Z']);
+    const root = await text(join(site, 'dist/incidents/rss-tie-a/index.html'));
+    assert.ok(root.includes('href="/incidents/rss-update/"'));
+    assert.ok((await text(join(site, 'dist/feed/index.html'))).includes('href="/incidents/rss-tie-a/"'));
+    assert.match(await text(join(site, 'dist/index.html')), /всего<b>51<\/b>/);
   });
 });

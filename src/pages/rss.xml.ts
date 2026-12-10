@@ -2,9 +2,9 @@ import { instructionWarning } from '../instruction-safety.ts';
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SITE_NAME } from '../consts.ts';
-import { allIncidents, own, type Incident } from '../lib.ts';
+import { ruSubscriptionPosts, type Incident } from '../lib.ts';
 import { displayUrgency } from '../status.ts';
-import { displayAudience } from '../audience.ts';
+import { ruRssAudienceLabels } from '../audience.ts';
 import { displaySourceLinks } from '../source-links.ts';
 
 const esc = (t: string) =>
@@ -63,7 +63,7 @@ function itemContent(e: Incident): string {
  * как свежее оповещение.
  */
 export async function GET(context: APIContext) {
-  const posts = own(await allIncidents());
+  const posts = await ruSubscriptionPosts();
   return rss({
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
@@ -74,7 +74,7 @@ export async function GET(context: APIContext) {
       pubDate: e.data.pubDate,
       link: `/incidents/${e.id}/`,
       content: itemContent(e),
-      categories: [...displayUrgency(e.data), ...displayAudience(e.data.audience).map(({ label }) => label)],
+      categories: [...displayUrgency(e.data), ...ruRssAudienceLabels(e.data.audience)],
     })),
     customData: '<language>ru</language>',
   });

@@ -42,6 +42,11 @@ const ALIASES = new Map<string, AudienceId>([
 const BROAD = new Set(['all', 'все', 'всем']);
 const BROAD_LABEL = 'Все — старая категория';
 
+/** RU RSS omits the historical broad aliases while preserving other literal audiences. */
+export function ruRssAudienceLabels(values: readonly string[]): string[] {
+  return displayAudience(values.filter(value => !BROAD.has(value))).map(({ label }) => label);
+}
+
 /**
  * The single normalization point: a canonical ID for a stored post value OR for a
  * query value. No page or browser script may keep a second dictionary or parser —
