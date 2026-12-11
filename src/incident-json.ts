@@ -7,7 +7,7 @@ import { supportedStatusTags } from './status.ts';
 
 /** Legacy content accepts a wider range of URLs than the public JSON contract. */
 function isPublicSource({ url }: SourceLink): boolean {
-  if (!/^https?:\/\/[^/\\?#\s]+/i.test(url) || /[\\\s]/u.test(url)) return false;
+  if (!/^https?:\/\/[^/\\?#\s]+/i.test(url) || /[\\\s\x00-\x1f\x7f]/u.test(url)) return false;
   const parsed = URL.parse(url);
   return parsed !== null && !parsed.username && !parsed.password;
 }
