@@ -1,11 +1,11 @@
 ---
-import { productSubject } from '../../../product.ts';
+import { productLabel, productSubject } from '../../../product.ts';
 import InstructionWarning from '../../../components/InstructionWarning.astro';
 import Base from '../../../layouts/Base.astro';
 import Audience from '../../../components/Audience.astro';
 import Urgency from '../../../components/Urgency.astro';
 import { enIncidentGroups } from '../../../en-incidents.ts';
-import { allEnIncidents, allIncidents, dateDayEn, dateLongEn, keepFlags, own } from '../../../lib.ts';
+import { allEnIncidents, allIncidents, dateDayEn, dateLongEn, incidentProse, own } from '../../../lib.ts';
 import { displaySourceLinks } from '../../../source-links.ts';
 import { displayUrgency } from '../../../status.ts';
 
@@ -38,6 +38,7 @@ const historyUrl = group.hasEnglishRoot
 const historyLabel = group.hasEnglishRoot
   ? (root?.data.title ?? 'Incident history')
   : 'Russian incident history';
+const product = productLabel(d.product) ?? '';
 const subject = productSubject(d.product, d.vendor);
 const sourceLinks = displaySourceLinks(d.links, d);
 const urgency = displayUrgency(d, 'en');
@@ -56,17 +57,17 @@ const urgency = displayUrgency(d, 'en');
     data-incident-root={group.rootSlug}
     data-incident-date={group.date.toISOString()}
   >
-    {subject && <div class="eyebrow">{subject}</div>}
+    {subject && <div class="eyebrow"><Fragment set:html={incidentProse(product)} />{subject.slice(product.length)}</div>}
     <div class="tags"><Urgency tags={urgency} /><Audience values={d.audience} locale="en" /><span class="aud when">{dateLongEn(d.pubDate)}</span></div>
     {
       isUpdate && (
         <p class="up-of">
-          Update to incident{historyUrl ? <>: <a href={historyUrl}>{historyLabel}</a></> : '.'}
+          Update to incident{historyUrl ? <>: <a href={historyUrl} set:html={incidentProse(historyLabel)} /></> : '.'}
         </p>
       )
     }
-    <h1 set:html={keepFlags(d.title)} />
-    {d.description && <p set:html={keepFlags(d.description)} />}
+    <h1 set:html={incidentProse(d.title)} />
+    {d.description && <p set:html={incidentProse(d.description)} />}
 
     {d.unsafeInstruction && <InstructionWarning vendor={d.vendor} locale="en" />}
 
@@ -83,7 +84,7 @@ const urgency = displayUrgency(d, 'en');
       d.action && (
         <div class="action panel">
           <div class="k">Actions to take</div>
-          <p set:html={keepFlags(d.action)} />
+          <p set:html={incidentProse(d.action)} />
         </div>
       )
     }
@@ -112,8 +113,8 @@ const urgency = displayUrgency(d, 'en');
               <li aria-current={post.id === entry.id ? 'true' : undefined}>
                 <span class="dt">{dateDayEn(post.data.pubDate)}</span>
                 {post.id === entry.id
-                  ? <span class="self">{post.data.title}</span>
-                  : <a href={`/en/incidents/${post.id}/`}>{post.data.title}</a>}
+                  ? <span class="self" set:html={incidentProse(post.data.title)} />
+                  : <a href={`/en/incidents/${post.id}/`} set:html={incidentProse(post.data.title)} />}
               </li>
             ))}
           </ol>

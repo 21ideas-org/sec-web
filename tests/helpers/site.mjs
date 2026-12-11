@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 // Use the same parser as Astro's content loader, from its locked dependency tree.
 import { parseFrontmatter } from '@astrojs/internal-helpers/frontmatter';
 import { z } from 'astro/zod';
+import { XMLParser } from 'fast-xml-parser';
 
 /** Shared isolated-harness plumbing: no network and no neighboring checkout. */
 export const TESTS = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -117,4 +118,16 @@ export function rowAudiences(row) {
   const match = row.match(/^ data-audience(?:="([^"]*)")?[ >]/);
   assert.ok(match, 'row is missing data-audience');
   return (match[1] ?? '').split(' ').filter(Boolean);
+}
+
+/** Read the actual serialized feed, preserving single-item and empty collections. */
+export async function subscriptionItems(site, locale) {
+  const prefix = locale === 'en' ? 'en/' : '';
+  const xml = await text(join(site, 'dist', prefix + 'rss.xml'));
+  const parser = new XMLParser({
+    trimValues: false,
+    parseTagValue: false,
+    isArray: (tag) => tag === 'item' || tag === 'category',
+  });
+  return parser.parse(xml).rss.channel.item ?? [];
 }

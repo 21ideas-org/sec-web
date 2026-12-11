@@ -1,5 +1,5 @@
 ---
-import { dateDay, type Incident } from '../lib.ts';
+import { incidentProse, dateDay, type Incident } from '../lib.ts';
 
 /**
  * Ход инцидента: начало и его апдейты одной лентой.
@@ -20,8 +20,8 @@ const { posts, current } = Astro.props;
           <li aria-current={e.id === current ? 'true' : undefined}>
             <span class="dt">{dateDay(e.data.pubDate)}</span>
             {e.id === current
-              ? <span class="self">{e.data.title}</span>
-              : <a href={`/incidents/${e.id}/`}>{e.data.title}</a>}
+              ? <span class="self" set:html={incidentProse(e.data.title)} />
+              : <a href={`/incidents/${e.id}/`} set:html={incidentProse(e.data.title)} />}
           </li>
         ))}
       </ol>

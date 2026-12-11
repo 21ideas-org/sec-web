@@ -18,6 +18,7 @@ import {
   rowFor,
   rssContent,
   rssItemFor,
+  subscriptionItems,
   text,
   withTemporaryDirectory,
 } from './helpers/site.mjs';
@@ -1747,5 +1748,66 @@ test('the Russian and English source catalogs link to the same monitored sources
     assert.ok(!urls.includes('https://github.com/blinkbitcoin/blink'));
     assert.ok(!urls.includes('https://blog.blockstream.com/feed/'));
     assert.ok(!urls.some((url) => url.startsWith('https://github.com/coinos/')));
+  });
+});
+
+test('BTCPay 2.5.0 dotted library name renders as code on the incident page', async () => {
+  await withTemporaryDirectory(async directory => {
+    const site = join(directory, 'site');
+    await copySite(site, { emptyEnglishIncidents: true, russianIncidentIds: new Set() });
+    const slug = 'btcpay-2026-12-10-security-alert';
+    const library = 'BTCPayServer.Lightning';
+    const release = 'https://github.com/btcpayserver/btcpayserver/releases/tag/v2.5.0';
+    await writeFile(join(site, 'src/content/incidents', slug + '.md'), [
+      '---', 'title: ' + library + ' и BTCPay Server', 'description: В релизе 2.5.0 учтены исправления для ' + library + '.',
+      'action: Обновите BTCPay Server.', 'pubDate: 2026-12-10T15:11:15Z', 'audience: [merchant_infra]',
+      'vendor: BTCPay Server', 'product: ' + library, 'statusTags: []', 'hijacked: false', 'unsafeInstruction: false',
+      'incidentKey: btcpay-release', 'links:', '  - label: github.com', '    url: ' + release, '---', '',
+    ].join('\n'));
+    const build = buildSite(site);
+    assert.equal(build.status, 0, build.stderr || build.stdout);
+    const html = await text(join(site, 'dist/incidents', slug, 'index.html'));
+    assert.match(html, /<h1[^>]*><code>BTCPayServer\.Lightning<\/code> и BTCPay Server<\/h1>/);
+    assert.ok(html.includes('для <code>' + library + '</code>.'));
+    assert.ok(html.includes('href="' + release + '"'));
+    assert.doesNotMatch(html, /href="[^"]*BTCPayServer\.Lightning/i);
+  });
+});
+
+test('RSS categories identify reviewed products and keep literal audience values separate', async () => {
+  await withTemporaryDirectory(async (root) => {
+    const site = join(root, 'site');
+    await copySite(site, { emptyEnglishIncidents: true, russianIncidentIds: new Set() });
+    const fixture = {
+      title: 'Subscription fixture', description: '', pubDate: '2031-01-01T00:00:01.123Z',
+      audience: ['holders', 'product-id:bitcoin-core', '  VeNdOr:source', 'Product:a', '<ops & dev>'],
+      statusTags: ['patch_available'], incidentKey: 'fixture', hijacked: false, links: [],
+    };
+    for (const prefix of ['', 'en/']) {
+      for (const [id, names] of Object.entries({
+        absent: {}, known: { product: 'BITCOIN   CORE', vendor: 'Bitcoin Core' },
+        unknown: { product: 'bitciin <pkg>', vendor: 'A & B' },
+      })) {
+        const data = { ...fixture, ...names, ...(prefix && { enPublishedAt: '2031-01-02T00:00:01.789Z' }) };
+        await writeFile(join(site, 'src/content', prefix + 'incidents', id + '.md'), '---\n' + instructionFields(data) + '\n---\n');
+      }
+    }
+    const build = buildSite(site);
+    assert.equal(build.status, 0, build.stdout + build.stderr);
+    for (const locale of ['ru', 'en']) {
+      const items = await subscriptionItems(site, locale);
+      assert.equal(items.length, 3);
+      for (const item of items) {
+        const id = item.link.split('/').at(-2);
+        assert.equal(item.guid, item.link);
+        const expected = [
+          ...(locale === 'ru' ? ['Патч есть', 'Ходлеры'] : ['Patch available', 'Hodlers']),
+          'audience:product-id:bitcoin-core', 'audience:  VeNdOr:source', 'audience:Product:a', '<ops & dev>',
+        ];
+        if (id === 'known') expected.push('product:Bitcoin Core', 'vendor:Bitcoin Core', 'product-id:bitcoin-core');
+        if (id === 'unknown') expected.push('product:bitciin <pkg>', 'vendor:A & B');
+        assert.deepEqual(item.category, expected, locale + '/' + id);
+      }
+    }
   });
 });

@@ -1,5 +1,5 @@
 ---
-import { productSubject } from '../../product.ts';
+import { productLabel, productSubject } from '../../product.ts';
 import { render } from 'astro:content';
 import Audience from '../../components/Audience.astro';
 import IncidentCta from '../../components/IncidentCta.astro';
@@ -7,7 +7,7 @@ import InstructionWarning from '../../components/InstructionWarning.astro';
 import Base from '../../layouts/Base.astro';
 import Urgency from '../../components/Urgency.astro';
 import Thread from '../../components/Thread.astro';
-import { allEnIncidents, allIncidents, dateLong, keepFlags, own, thread, threadStart } from '../../lib.ts';
+import { allEnIncidents, allIncidents, dateLong, incidentProse, own, thread, threadStart } from '../../lib.ts';
 import { displayUrgency } from '../../status.ts';
 import { displaySourceLinks } from '../../source-links.ts';
 
@@ -37,6 +37,7 @@ const date = dateLong(d.pubDate);
 // Продукт и вендор — надзаголовком. В треде из семи постов про Core Lightning
 // заголовки похожи, а «кто это сказал» различает их сразу. Вендор опускается,
 // когда совпадает с продуктом: «Core Lightning · Core Lightning» — не строка.
+const product = productLabel(d.product) ?? '';
 const subject = productSubject(d.product, d.vendor);
 const urgency = displayUrgency(d);
 const sourceLinks = displaySourceLinks(d.links, d);
@@ -49,7 +50,7 @@ const sourceLinks = displaySourceLinks(d.links, d);
   counterpartUrl={counterpartUrl}
 >
   <article class="prose" style="padding-top: 32px">
-    {subject && <div class="eyebrow">{subject}</div>}
+    {subject && <div class="eyebrow"><Fragment set:html={incidentProse(product)} />{subject.slice(product.length)}</div>}
     <div class="tags">
       <Urgency tags={urgency} />
       <Audience values={d.audience} />
@@ -58,12 +59,12 @@ const sourceLinks = displaySourceLinks(d.links, d);
     {
       isUpdate && (
         <p class="up-of">
-          Апдейт инцидента: <a href={`/incidents/${start!.id}/`}>{start!.data.title}</a>
+          Апдейт инцидента: <a href={`/incidents/${start!.id}/`} set:html={incidentProse(start!.data.title)} />
         </p>
       )
     }
-    <h1 set:html={keepFlags(d.title)} />
-    {d.description && <p set:html={keepFlags(d.description)} />}
+    <h1 set:html={incidentProse(d.title)} />
+    {d.description && <p set:html={incidentProse(d.description)} />}
 
     {d.unsafeInstruction && <InstructionWarning vendor={d.vendor} />}
 
@@ -80,7 +81,7 @@ const sourceLinks = displaySourceLinks(d.links, d);
       d.action && (
         <div class="action panel">
           <div class="k">Что делать</div>
-          <p set:html={keepFlags(d.action)} />
+          <p set:html={incidentProse(d.action)} />
         </div>
       )
     }

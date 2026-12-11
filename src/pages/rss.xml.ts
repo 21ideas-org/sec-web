@@ -2,9 +2,8 @@ import { instructionWarning } from '../instruction-safety.ts';
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SITE_NAME } from '../consts.ts';
-import { ruSubscriptionPosts, type Incident } from '../lib.ts';
-import { displayUrgency } from '../status.ts';
-import { ruRssAudienceLabels } from '../audience.ts';
+import { incidentProse, plainIncidentProse, ruSubscriptionPosts, type Incident } from '../lib.ts';
+import { rssCategories } from '../rss-categories.ts';
 import { displaySourceLinks } from '../source-links.ts';
 
 const esc = (t: string) =>
@@ -46,8 +45,8 @@ function itemContent(e: Incident): string {
     e.data.hijacked &&
       `<p><strong>Похоже, официальный аккаунт ${esc(e.data.vendor ?? 'вендора')} угнан.</strong><br>` +
         'Не переходите по ссылкам из его постов и никуда не вводите seed.</p>',
-    e.data.description && `<p>${esc(e.data.description)}</p>`,
-    e.data.action && `<p><strong>Что делать:</strong> ${esc(e.data.action)}</p>`,
+    e.data.description && `<p>${incidentProse(e.data.description)}</p>`,
+    e.data.action && `<p><strong>Что делать:</strong> ${incidentProse(e.data.action)}</p>`,
     sources(e),
     !e.data.unsafeInstruction && e.body?.trim(),
   ]
@@ -69,12 +68,12 @@ export async function GET(context: APIContext) {
     description: SITE_DESCRIPTION,
     site: context.site!,
     items: posts.map((e) => ({
-      title: e.data.title,
-      description: e.data.description,
+      title: plainIncidentProse(e.data.title),
+      description: plainIncidentProse(e.data.description),
       pubDate: e.data.pubDate,
       link: `/incidents/${e.id}/`,
       content: itemContent(e),
-      categories: [...displayUrgency(e.data), ...ruRssAudienceLabels(e.data.audience)],
+      categories: rssCategories(e.data, 'ru'),
     })),
     customData: '<language>ru</language>',
   });
