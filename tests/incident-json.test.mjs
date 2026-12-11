@@ -44,6 +44,8 @@ test('built incident JSON publishes the locale subscriptions and only public fac
     const enPublishedAt = '2040-09-08T10:02:03.789Z';
     const links = [
       { label: 'Advisory', url: 'http://example.org/advisory%01?q=1&v=2' },
+      { label: 'Leading tab', url: '\thttps://example.org/leading' },
+      { label: 'Trailing newline', url: 'https://example.org/trailing\n' },
       { label: 'Control in path', url: 'https://example.org/report\u0001v2' },
       { label: 'DEL in path', url: 'https://example.org/report\u007fv2' },
       { label: 'Original', url: 'https://twitter.com/vendor/status/42?s=20' },

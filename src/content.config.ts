@@ -2,6 +2,12 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// z.url() trims edge whitespace. Read the original spelling alongside the normal
+// link schema so JSON can omit controls without changing HTML/RSS link values.
+const sourceUrlControls = z.object({ url: z.string() }).transform(({ url }) =>
+  /[\x00-\x1f\x7f]/u.test(url) ? { sourceUrlHasControl: true as const } : {},
+);
+
 /**
  * ⚠️ Схема проверяет ФОРМУ и НЕ проверяет СЛОВАРЬ.
  *
@@ -52,7 +58,7 @@ const incidentSchema = z.object({
    * URL никогда — сайт лишь показывает то, что уже сверено кодом.
    */
   links: z
-    .array(z.object({ label: z.string(), url: z.url() }))
+    .array(z.object({ label: z.string(), url: z.url() }).and(sourceUrlControls))
     .default([]),
 
   /** CVE / GHSA / fingerprint — по нему бот склеивает тред. */
@@ -125,7 +131,7 @@ const enIncidentSchema = z
         const protocol = new URL(value).protocol;
         return protocol === 'https:' || protocol === 'http:';
       }, 'links must use http or https'),
-    }).strict()),
+    }).strict().and(sourceUrlControls)),
   })
   .strict()
   .superRefine((data, context) => {
