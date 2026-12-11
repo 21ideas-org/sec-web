@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { isEnHistoricalImport } from './en-historical-import.ts';
 import type { EnIncident } from './en-incidents.ts';
 import { statusDiagnostic } from './status.ts';
 
@@ -88,6 +89,12 @@ export async function allEnIncidents(): Promise<EnIncident[]> {
     }
   }
   return entries.sort(byDateDesc);
+}
+
+/** English subscriptions announce fresh editions by their frozen release time. */
+export async function enSubscriptionPosts(): Promise<EnIncident[]> {
+  return (await allEnIncidents()).filter(entry => !isEnHistoricalImport(entry.id))
+    .sort((a, b) => b.data.enPublishedAt.valueOf() - a.data.enPublishedAt.valueOf());
 }
 
 export async function allEnArchive(): Promise<EnArchiveEntry[]> {

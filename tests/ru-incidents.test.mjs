@@ -118,6 +118,8 @@ test('RU subscriptions keep 50 individual posts with a deterministic cutoff and 
       const guids = [...xml.matchAll(/<guid isPermaLink="true">([^<]+)<\/guid>/g)].map(match => match[1]);
       assert.equal((xml.match(/<item>/g) ?? []).length, expectedIds.length);
       assert.deepEqual(guids, expectedIds.map(id => `https://sec.21ideas.org/incidents/${id}/`));
+      const json = JSON.parse(await text(join(site, 'dist/incidents.json')));
+      assert.deepEqual(json.items.map(item => item.id), expectedIds);
       for (const id of expectedIds) rssItemFor(xml, id);
     };
     const tieDate = '2026-01-01T00:00:00Z';

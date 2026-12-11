@@ -49,12 +49,19 @@ export function statusDiagnostic(input: StatusPresentationInput): string | undef
   }
 }
 
-/** Trusted labels, deduplicated in accent priority order; unknown IDs are non-semantic. */
-export function displayUrgency(input: StatusPresentationInput, locale: 'ru' | 'en' = 'ru'): string[] {
+function supportedFacts(input: StatusPresentationInput) {
   const tags = recordedTags(input);
   const conflict = statusDiagnostic(input) !== undefined;
-  return FACTS.filter(({ id }) => tags.includes(id) && (!conflict || id === 'exploitation_confirmed'))
-    .map(({ id, label }) => locale === 'en' ? EN_FACTS[id] : label);
+  return FACTS.filter(({ id }) => tags.includes(id) && (!conflict || id === 'exploitation_confirmed'));
+}
+
+export function supportedStatusTags(input: StatusPresentationInput): string[] {
+  return supportedFacts(input).map(({ id }) => id);
+}
+
+/** Trusted labels, deduplicated in accent priority order; unknown IDs are non-semantic. */
+export function displayUrgency(input: StatusPresentationInput, locale: 'ru' | 'en' = 'ru'): string[] {
+  return supportedFacts(input).map(({ id, label }) => locale === 'en' ? EN_FACTS[id] : label);
 }
 
 export function urgencyClass(label: string): string {

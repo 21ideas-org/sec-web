@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { displayUrgency } from '../src/status.ts';
+import { displayUrgency, supportedStatusTags } from '../src/status.ts';
 
 test('English status labels state only recorded facts', () => {
   assert.deepEqual(displayUrgency({ statusTags: [] }, 'en'), []);
@@ -67,4 +67,12 @@ test('unsafe instructions suppress every status fact without changing historical
       assert.equal(displayUrgency({ ...facts, hijacked: true }, locale).length, 2);
     }
   }
+});
+
+test('machine status IDs use the supported facts and legacy precedence', () => {
+  assert.deepEqual(supportedStatusTags({ statusTags: [], fixStatus: 'available' }), []);
+  assert.deepEqual(supportedStatusTags({ statusTags: ['future'] }), []);
+  assert.deepEqual(supportedStatusTags({ urgency: ['#патча_нет'], exploitationStatus: 'active' }), ['exploitation_confirmed', 'patch_unavailable']);
+  assert.deepEqual(supportedStatusTags({ statusTags: ['patch_available', 'patch_unavailable', 'exploitation_confirmed'] }), ['exploitation_confirmed']);
+  assert.deepEqual(supportedStatusTags({ statusTags: ['patch_available'], unsafeInstruction: true }), []);
 });
