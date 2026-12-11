@@ -63,7 +63,7 @@ test('built incident JSON publishes the locale subscriptions and only public fac
     await writeEntry(en, 'earlier-release', { ...english, pubDate: '2040-09-06T00:00:00.000Z', enPublishedAt: '2040-09-07T00:00:00.001Z' });
     await writeEntry(ru, 'draft', { ...common, draft: true });
     await writeEntry(ru, 'external', { ...common, external: true, sourceUrl: 'https://example.org/' });
-    await writeEntry(ru, 'minimal', { title: 'Minimal', pubDate, statusTags: [], urgency: ['#патча_есть'] });
+    await writeEntry(ru, 'minimal', { title: 'Minimal', pubDate, statusTags: [], urgency: ['#патч_есть'] });
     for (const [marker, value] of [['unsafeInstruction', true], ['hijacked', true]]) {
       await writeEntry(ru, marker.toLowerCase(), { ...common, [marker]: value, product: 'Unknown Package', urgency: ['#патча_нет'] });
     }
