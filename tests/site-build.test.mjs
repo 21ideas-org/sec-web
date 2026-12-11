@@ -18,6 +18,7 @@ import {
   rowFor,
   rssContent,
   rssItemFor,
+  subscriptionItems,
   text,
   withTemporaryDirectory,
 } from './helpers/site.mjs';
@@ -1770,5 +1771,43 @@ test('BTCPay 2.5.0 dotted library name renders as code on the incident page', as
     assert.ok(html.includes('для <code>' + library + '</code>.'));
     assert.ok(html.includes('href="' + release + '"'));
     assert.doesNotMatch(html, /href="[^"]*BTCPayServer\.Lightning/i);
+  });
+});
+
+test('RSS categories identify reviewed products and keep literal audience values separate', async () => {
+  await withTemporaryDirectory(async (root) => {
+    const site = join(root, 'site');
+    await copySite(site, { emptyEnglishIncidents: true, russianIncidentIds: new Set() });
+    const fixture = {
+      title: 'Subscription fixture', description: '', pubDate: '2031-01-01T00:00:01.123Z',
+      audience: ['holders', 'product-id:bitcoin-core', '  VeNdOr:source', 'Product:a', '<ops & dev>'],
+      statusTags: ['patch_available'], incidentKey: 'fixture', hijacked: false, links: [],
+    };
+    for (const prefix of ['', 'en/']) {
+      for (const [id, names] of Object.entries({
+        absent: {}, known: { product: 'BITCOIN   CORE', vendor: 'Bitcoin Core' },
+        unknown: { product: 'bitciin <pkg>', vendor: 'A & B' },
+      })) {
+        const data = { ...fixture, ...names, ...(prefix && { enPublishedAt: '2031-01-02T00:00:01.789Z' }) };
+        await writeFile(join(site, 'src/content', prefix + 'incidents', id + '.md'), '---\n' + instructionFields(data) + '\n---\n');
+      }
+    }
+    const build = buildSite(site);
+    assert.equal(build.status, 0, build.stdout + build.stderr);
+    for (const locale of ['ru', 'en']) {
+      const items = await subscriptionItems(site, locale);
+      assert.equal(items.length, 3);
+      for (const item of items) {
+        const id = item.link.split('/').at(-2);
+        assert.equal(item.guid, item.link);
+        const expected = [
+          ...(locale === 'ru' ? ['Патч есть', 'Ходлеры'] : ['Patch available', 'Hodlers']),
+          'audience:product-id:bitcoin-core', 'audience:  VeNdOr:source', 'audience:Product:a', '<ops & dev>',
+        ];
+        if (id === 'known') expected.push('product:Bitcoin Core', 'vendor:Bitcoin Core', 'product-id:bitcoin-core');
+        if (id === 'unknown') expected.push('product:bitciin <pkg>', 'vendor:A & B');
+        assert.deepEqual(item.category, expected, locale + '/' + id);
+      }
+    }
   });
 });

@@ -42,9 +42,11 @@ const ALIASES = new Map<string, AudienceId>([
 const BROAD = new Set(['all', 'все', 'всем']);
 const BROAD_LABEL = 'Все — старая категория';
 
-/** RU RSS omits the historical broad aliases while preserving other literal audiences. */
-export function ruRssAudienceLabels(values: readonly string[]): string[] {
-  return displayAudience(values.filter(value => !BROAD.has(value))).map(({ label }) => label);
+export function rssAudienceLabels(values: readonly string[], locale: 'ru' | 'en'): string[] {
+  const input = locale === 'ru' ? values.filter(value => !BROAD.has(value)) : values;
+  return displayAudience(input, locale).map(({ id, label }) =>
+    id === null && /^(?:product|vendor|product-id):/i.test(label.trimStart()) ? 'audience:' + label : label,
+  );
 }
 
 /**

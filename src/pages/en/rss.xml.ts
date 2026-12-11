@@ -3,8 +3,7 @@ import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_NAME } from '../../consts.ts';
 import { incidentProse, plainIncidentProse, allEnIncidents } from '../../lib.ts';
-import { displayUrgency } from '../../status.ts';
-import { displayAudience } from '../../audience.ts';
+import { rssCategories } from '../../rss-categories.ts';
 import { displaySourceLinks } from '../../source-links.ts';
 import type { EnIncident } from '../../en-incidents.ts';
 import { isEnHistoricalImport } from '../../en-historical-import.ts';
@@ -36,7 +35,7 @@ export async function GET(context: APIContext) {
       pubDate: entry.data.enPublishedAt,
       link: `/en/incidents/${entry.id}/`,
       content: content(entry),
-      categories: [...displayUrgency(entry.data, 'en'), ...displayAudience(entry.data.audience, 'en').map(({ label }) => label)],
+      categories: rssCategories(entry.data, 'en'),
     })),
     customData: '<language>en</language>',
   });
