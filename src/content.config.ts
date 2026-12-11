@@ -2,6 +2,16 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// Check the untrimmed spelling before z.url() normalizes edge whitespace.
+function sourceUrl(schema: z.ZodType<string, string>) {
+  return z.string().transform(raw => ({ value: raw, hasControl: /[\x00-\x1f\x7f]/u.test(raw) }))
+    .pipe(z.object({ value: schema, hasControl: z.boolean() }));
+}
+
+function sourceLink({ label, url }: { label: string; url: { value: string; hasControl: boolean } }) {
+  return { label, url: url.value, ...(url.hasControl && { sourceUrlHasControl: true }) };
+}
+
 /**
  * ⚠️ Схема проверяет ФОРМУ и НЕ проверяет СЛОВАРЬ.
  *
@@ -52,7 +62,7 @@ const incidentSchema = z.object({
    * URL никогда — сайт лишь показывает то, что уже сверено кодом.
    */
   links: z
-    .array(z.object({ label: z.string(), url: z.url() }))
+    .array(z.object({ label: z.string(), url: sourceUrl(z.url()) }).transform(sourceLink))
     .default([]),
 
   /** CVE / GHSA / fingerprint — по нему бот склеивает тред. */
@@ -121,11 +131,11 @@ const enIncidentSchema = z
     enPublishedAt: frozenUtcTimestamp,
     links: z.array(z.object({
       label: z.string(),
-      url: z.url().refine((value) => {
+      url: sourceUrl(z.url().refine((value) => {
         const protocol = new URL(value).protocol;
         return protocol === 'https:' || protocol === 'http:';
-      }, 'links must use http or https'),
-    }).strict()),
+      }, 'links must use http or https')),
+    }).strict().transform(sourceLink)),
   })
   .strict()
   .superRefine((data, context) => {
