@@ -3,8 +3,7 @@ import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SITE_NAME } from '../consts.ts';
 import { incidentProse, plainIncidentProse, ruSubscriptionPosts, type Incident } from '../lib.ts';
-import { displayUrgency } from '../status.ts';
-import { ruRssAudienceLabels } from '../audience.ts';
+import { rssCategories } from '../rss-categories.ts';
 import { displaySourceLinks } from '../source-links.ts';
 
 const esc = (t: string) =>
@@ -74,7 +73,7 @@ export async function GET(context: APIContext) {
       pubDate: e.data.pubDate,
       link: `/incidents/${e.id}/`,
       content: itemContent(e),
-      categories: [...displayUrgency(e.data), ...ruRssAudienceLabels(e.data.audience)],
+      categories: rssCategories(e.data, 'ru'),
     })),
     customData: '<language>ru</language>',
   });

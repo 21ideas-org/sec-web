@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { productLabel, productSubject, vendorLabel } from '../src/product.ts';
+import { productId, productLabel, productSubject, vendorLabel } from '../src/product.ts';
 
 test('case and whitespace variants of the same product share one label', () => {
   assert.equal(productLabel('core lightning'), 'Core Lightning');
@@ -113,4 +113,16 @@ test('unknown product and vendor labels must match exactly to share a subject', 
   assert.equal(productSubject('example-cli', 'Example-CLI'), 'example-cli · Example-CLI');
   assert.equal(productSubject('Example  Labs', 'Example Labs'), 'Example  Labs · Example Labs');
   assert.equal(productSubject('example-cli', 'example-cli'), 'example-cli');
+});
+
+test('subscription IDs are explicit and shared only by reviewed aliases', () => {
+  for (const [input, expected] of [
+    ['  TrEzOr  hardware wallet', 'trezor'], ['trezor suite', 'trezor-suite'],
+    ['btcpay server', 'btcpay-server'], ['BTCPay Server Docker', 'btcpay-server-docker'],
+    ['Core Lightning', 'core-lightning'], ['startos', 'startos'], ['lnbits', 'lnbits'],
+    ['liquid sidechain', 'liquid-network'], ['elements', 'elements'],
+  ]) assert.equal(productId(input), expected);
+  for (const unknown of [undefined, '  ', 'Elements / Liquid Network', 'lnd, btcd, tapd, litd', 'bitciin', 'bitcion']) {
+    assert.equal(productId(unknown), undefined);
+  }
 });
