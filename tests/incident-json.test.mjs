@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { copyFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import test from 'node:test';
+import { buildSite, copySite, FIXTURES, subscriptionItems, text, withTemporaryDirectory } from './helpers/site.mjs';
+
+async function writeEntry(directory, id, fields, body = '') {
+  const header = Object.entries(fields).map(([key, value]) => key + ': ' + JSON.stringify(value)).join('\n');
+  await writeFile(join(directory, id + '.md'), '---\n' + header + '\n---\n' + body);
+}
+
+function build(site) {
+  const result = buildSite(site);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+}
+
+async function itemsMatchingRss(site, locale) {
+  const prefix = locale === 'en' ? 'en/' : '';
+  const raw = await text(join(site, 'dist', prefix + 'incidents.json'));
+  assert.ok(!raw.includes('PRIVATE_SENTINEL'));
+  const document = JSON.parse(raw);
+  assert.deepEqual(Object.keys(document).sort(), ['items', 'version']);
+  assert.equal(document.version, 1);
+  const rss = await subscriptionItems(site, locale);
+  assert.deepEqual(document.items.map(item => item.url), rss.map(item => item.link));
+  for (const [i, item] of document.items.entries()) {
+    assert.equal(item.url, 'https://sec.21ideas.org/' + prefix + 'incidents/' + item.id + '/');
+    const time = locale === 'en' ? item.enPublishedAt : item.pubDate;
+    assert.equal(new Date(time).toUTCString(), rss[i].pubDate);
+  }
+  return document.items;
+}
+
+test('built incident JSON publishes the locale subscriptions and only public facts', async () => {
+  await withTemporaryDirectory(async site => {
+    await copySite(site, { russianIncidentIds: new Set(), emptyEnglishIncidents: true });
+    build(site);
+    for (const locale of ['ru', 'en']) assert.deepEqual(await itemsMatchingRss(site, locale), []);
+    const ru = join(site, 'src/content/incidents');
+    const en = join(site, 'src/content/en/incidents');
+    await copyFile(join(FIXTURES, 'site-generated-alert-ru-en-v1.md'), join(ru, 'producer.md'));
+    await copyFile(join(FIXTURES, 'site-generated-alert-en-v1.md'), join(en, 'producer.md'));
+    const pubDate = '2040-09-05T23:59:58.123Z';
+    const enPublishedAt = '2040-09-08T10:02:03.789Z';
+    const links = [
+      { label: 'Advisory', url: 'http://example.org/advisory?q=1&v=2' },
+      { label: 'Original', url: 'https://twitter.com/vendor/status/42?s=20' },
+      { label: 'Duplicate', url: 'https://x.com/vendor/status/42' },
+      { label: 'PRIVATE_SENTINEL', url: 'https://reader@example.org/private' },
+    ];
+    const common = { title: 'Update', description: '', pubDate, audience: ['all', 'holders', 'future'], product: ' bitcoIn   core ', vendor: 'Start9 / StartOS', links };
+    await writeEntry(ru, 'late', {
+      ...common, fixStatus: 'unknown', urgency: ['#эксплуатируется', '#патча_нет'], parent: 'missing-root',
+      reason: 'PRIVATE_SENTINEL_REASON', evidence: 'PRIVATE_SENTINEL_EVIDENCE', linkRefs: ['PRIVATE_SENTINEL_REF'],
+      sourceUrl: 'https://example.org/PRIVATE_SENTINEL', telegramUrl: 'https://example.org/PRIVATE_SENTINEL',
+      action: 'PRIVATE_SENTINEL_ACTION', description: 'PRIVATE_SENTINEL_DESCRIPTION',
+      links: [...links, { label: 'PRIVATE_SENTINEL', url: 'ftp://example.org/file' }],
+    }, 'PRIVATE_SENTINEL_BODY');
+    const imported = JSON.parse(await text(join(site, 'src/data/en-historical-import.json'))).entries[0].slug;
+    const english = { ...common, enPublishedAt, statusTags: ['future', 'patch_available'], incidentKey: 'fixture|late', hijacked: false };
+    await writeEntry(en, imported, english);
+    await writeEntry(en, 'late', { ...english, parent: imported });
+    await writeEntry(en, 'earlier-release', { ...english, pubDate: '2040-09-06T00:00:00.000Z', enPublishedAt: '2040-09-07T00:00:00.001Z' });
+    await writeEntry(ru, 'draft', { ...common, draft: true });
+    await writeEntry(ru, 'external', { ...common, external: true, sourceUrl: 'https://example.org/' });
+    await writeEntry(ru, 'minimal', { title: 'Minimal', pubDate, statusTags: [], urgency: ['#патч_есть'] });
+    for (const [marker, value] of [['unsafeInstruction', true], ['hijacked', true]]) {
+      await writeEntry(ru, marker.toLowerCase(), { ...common, [marker]: value, product: 'Unknown Package', urgency: ['#патча_нет'] });
+    }
+
+    build(site);
+    const russian = await itemsMatchingRss(site, 'ru');
+    const englishItems = await itemsMatchingRss(site, 'en');
+    assert.deepEqual(englishItems.map(item => item.id), ['late', 'earlier-release', 'producer']);
+    assert.deepEqual(russian.map(item => item.id), ['hijacked', 'late', 'minimal', 'unsafeinstruction', 'producer']);
+    const expected = { id: 'late', title: 'Update', pubDate, product: 'Bitcoin Core', productId: 'bitcoin-core', vendor: 'Start9', audience: ['holders'],
+      links: [links[0], { label: 'x.com - vendor', url: 'https://x.com/vendor/status/42' }] };
+    assert.deepEqual(russian.find(item => item.id === 'late'), {
+      ...expected, url: 'https://sec.21ideas.org/incidents/late/', parent: 'missing-root', statusTags: ['exploitation_confirmed'],
+    });
+    assert.deepEqual(englishItems[0], {
+      ...expected, url: 'https://sec.21ideas.org/en/incidents/late/', enPublishedAt, parent: imported, statusTags: ['patch_available'], incidentKey: 'fixture|late',
+    });
+    assert.deepEqual(russian.find(item => item.id === 'minimal'), { id: 'minimal', url: 'https://sec.21ideas.org/incidents/minimal/', title: 'Minimal', pubDate, audience: [], links: [], statusTags: [] });
+    for (const marker of ['unsafeInstruction', 'hijacked']) {
+      const item = russian.find(entry => entry.id === marker.toLowerCase());
+      assert.equal(item[marker], true);
+      assert.ok(!Object.hasOwn(item, marker === 'hijacked' ? 'unsafeInstruction' : 'hijacked'));
+      assert.deepEqual(item.statusTags, marker === 'hijacked' ? ['patch_unavailable'] : []);
+      assert.deepEqual(item.links, []);
+      assert.equal(item.product, 'Unknown Package');
+      assert.ok(!Object.hasOwn(item, 'productId'));
+    }
+    for (const items of [russian, englishItems]) {
+      const pinned = items.find(item => item.id === 'producer');
+      assert.equal(pinned.productId, 'coldcard-firmware');
+      assert.equal(pinned.parent, 'start9-2026-08-26-cln-update');
+      assert.deepEqual(pinned.statusTags, ['exploitation_confirmed', 'patch_available']);
+      assert.deepEqual(pinned.links, [{ label: 'coldcard.com', url: 'https://coldcard.com/security' }]);
+    }
+  });
+});

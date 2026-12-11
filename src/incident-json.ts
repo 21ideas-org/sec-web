@@ -1,0 +1,42 @@
+import { displayAudience } from './audience.ts';
+import type { EnIncident } from './en-incidents.ts';
+import { plainIncidentProse, type Incident } from './lib.ts';
+import { productId, productLabel, vendorLabel } from './product.ts';
+import { displaySourceLinks, type SourceLink } from './source-links.ts';
+import { supportedStatusTags } from './status.ts';
+
+/** Legacy content accepts a wider range of URLs than the public JSON contract. */
+function isPublicSource({ url }: SourceLink): boolean {
+  if (!/^https?:\/\/[^/\\?#\s]+/i.test(url) || /[\\\s]/u.test(url)) return false;
+  const parsed = URL.parse(url);
+  return parsed !== null && !parsed.username && !parsed.password;
+}
+
+function publicItem(entry: Incident | EnIncident, site: URL, locale: 'ru' | 'en') {
+  const { data, id } = entry;
+  const prefix = locale === 'en' ? '/en' : '';
+  return {
+    id,
+    url: new URL(prefix + '/incidents/' + id + '/', site).href,
+    title: plainIncidentProse(data.title),
+    pubDate: data.pubDate.toISOString(),
+    ...('enPublishedAt' in data && { enPublishedAt: data.enPublishedAt.toISOString() }),
+    statusTags: supportedStatusTags(data),
+    audience: displayAudience(data.audience).flatMap(({ id }) => id ? [id] : []),
+    links: displaySourceLinks(data.links.filter(isPublicSource), data),
+    product: productLabel(data.product),
+    vendor: vendorLabel(data.vendor),
+    productId: productId(data.product),
+    incidentKey: data.incidentKey || undefined,
+    parent: data.parent || undefined,
+    unsafeInstruction: data.unsafeInstruction || undefined,
+    hijacked: data.hijacked || undefined,
+  };
+}
+
+/** Optional fields with undefined values are omitted on the wire. */
+export function incidentJson(posts: Incident[], site: URL, locale: 'ru'): Response;
+export function incidentJson(posts: EnIncident[], site: URL, locale: 'en'): Response;
+export function incidentJson(posts: (Incident | EnIncident)[], site: URL, locale: 'ru' | 'en'): Response {
+  return Response.json({ version: 1, items: posts.map(entry => publicItem(entry, site, locale)) });
+}
