@@ -77,7 +77,7 @@ test('unknown values, package names and typosquats pass through unchanged', () =
     'bitcion rubygems package',
     '@quantixfinance/supabase (npm)',
     'seed-phrase-validator (rubygems)',
-    'start-cli',
+    'brumdler rubygems package',
     'some future product',
   ]) {
     assert.equal(productLabel(raw), raw);
@@ -124,5 +124,33 @@ test('subscription IDs are explicit and shared only by reviewed aliases', () => 
   ]) assert.equal(productId(input), expected);
   for (const unknown of [undefined, '  ', 'Elements / Liquid Network', 'lnd, btcd, tapd, litd', 'bitciin', 'bitcion']) {
     assert.equal(productId(unknown), undefined);
+  }
+});
+
+test('product subscriptions include the reviewed components and myNode OS alias', () => {
+  for (const [raw, id, label] of [
+    ['android', 'android', 'Android'],
+    ['bitbox02 firmware', 'bitbox02-firmware', 'BitBox02 firmware'],
+    ['bitboxapp', 'bitboxapp', 'BitBoxApp'],
+    ['blockstream green', 'blockstream-green', 'Blockstream Green'],
+    ['cashu nutshell', 'cashu-nutshell', 'Cashu Nutshell'],
+    ['coinos server', 'coinos-server', 'Coinos server'],
+    ['coinos ui', 'coinos-ui', 'Coinos UI'],
+    ['jade firmware', 'jade-firmware', 'Jade firmware'],
+    ['keystone nexus app', 'keystone-nexus-app', 'Keystone Nexus App'],
+    ['ledger bitcoin app', 'ledger-bitcoin-app', 'Ledger Bitcoin app'],
+    ['lnbits paywall extension', 'lnbits-paywall-extension', 'LNbits Paywall extension'],
+    ['passport core firmware', 'passport-core-firmware', 'Passport Core firmware'],
+    ['passport prime legacy mode', 'passport-prime-legacy-mode', 'Passport Prime Legacy Mode'],
+    ['robosats android app', 'robosats-android-app', 'RoboSats Android app'],
+    ['start-cli', 'start-cli', 'start-cli'],
+    ['start-registry', 'start-registry', 'start-registry'],
+    ['starttunnel', 'start-tunnel', 'StartTunnel'],
+    ['stratum v1', 'stratum-v1', 'Stratum V1'],
+    ['trezor safe 5', 'trezor-safe-5', 'Trezor Safe 5'],
+    ['myNode OS', 'mynode', 'myNode'],
+  ]) {
+    assert.equal(productId(raw), id, raw);
+    assert.equal(productLabel(raw), label, raw);
   }
 });
