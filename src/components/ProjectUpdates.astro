@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { dateShort, dateShortEn } from '../dates.ts';
+import { projectUpdatesPage, publishedProjectUpdates, type ProjectUpdateLocale } from '../project-updates.ts';
+
+interface Props {
+  locale: ProjectUpdateLocale;
+}
+
+const { locale } = Astro.props;
+const copy = projectUpdatesPage(locale);
+const articles = await publishedProjectUpdates(locale);
+const formatDate = locale === 'en' ? dateShortEn : dateShort;
+---
+<Base
+  locale={locale}
+  title={copy.rssTitle}
+  description={copy.description}
+  canonicalPath={copy.index}
+  counterpartUrl={copy.otherIndex}
+  rssUrl={copy.rssUrl}
+  rssTitle={copy.rssTitle}
+>
+  <main class="sec">
+    <header class="sec-h">
+      <h1>{copy.title}</h1>
+      <a class="more" href={copy.rssUrl}>{copy.rssLink}</a>
+    </header>
+    {articles.length ? (
+      <ul class="rows">
+        {articles.map(({ id, data }) => (
+          <li class="row">
+            <time class="dt" datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+            <div>
+              <h2 class="ti"><a href={copy.index + id + '/'}>{data.title}</a></h2>
+              <p class="de">{data.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="prose"><p>{copy.empty}</p></div>
+    )}
+  </main>
+</Base>
+
+<style>
+  .rows { list-style: none; padding: 0; margin: 0; }
+  .row { grid-template-columns: 100px minmax(0, 1fr); }
+  .ti, .de { margin-block-end: 0; overflow-wrap: anywhere; }
+  .ti { margin-block-start: 0; }
+  .de { display: block; }
+  @media (max-width: 620px) {
+    .row { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -1,10 +1,11 @@
 # AGENTS.md
 
-`sec-web` — публичный статический сайт `sec.21ideas.org`. Канонический content
-автоматически создаёт
+`sec-web` — публичный статический сайт `sec.21ideas.org`. Канонические публикации
+об инцидентах автоматически создаёт
 [`sec-watcher-bot`](https://github.com/21ideas-org/sec-watcher-bot): immutable Markdown
 пишется create-only запросом в `sec-web/main`, а парное Telegram-уведомление ссылается
-на его permalink.
+на его permalink. Редакционные новости проекта ведутся вручную в отдельных коллекциях
+по [инструкции редактора](docs/project-updates.md).
 
 Implementation work приходит только из central tracker
 [`21ideas-org/sec-watcher-bot`](https://github.com/21ideas-org/sec-watcher-bot/issues).

@@ -1,8 +1,12 @@
 ---
 import { SITE_TITLE } from '../consts.ts';
-interface Props { locale?: 'ru' | 'en'; counterpartUrl?: string; }
-const { locale = 'ru', counterpartUrl } = Astro.props;
-const languageUrl = counterpartUrl ?? (locale === 'en' ? '/feed' : '/en/feed');
+interface Props {
+  locale?: 'ru' | 'en';
+  counterpartUrl?: string;
+  languageFallbackUrl?: string;
+}
+const { locale = 'ru', counterpartUrl, languageFallbackUrl } = Astro.props;
+const languageUrl = counterpartUrl ?? languageFallbackUrl ?? (locale === 'en' ? '/feed' : '/en/feed');
 const path = Astro.url.pathname;
 const prefix = locale === 'en' ? '/en' : '';
 const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.startsWith(p)) ? 'page' : undefined);

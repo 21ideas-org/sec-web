@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_URL } from '../consts.ts';
+import { dateLong, dateLongEn } from '../dates.ts';
+import { projectUpdateHtml } from '../project-update-markdown.ts';
+import { projectUpdatesPage, type ProjectUpdateEntry, type ProjectUpdateLocale } from '../project-updates.ts';
+
+interface Props {
+  locale: ProjectUpdateLocale;
+  entry: ProjectUpdateEntry;
+  counterpartUrl?: string;
+}
+
+const { locale, entry, counterpartUrl } = Astro.props;
+const copy = projectUpdatesPage(locale);
+const { title, summary, pubDate } = entry.data;
+const canonicalPath = copy.index + entry.id + '/';
+const html = projectUpdateHtml(entry.body, new URL(canonicalPath, SITE_URL), 'article');
+---
+<Base
+  locale={locale}
+  title={title}
+  description={summary}
+  type="article"
+  pubDate={pubDate}
+  canonicalPath={canonicalPath}
+  counterpartUrl={counterpartUrl}
+  languageFallbackUrl={copy.otherIndex}
+  rssUrl={copy.rssUrl}
+  rssTitle={copy.rssTitle}
+>
+  <main class="sec">
+    <article class="prose">
+      <div class="update-links">
+        <a href={copy.index}>{copy.back}</a>
+        <a href={copy.rssUrl}>{copy.rssLink}</a>
+      </div>
+      <header>
+        <time datetime={pubDate.toISOString()}>{(locale === 'en' ? dateLongEn : dateLong)(pubDate)}</time>
+        <h1>{title}</h1>
+        <p>{summary}</p>
+      </header>
+      <div id="update-content" set:html={html} />
+    </article>
+  </main>
+</Base>
+
+<style>
+  .update-links {
+    display: flex;
+    gap: 8px 20px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    font-size: var(--fs-sm);
+  }
+  article { overflow-wrap: anywhere; }
+  time { font-size: var(--fs-sm); color: var(--mut); }
+  #update-content :global(img) { max-width: 100%; height: auto; }
+  #update-content :global(pre) { overflow-x: auto; }
+  #update-content :global(.update-flag) {
+    display: inline-block;
+    inline-size: max-content;
+    max-inline-size: 100%;
+  }
+</style>

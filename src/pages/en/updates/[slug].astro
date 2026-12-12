@@ -1,0 +1,11 @@
+---
+import ProjectUpdate from '../../../components/ProjectUpdate.astro';
+import { projectUpdatePaths } from '../../../project-updates.ts';
+
+export function getStaticPaths() {
+  return projectUpdatePaths('en');
+}
+
+const { entry, counterpartUrl } = Astro.props;
+---
+<ProjectUpdate locale="en" entry={entry} counterpartUrl={counterpartUrl} />
