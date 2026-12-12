@@ -655,6 +655,30 @@
     {
       "slug": "zeus-2026-09-18-security-alert",
       "sourceSha256": "53f17ed0bb80007d437b730503f20045485b456967da27f6e93d1849b8f01aa2"
+    },
+    {
+      "slug": "bitcoin-core-2026-11-10-security-alert-upd2",
+      "sourceSha256": "4a668ca4cb504d290a12b938061e1749484a6c40b29ba5b72b29c9cb23c0c73e"
+    },
+    {
+      "slug": "albyhub-2026-11-14-security-alert",
+      "sourceSha256": "a7d83727190e907ba3fd3b30ba575b6fca69e433a31f92f18a69adc1d5278891"
+    },
+    {
+      "slug": "ghsa-malware-2026-11-17-security-alert",
+      "sourceSha256": "6b8d9b081c1b9a52dfa71cfddb693cc0643baed6f9a5ed4940d2521317c6a9c8"
+    },
+    {
+      "slug": "ghsa-malware-2026-11-17-security-alert-upd",
+      "sourceSha256": "bb452f8220615a599f709105d57370134a37bfa9026653697066fc088e2d14cc"
+    },
+    {
+      "slug": "coldcard-2026-11-24-security-alert-upd",
+      "sourceSha256": "6a2ff671563d7ca3adc5c37d07c8ea03c7a3b1a0086876233bdccaa9d58e195d"
+    },
+    {
+      "slug": "delving-bitcoin-2026-11-25-security-alert",
+      "sourceSha256": "b1f76a3a31c34a1f35071c95d7b8d2b95e911222eda1619fb8622fb4ad82240e"
     }
   ]
 }

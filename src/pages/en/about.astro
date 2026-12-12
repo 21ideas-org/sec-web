@@ -1,4 +1,5 @@
 ---
+import AlertReliability from '../../components/AlertReliability.astro';
 import Base from '../../layouts/Base.astro';
 import { NOSTR_URL, SITE_NAME } from '../../consts.ts';
 ---
@@ -7,10 +8,12 @@ import { NOSTR_URL, SITE_NAME } from '../../consts.ts';
     <h1>About</h1>
     <p>Bitcoin Security Watcher tracks security issues that could cost bitcoiners money or put them at risk: bugs, vulnerabilities, personal data leaks, compromised software packages and more.</p>
     <h2>What counts as critical?</h2>
-    <p>We publish announcements that call for action or awareness today. Audience labels help readers tell whether an alert concerns them.</p>
+    <p>The project publishes alerts that call for action or awareness today. Audience labels help readers tell whether an alert concerns them.</p>
     <h2>How it works</h2>
-    <p>Alerts are published automatically. Code collects and deduplicates source reports; a language model assesses the signals. Mistakes can reach the public feed. Human review around the clock is not sustainable for our nonprofit project, so we use automation to keep alerts timely.</p>
-    <p><a href="/en/sources">See the projects and channels we monitor</a>.</p>
+    <p>Alerts are published automatically. Code collects and deduplicates source reports, and a language model assesses the signals. Mistakes can reach the public feed. Round-the-clock human review is beyond the resources of this nonprofit project, so it relies on automation to get alerts out promptly.</p>
+    <p><a href="/en/sources">See the projects and channels Bitcoin Security Watcher monitors</a>.</p>
+    <AlertReliability locale="en" />
+
     <h2>Where to read</h2>
     <p>Announcements are published on <a href="/en/feed">this website</a> and distributed via <a href="/en/rss.xml">RSS</a> and posted on the <a href={NOSTR_URL} rel="noopener">21ideas Nostr profile</a>.</p>
     <h2>Support</h2>

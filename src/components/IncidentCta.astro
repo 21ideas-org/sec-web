@@ -1,5 +1,6 @@
 ---
 import { TELEGRAM_URL } from '../consts.ts';
+import RssCopy from './RssCopy.astro';
 ---
 <section class="incident-cta" aria-label="Поддержка и подписка">
   <p class="cta-copy">Оповещение оказалось полезным? Поддержи проект!</p>
@@ -10,6 +11,6 @@ import { TELEGRAM_URL } from '../consts.ts';
   <p class="cta-copy cta-subscribe">Не пропусти следующее оповещение.</p>
   <div class="cta-actions">
     <a class="cta-btn" href={TELEGRAM_URL} rel="noopener">telegram</a>
-    <a class="cta-btn" href="/rss.xml">rss</a>
+    <RssCopy locale="ru" name="Общая лента оповещений" path="/rss.xml" />
   </div>
 </section>

@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { isXmlText } from './project-update-markdown.ts';
 
 // Check the untrimmed spelling before z.url() normalizes edge whitespace.
 function sourceUrl(schema: z.ZodType<string, string>) {
@@ -183,4 +184,44 @@ const enArchive = defineCollection({
   }).strict(),
 });
 
-export const collections = { incidents, enIncidents, enArchive };
+// Project news is manually reviewed and never shares an incident loader.
+const editorialText = z.string().trim().min(1).refine(isXmlText, 'text must be valid in XML');
+const projectUpdateSchema = z.object({
+  title: editorialText,
+  summary: editorialText,
+  pubDate: frozenUtcTimestamp,
+  draft: z.boolean().default(false),
+}).strict();
+
+function projectUpdatesCollection(base: string) {
+  const markdown = glob({
+    base,
+    pattern: '**/*.md',
+    deferRender: true,
+    generateId: ({ entry }) => {
+      // A flat, lowercase basename gives one unambiguous route per locale.
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(entry)) {
+        throw new Error(`[project-updates] Invalid filename "${entry}". Use a flat lowercase slug with the .md extension.`);
+      }
+      return entry.slice(0, -3);
+    },
+  });
+
+  return defineCollection({
+    loader: {
+      name: 'project-updates',
+      async load(context) {
+        // Astro's glob loader can return early for an empty directory. Clear
+        // the news cache so deleted editions disappear even on a local rebuild.
+        context.store.clear();
+        await markdown.load(context);
+      },
+    },
+    schema: projectUpdateSchema,
+  });
+}
+
+const projectUpdates = projectUpdatesCollection('./src/content/updates');
+const enProjectUpdates = projectUpdatesCollection('./src/content/en/updates');
+
+export const collections = { incidents, enIncidents, enArchive, projectUpdates, enProjectUpdates };

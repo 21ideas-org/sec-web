@@ -1,10 +1,18 @@
 ---
 import { SITE_TITLE } from '../consts.ts';
-interface Props { locale?: 'ru' | 'en'; counterpartUrl?: string; }
-const { locale = 'ru', counterpartUrl } = Astro.props;
-const languageUrl = counterpartUrl ?? (locale === 'en' ? '/feed' : '/en/feed');
+interface Props {
+  locale?: 'ru' | 'en';
+  counterpartUrl?: string;
+  languageFallbackUrl?: string;
+  languageAnchors?: readonly string[];
+}
+const { locale = 'ru', counterpartUrl, languageFallbackUrl, languageAnchors = [] } = Astro.props;
+const languageUrl = counterpartUrl ?? languageFallbackUrl ?? (locale === 'en' ? '/feed' : '/en/feed');
 const path = Astro.url.pathname;
 const prefix = locale === 'en' ? '/en' : '';
+const otherLanguage = locale === 'en'
+  ? { lang: 'ru', label: 'Switch to Russian', title: 'Русский' }
+  : { lang: 'en', label: 'Switch to English', title: 'English' };
 const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.startsWith(p)) ? 'page' : undefined);
 ---
 <div class="top">
@@ -13,39 +21,94 @@ const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.st
   {/* Показывается тема, в которую переключит клик, а не текущая: кнопка называет
       результат, а не состояние. */}
   <div class="top-controls">
-  <a data-language-switch href={languageUrl} data-counterpart={counterpartUrl ? "true" : undefined} class="lang" lang={locale === 'en' ? 'ru' : 'en'} aria-label={locale === 'en' ? 'Switch to Russian' : 'Switch to English'} title={locale === 'en' ? 'Русский' : 'English'}>
-    {/* Tabler World icon, MIT license: docs/licenses/tabler-icons.txt */}
-    <svg class="icon icon-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
-      <path d="M3.6 9h16.8" />
-      <path d="M3.6 15h16.8" />
-      <path d="M11.5 3a17 17 0 0 0 0 18" />
-      <path d="M12.5 3a17 17 0 0 1 0 18" />
-    </svg>
-  </a>
-  <button class="tt" type="button" data-theme-toggle data-locale={locale} aria-label={locale === 'en' ? 'Change theme' : 'Сменить тему'}>
-    <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2" /><path d="M12 20v2" />
-      <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-      <path d="M2 12h2" /><path d="M20 12h2" />
-      <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-    </svg>
-    <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
-    </svg>
-  </button>
+    <div class="language-switch">
+      <a data-language-switch href={languageUrl} data-counterpart={counterpartUrl ? "true" : undefined}
+        class="lang" lang={otherLanguage.lang} aria-label={otherLanguage.label} title={otherLanguage.title}></a>
+      {languageAnchors.length > 0 && (
+        <noscript>
+          {languageAnchors.map(id => (
+            <a data-header-language-anchor={id} href={`${languageUrl}#${id}`} class="lang"
+              lang={otherLanguage.lang} aria-label={otherLanguage.label} title={otherLanguage.title}></a>
+          ))}
+        </noscript>
+      )}
+      {/* Tabler World icon, MIT license: docs/licenses/tabler-icons.txt */}
+      <svg class="icon icon-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M3.6 9h16.8" />
+        <path d="M3.6 15h16.8" />
+        <path d="M11.5 3a17 17 0 0 0 0 18" />
+        <path d="M12.5 3a17 17 0 0 1 0 18" />
+      </svg>
+    </div>
+    <button class="tt" type="button" data-theme-toggle data-locale={locale} aria-label={locale === 'en' ? 'Change theme' : 'Сменить тему'}>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" /><path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" /><path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+      </svg>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+      </svg>
+    </button>
   </div>
 </div>
-<nav class="nav">
-  <a href={`${prefix}/`} aria-current={here(`${prefix}/`)}>{locale === 'en' ? 'Overview' : 'Сводка'}</a>
-  <a href={`${prefix}/feed`} aria-current={here(`${prefix}/feed`)}>{locale === 'en' ? 'Incidents' : 'Инциденты'}</a>
-  <a href={`${prefix}/support`} aria-current={here(`${prefix}/support`)}>{locale === 'en' ? 'Support' : 'Поддержать'}</a>
-  <a href={`${prefix}/about`} aria-current={here(`${prefix}/about`)}>{locale === 'en' ? 'About' : 'О проекте'}</a>
-  {locale === 'en' && <a href="/en/sources" aria-current={here('/en/sources')}>Sources</a>}
-</nav>
+<div class="nav-frame">
+  <nav class="nav" data-primary-nav aria-label={locale === 'en' ? 'Primary navigation' : 'Основная навигация'}>
+    <a href={`${prefix}/`} aria-current={here(`${prefix}/`)}>{locale === 'en' ? 'Overview' : 'Сводка'}</a>
+    <a href={`${prefix}/feed`} aria-current={here(`${prefix}/feed`)}>{locale === 'en' ? 'Incidents' : 'Инциденты'}</a>
+    <a href={`${prefix}/subscribe/`} aria-current={here(`${prefix}/subscribe`)}>{locale === 'en' ? 'Subscribe' : 'Подписаться'}</a>
+    <a href={`${prefix}/support`} aria-current={here(`${prefix}/support`)}>{locale === 'en' ? 'Support' : 'Поддержать'}</a>
+    <a href={`${prefix}/about`} aria-current={here(`${prefix}/about`)}>{locale === 'en' ? 'About' : 'О проекте'}</a>
+    {locale === 'en' && <a href="/en/sources" aria-current={here('/en/sources')}>Sources</a>}
+  </nav>
+</div>
 
 <script>
+  const nav = document.querySelector<HTMLElement>('[data-primary-nav]');
+  const navFrame = nav?.parentElement;
+  if (nav && navFrame) {
+    nav.dataset.focusManaged = '';
+    const syncEdges = () => {
+      navFrame.toggleAttribute('data-hidden-start', nav.scrollLeft > 1);
+      navFrame.toggleAttribute('data-hidden-end', nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 1);
+    };
+    const revealKeyboardFocus = () => {
+      const link = nav.querySelector<HTMLAnchorElement>('a:focus-visible');
+      if (!link) return;
+      const viewport = nav.getBoundingClientRect();
+      const focused = link.getBoundingClientRect();
+      const focusInset = 4;
+      if (focused.left < viewport.left + focusInset) {
+        nav.scrollLeft -= viewport.left + focusInset - focused.left;
+      } else if (focused.right > viewport.right - focusInset) {
+        nav.scrollLeft += focused.right - viewport.right + focusInset;
+      }
+    };
+    const updateLayout = () => {
+      revealKeyboardFocus();
+      syncEdges();
+    };
+    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    const centerActive = () => {
+      if (active) nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+      syncEdges();
+    };
+    centerActive();
+    const initialScroll = nav.scrollLeft;
+    nav.addEventListener('focusin', updateLayout);
+    nav.addEventListener('scroll', syncEdges, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(updateLayout).observe(nav);
+    else window.addEventListener('resize', updateLayout);
+    // Font swaps can change link widths without resizing the scroller.
+    void document.fonts?.ready.then(() => {
+      if (nav.scrollLeft === initialScroll && !nav.matches(':focus-within')) centerActive();
+      else updateLayout();
+    });
+  }
+
   // Preserve filters and anchors only when the same page exists in both languages.
   const languageSwitch = document.querySelector<HTMLAnchorElement>('[data-language-switch][data-counterpart]');
   if (languageSwitch) {
@@ -57,6 +120,7 @@ const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.st
     };
     syncLanguageUrl();
     window.addEventListener('popstate', syncLanguageUrl);
+    window.addEventListener('hashchange', syncLanguageUrl);
     document.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('[data-language-switch]')) syncLanguageUrl();
     }, true);

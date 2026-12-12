@@ -106,7 +106,7 @@ test('empty RU incident data has no counter anchor and zero statistics', async (
   });
 });
 
-test('RU subscriptions keep 50 individual posts with a deterministic cutoff and full HTML history', async () => {
+test('RU subscriptions include more than 50 posts in deterministic order with full HTML history', async () => {
   await withTemporaryDirectory(async (directory) => {
     const site = join(directory, 'site');
     await copySite(site);
@@ -140,7 +140,7 @@ test('RU subscriptions keep 50 individual posts with a deterministic cutoff and 
     await checkFeed([...recent, ...filler, 'rss-tie-a']);
     // At equal times uppercase Z precedes lowercase a by ID, regardless of system locale.
     await put('rss-tie-Z', tieDate);
-    await checkFeed([...recent, ...filler, 'rss-tie-Z']);
+    await checkFeed([...recent, ...filler, 'rss-tie-Z', 'rss-tie-a']);
     const root = await text(join(site, 'dist/incidents/rss-tie-a/index.html'));
     assert.ok(root.includes('href="/incidents/rss-update/"'));
     assert.ok((await text(join(site, 'dist/feed/index.html'))).includes('href="/incidents/rss-tie-a/"'));

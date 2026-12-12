@@ -4,7 +4,8 @@ import Base from '../layouts/Base.astro';
 import Counter from '../components/Counter.astro';
 import Row from '../components/Row.astro';
 import Urgency from '../components/Urgency.astro';
-import { SITE_NAME, SITE_DESCRIPTION, TELEGRAM_URL } from '../consts.ts';
+import FeedActions from '../components/FeedActions.astro';
+import { SITE_NAME, SITE_DESCRIPTION } from '../consts.ts';
 import { incidentProse, allIncidents, own, archive, counterAnchor, dateShort, stats } from '../lib.ts';
 import { displayUrgency, urgencyAccent } from '../status.ts';
 
@@ -53,10 +54,7 @@ const latestUrgency = latest ? displayUrgency(latest.data) : [];
 
   <section class="subscribe panel" aria-label="Подписка на оповещения">
     <p>Получайте оповещения.</p>
-    <div class="subscribe-actions">
-      <a class="subscribe-btn subscribe-btn-primary" href={TELEGRAM_URL} rel="noopener">telegram</a>
-      <a class="subscribe-btn" href="/rss.xml">rss</a>
-    </div>
+    <FeedActions locale="ru" name="Общая лента оповещений" path="/rss.xml" main />
   </section>
 
   {

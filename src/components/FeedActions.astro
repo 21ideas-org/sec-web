@@ -1,0 +1,32 @@
+---
+import { EN_TELEGRAM_URL, NOSTR_URL, TELEGRAM_URL } from '../consts.ts';
+import RssCopy from './RssCopy.astro';
+
+interface Props {
+  locale: 'ru' | 'en';
+  name: string;
+  path: string;
+  main?: boolean;
+}
+
+const { locale, name, path, main = false } = Astro.props;
+const en = locale === 'en';
+---
+
+<div class="subscribe-actions" data-tools>
+  {main && <a href={en ? EN_TELEGRAM_URL : TELEGRAM_URL} class="subscribe-btn subscribe-btn-primary" rel="noopener">telegram</a>}
+  <RssCopy {locale} {name} {path}>
+    <Fragment slot="after-control">
+      {main && en && <a href={NOSTR_URL} class="subscribe-btn" rel="noopener">nostr</a>}
+    </Fragment>
+  </RssCopy>
+</div>
+
+<style>
+  .subscribe-actions { align-items: center; margin-top: 0; min-width: 0; }
+  :global(.subscribe) .subscribe-actions { margin-top: 16px; }
+  .subscribe-actions :global(.rss-copy) { display: contents; }
+  @media (max-width: 600px), (pointer: coarse) {
+    .subscribe-btn { min-height: 44px; }
+  }
+</style>

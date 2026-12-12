@@ -8,38 +8,7 @@ export type Incident = CollectionEntry<'incidents'>;
 export type SubscriptionPost<T> = T & { productIds: readonly string[] };
 export type EnArchiveEntry = CollectionEntry<'enArchive'>;
 
-/**
- * Даты страниц — В UTC, а не в зоне машины сборки.
- *
- * ⚠️ Без `timeZone` формат берёт зону сборщика, и одна и та же дата уезжает разной:
- * пост 2026-08-28T20:01Z на машине разработчика (UTC+4) рендерится как «29.08», а в
- * деплое (GitHub Actions, UTC) — как «28.08». Для канала, где дата инцидента стоит и
- * в постоянном адресе (`<продукт>-<ГГГГ-ММ-ДД>-<короткое>`), это значит, что адрес и
- * страница расходятся на сутки в зависимости от того, кто нажал сборку.
- *
- * ⚠️ Именно UTC, а не зона аудитории. В согласованном delivery target `pubDate` —
- * frozen logical publication time, известное до GitHub и Telegram; та же UTC-дата
- * входит в неизменяемый slug.
- */
-const UTC = { timeZone: 'UTC' } as const;
-/** 29.08.2026 — лента и карточки. */
-export const dateShort = (d: Date) =>
-  d.toLocaleDateString('ru-RU', { ...UTC, day: '2-digit', month: '2-digit', year: 'numeric' });
-/** 29.08 — оглавление треда, где год у всех один. */
-export const dateDay = (d: Date) =>
-  d.toLocaleDateString('ru-RU', { ...UTC, day: '2-digit', month: '2-digit' });
-/** 29 августа 2026 — шапка страницы инцидента. ru-RU дописывает « г.»; в шапке
- *  оповещения это шум. */
-export const dateLong = (d: Date) =>
-  d
-    .toLocaleDateString('ru-RU', { ...UTC, day: 'numeric', month: 'long', year: 'numeric' })
-    .replace(/\s*г\.$/, '');
-export const dateDayEn = (d: Date) =>
-  d.toLocaleDateString('en-GB', { ...UTC, day: '2-digit', month: 'short' });
-export const dateShortEn = (d: Date) =>
-  d.toLocaleDateString('en-GB', { ...UTC, day: '2-digit', month: 'short', year: 'numeric' });
-export const dateLongEn = (d: Date) =>
-  d.toLocaleDateString('en-GB', { ...UTC, day: 'numeric', month: 'long', year: 'numeric' });
+export { dateDay, dateDayEn, dateLong, dateLongEn, dateShort, dateShortEn } from './dates.ts';
 
 const escapeHtml = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -93,19 +62,23 @@ export async function allEnIncidents(): Promise<EnIncident[]> {
   return entries.sort(byDateDesc);
 }
 
-/** English subscriptions announce fresh editions by their frozen release time. */
-export async function enSubscriptionPosts(): Promise<SubscriptionPost<EnIncident>[]> {
+/** All published English editions, with subscription IDs shared by a locale pair. */
+export async function enPublishedPosts(): Promise<SubscriptionPost<EnIncident>[]> {
   const [english, russian] = await Promise.all([
     allEnIncidents(),
     getCollection('incidents', entry => live(entry) && !entry.data.external),
   ]);
   const originals = new Map(russian.map(entry => [entry.id, entry.data]));
-  return english.filter(entry => !isEnHistoricalImport(entry.id))
-    .sort((a, b) => b.data.enPublishedAt.valueOf() - a.data.enPublishedAt.valueOf())
-    .map(entry => ({
-      ...entry,
-      productIds: publicationProductIds(entry.id, (originals.get(entry.id) ?? entry.data).product),
-    }));
+  return english.map(entry => ({
+    ...entry,
+    productIds: publicationProductIds(entry.id, (originals.get(entry.id) ?? entry.data).product),
+  }));
+}
+
+/** The general English subscriptions announce fresh editions by their frozen release time. */
+export async function enSubscriptionPosts(): Promise<SubscriptionPost<EnIncident>[]> {
+  return (await enPublishedPosts()).filter(entry => !isEnHistoricalImport(entry.id))
+    .sort((a, b) => b.data.enPublishedAt.valueOf() - a.data.enPublishedAt.valueOf());
 }
 
 export async function allEnArchive(): Promise<EnArchiveEntry[]> {
@@ -119,12 +92,16 @@ export async function allEnArchive(): Promise<EnArchiveEntry[]> {
 /** Собственные публикации сайта с постоянной страницей. */
 export const own = (list: Incident[]) => list.filter((e) => !e.data.external);
 
-/** Русская подписка включает последние 50 отдельных публикаций, в том числе апдейты. */
+export async function ruPublishedPosts(): Promise<SubscriptionPost<Incident>[]> {
+  return own(await allIncidents())
+    .map(entry => ({ ...entry, productIds: publicationProductIds(entry.id, entry.data.product) }));
+}
+
+/** Общая русская подписка включает все отдельные публикации, в том числе апдейты. */
 export async function ruSubscriptionPosts(): Promise<SubscriptionPost<Incident>[]> {
-  const posts = own(await allIncidents());
-  return posts.sort((a, b) =>
+  return (await ruPublishedPosts()).sort((a, b) =>
     byDateDesc(a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  ).slice(0, 50).map(entry => ({ ...entry, productIds: publicationProductIds(entry.id, entry.data.product) }));
+  );
 }
 /** Хроника, которая ведётся руками. */
 export const archive = (list: Incident[]) => list.filter((e) => e.data.external);

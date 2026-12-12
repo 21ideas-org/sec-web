@@ -1,0 +1,355 @@
+---
+import Base from '../layouts/Base.astro';
+import AlertReliability from './AlertReliability.astro';
+import FeedActions from './FeedActions.astro';
+import ToggleLabel from './ToggleLabel.astro';
+import catalogue from '../data/product-subscriptions.json';
+import { subscriptionCoverage } from '../data/subscription-coverage.ts';
+import { productRssPath, productSubscriptionIds, productSubscriptionLabel } from '../product-subscriptions.ts';
+
+interface Props { locale: 'ru' | 'en' }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const alternateLocale = en ? 'ru' : 'en';
+const counterpartUrl = en ? '/subscribe/' : '/en/subscribe/';
+const title = en ? 'Subscribe to alerts' : 'Подписка на оповещения';
+const description = en
+  ? 'Subscribe to Bitcoin Security Watcher alerts via the main RSS feed or choose individual products and topics.'
+  : 'Подпишитесь на оповещения Bitcoin Security Watcher через общую RSS-ленту или выберите продукты и темы.';
+const mainFeed = en ? 'Main feed' : 'Общая лента';
+const rssPath = en ? '/en/rss.xml' : '/rss.xml';
+const prefix = en ? '/en' : '';
+const updatesPath = prefix + '/updates/';
+const updatesTitle = en ? 'Project updates' : 'Новости проекта';
+const jsonPath = prefix + '/incidents.json';
+const jsonDocs = en
+  ? 'https://github.com/21ideas-org/sec-web/blob/main/docs/incident-json.en.md'
+  : 'https://github.com/21ideas-org/sec-web/blob/main/docs/incident-json.md';
+const languageAnchors = ['main-rss', 'project-news', 'product-feeds', 'alert-reliability', ...productSubscriptionIds];
+const readers = [
+  { name: 'NetNewsWire', platform: 'iOS / macOS', url: 'https://netnewswire.com/' },
+  { name: 'Feeder', platform: 'Android', url: 'https://f-droid.org/packages/com.nononsenseapps.feeder/' },
+  { name: 'RSS Guard', platform: 'Windows / Linux', url: 'https://github.com/martinrotter/rssguard/releases' },
+  { name: 'Inoreader', platform: en ? 'Web browser' : 'Веб-браузер', url: 'https://www.inoreader.com/' },
+];
+const feeds = productSubscriptionIds.map(id => ({
+  id,
+  name: productSubscriptionLabel(id, locale),
+  path: productRssPath(id, locale),
+  coverage: subscriptionCoverage[id][locale],
+  aliases: catalogue[id].aliases,
+}));
+---
+
+<Base {title} {description} {locale} rssUrl={rssPath}
+  canonicalPath={en ? '/en/subscribe/' : '/subscribe/'}
+  {counterpartUrl} {languageAnchors}
+>
+  <main class="subscriptions">
+    <header class="guide-header prose">
+      <h1>{title}</h1>
+    </header>
+
+    <div class="featured-feeds">
+      <section class="panel featured-feed" id="main-rss" aria-labelledby="main-feed-title">
+        <div class="sec-h"><h2 id="main-feed-title">{mainFeed}</h2></div>
+        <p>{en
+          ? 'The broadest coverage, including alerts without a product or topic.'
+          : 'Самый широкий охват. Сюда попадают и оповещения без привязки к продукту или теме.'}</p>
+        <FeedActions name={mainFeed} path={rssPath} main {locale} />
+      </section>
+      <section class="panel featured-feed" id="project-news" aria-labelledby="project-news-title">
+        <div class="sec-h"><h2 id="project-news-title">{updatesTitle}</h2></div>
+        <p>{en
+          ? <>I share news about the site and subscriptions on the <a href={updatesPath}>updates page</a>. It has its own RSS feed.</>
+          : <>Об изменениях на сайте и в подписках я пишу на <a href={updatesPath}>странице обновлений</a>. У неё есть своя RSS-лента.</>}</p>
+        <FeedActions name={updatesTitle} path={updatesPath + 'rss.xml'} {locale} />
+      </section>
+    </div>
+
+    <div class="guide-notes">
+      <AlertReliability {locale} guide />
+      <section class="guide-help" aria-labelledby="how-to-subscribe">
+        <div class="sec-h"><h2 id="how-to-subscribe">{en ? 'How to subscribe via RSS' : 'Как подписаться по RSS'}</h2></div>
+        <p class="copy-hint">{en
+          ? 'Click the RSS button to copy the feed URL. Paste it into “Add feed” in your reader and refresh to check for new posts.'
+          : 'Нажмите кнопку RSS, чтобы скопировать адрес ленты. В ридере выберите «Добавить ленту», вставьте адрес и обновите ленту.'}</p>
+        <noscript>
+          <style is:inline>.subscriptions .copy-hint { display: none; }</style>
+          <p>{en
+            ? 'Copy the RSS link using the browser menu. Paste it into “Add feed” in your reader and refresh to check for new posts.'
+            : 'Скопируйте адрес ссылки RSS через меню браузера. В ридере выберите «Добавить ленту», вставьте адрес и обновите ленту.'}</p>
+        </noscript>
+        <details>
+          <summary><span>{en ? 'History, duplicates and refresh times' : 'История, повторы и частота обновления'}</span><ToggleLabel /></summary>
+          <ul>
+            <li>{en
+              ? 'The main Russian RSS and JSON feeds include the full history of alerts and updates published on the site. The main English feeds exclude historical imports. Product and topic RSS feeds carry the full matching history, including historical imports in English.'
+              : 'Общие русские ленты RSS и JSON содержат всю историю оповещений и обновлений, опубликованных на сайте. В общих английских лентах нет публикаций из исторического импорта. RSS по продуктам и темам охватывают всю историю по выбранной подписке, включая исторический импорт в английских лентах.'}</li>
+            <li>{en
+              ? 'Your reader may load only part of the history. On the first sync, older items can appear as unread.'
+              : 'Ридер может загрузить только часть истории. При первой синхронизации старые записи могут отображаться как непрочитанные.'}</li>
+            <li>{en
+              ? 'The same alert may appear in several subscriptions. For example, alerts tagged Bitaxe appear in both “Bitaxe” and “Mining and Pools”. “Mining and Pools” also includes alerts unrelated to Bitaxe.'
+              : 'Одно оповещение может появиться в нескольких подписках. Например, оповещения с меткой Bitaxe попадают и в ленту Bitaxe, и в ленту «Майнинг и пулы». В ленте «Майнинг и пулы» есть и оповещения, которые не касаются Bitaxe.'}</li>
+            <li>{en
+              ? 'Before the first alert in a product or topic feed, or the first project update, the feed has one introductory item. It may stay in your reader after the feed drops it.'
+              : 'Пока не появилось первое оповещение по продукту или теме либо первая новость проекта, в ленте есть одна служебная запись. Ридер может сохранить её после того, как она исчезнет из ленты.'}</li>
+            <li>{en
+              ? 'Your reader decides when to check for updates and whether to send notifications.'
+              : 'Ридер сам определяет, как часто проверять ленту и показывать ли уведомления.'}</li>
+          </ul>
+        </details>
+        <details>
+          <summary><span>{en ? 'RSS readers by platform' : 'RSS-ридеры для разных платформ'}</span><ToggleLabel /></summary>
+          <p>{en
+            ? 'These are examples. I haven’t tested delivery in every app listed. Some readers require a direct feed URL.'
+            : 'Это примеры приложений. Я не проверял доставку в каждом из них. Некоторым ридерам нужен прямой адрес RSS-ленты.'}</p>
+          <ul class="readers">
+            {readers.map(({ name, platform, url }) => <li><a href={url}>{name}</a> <span>· {platform}</span></li>)}
+          </ul>
+        </details>
+        <details>
+          <summary><span>{en ? 'JSON for developers' : 'JSON для разработчиков'}</span><ToggleLabel /></summary>
+          <p>{en
+            ? <>For programmatic access to the main alert feed, use <a href={jsonPath}><code>{jsonPath}</code></a>. See the <a href={jsonDocs}>JSON v2 format and filtering guide</a>.</>
+            : <>Для программной работы с общей лентой оповещений используйте <a href={jsonPath}><code>{jsonPath}</code></a>. См. <a href={jsonDocs}>формат JSON v2 и примеры фильтрации</a>.</>}</p>
+        </details>
+      </section>
+    </div>
+
+    <section class="sec product-feeds" id="product-feeds" aria-labelledby="product-feeds-title" data-feed-catalogue>
+      <div class="sec-h">
+        <h2 id="product-feeds-title">{en ? 'Products and topics' : 'Продукты и темы'}</h2>
+        <p class="feed-count" role="status" data-feed-count>
+          {en ? 'Feeds shown' : 'Показано лент'} <span data-feed-visible>{feeds.length}</span> / {feeds.length}
+        </p>
+      </div>
+      <p class="feed-intro">{en
+        ? 'A topic can cover several products. You can subscribe before a feed receives its first alert.'
+        : 'Одна тема может охватывать несколько продуктов. Подписаться можно до выхода первого оповещения.'}</p>
+      <div class="feed-search" role="search" aria-labelledby="feed-search-label" data-feed-search hidden>
+        <label id="feed-search-label" for="feed-query">{en ? 'Search feeds' : 'Поиск по лентам'}</label>
+        <div class="search-line">
+          <div class="search-field">
+            {/* Tabler Search icon, MIT license: docs/licenses/tabler-icons.txt */}
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 10a7 7 0 1 0 14 0a7 7 0 0 0 -14 0" />
+              <path d="M21 21l-6 -6" />
+            </svg>
+            <input type="search" id="feed-query" aria-controls="product-feed-table" autocomplete="off" spellcheck="false"
+              placeholder="Bitcoin Core" />
+          </div>
+          <button type="button" data-feed-clear>{en ? 'Clear' : 'Очистить'}</button>
+        </div>
+      </div>
+      <p class="feed-empty" data-feed-empty hidden>{en
+        ? 'No matching feeds. Try another name or keyword.'
+        : 'Ленты не найдены. Попробуйте другое название или ключевое слово.'}</p>
+      <table id="product-feed-table" role="table" aria-labelledby="product-feeds-title">
+        <colgroup><col class="feed-name-column" /><col /><col class="feed-actions-column" /></colgroup>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">{en ? 'Feed' : 'Лента'}</th>
+            <th role="columnheader" scope="col">{en ? 'Coverage' : 'Охват'}</th>
+            <th role="columnheader" scope="col">{en ? 'Follow' : 'Подписка'}</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {feeds.map(({ id, name, path, coverage, aliases }) => (
+            <tr role="row" id={id} data-search-aliases={aliases.join('\n')}>
+              <th role="rowheader" scope="row">
+                <a href={`#${id}`}>{name}</a>
+                <code>{id}</code>
+                <noscript>
+                  <a class="row-counterpart" href={`${counterpartUrl}#${id}`} lang={alternateLocale} hreflang={alternateLocale}>
+                    {en ? 'Русский' : 'English'}
+                  </a>
+                </noscript>
+              </th>
+              <td role="cell" data-feed-coverage>{coverage}</td>
+              <td role="cell"><FeedActions {name} {path} {locale} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .subscriptions {
+    --detail-text: color-mix(in srgb, var(--tx) 35%, var(--mut));
+    padding-top: var(--step);
+    overflow-wrap: anywhere;
+  }
+  .guide-header { max-width: none; margin-bottom: 12px; }
+  .guide-header h1 { margin: 0; text-align: start; text-wrap: wrap; }
+  .featured-feeds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .featured-feed {
+    display: grid;
+    gap: 5px;
+    grid-template-rows: auto 1fr auto;
+    min-width: 0;
+    padding: 14px 16px;
+  }
+  .featured-feed .sec-h { margin-bottom: 1px; }
+  .featured-feed p { margin: 0 0 4px; font: var(--fs-base)/1.45 var(--font-text); }
+  .featured-feed p a:not(:hover) { border-bottom-color: var(--hair); }
+  .featured-feed :global(.subscribe-actions) { margin-top: 4px; }
+  .guide-notes { margin-top: var(--step); }
+  .guide-help { margin-top: 14px; }
+  .guide-help .sec-h { margin-bottom: 5px; }
+  .guide-help p, .guide-help ul, .feed-intro, .feed-empty {
+    max-width: 78ch;
+    margin: 0 0 8px;
+    font: var(--fs-base)/1.55 var(--font-text);
+  }
+  .guide-help details { border-top: 1px solid var(--hair); }
+  .guide-help details:last-child { border-bottom: 1px solid var(--hair); }
+  .guide-help summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
+    cursor: pointer;
+    list-style: none;
+    padding-block: 9px;
+    min-height: 32px;
+    font-size: var(--fs-base);
+    font-weight: 500;
+  }
+  .guide-help summary::-webkit-details-marker { display: none; }
+  .guide-help summary:hover { color: var(--sig); }
+  .guide-help summary:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
+  .guide-help ul { padding-inline-start: 20px; }
+  .guide-help li + li { margin-top: 4px; }
+  .readers { display: flex; flex-wrap: wrap; column-gap: 18px; list-style: none; }
+  .guide-help ul.readers { padding: 0; }
+  .guide-help .readers li { margin-top: 0; }
+  .readers span { color: var(--detail-text); }
+  .feed-count { margin: 0; color: var(--detail-text); font-size: var(--fs-xs); }
+  .feed-count span { color: var(--tx); }
+  .feed-search { margin: var(--step) 0; }
+  .feed-search label { display: block; margin-bottom: 5px; font-size: var(--fs-base); font-weight: 600; }
+  .search-line { display: flex; gap: 6px; }
+  .search-field { display: flex; align-items: center; position: relative; flex: 1; min-width: 0; }
+  .search-field svg { position: absolute; left: 10px; color: var(--detail-text); pointer-events: none; }
+  .search-line input, .search-line button {
+    min-height: 44px;
+    border: 1px solid var(--mut);
+    border-radius: 0;
+    color: var(--tx);
+    background: var(--sur);
+    font: var(--fs-base)/1.5 var(--font);
+  }
+  .search-line input { width: 100%; padding: 0 10px 0 35px; }
+  .search-line input::placeholder { color: var(--detail-text); }
+  .search-line input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .search-line button { padding: 0 12px; font-weight: 500; cursor: pointer; }
+  .search-line button:hover { background: var(--rowbg-h); }
+  .search-line :is(input, button):focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
+  .feed-empty { padding: 12px 14px; background: var(--rowbg); }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 3px;
+    table-layout: fixed;
+  }
+  .feed-name-column { width: 28%; }
+  .feed-actions-column { width: 96px; }
+  table:has(tr:not([hidden]) [data-rss-manual]:not([hidden])) .feed-actions-column { width: 234px; }
+  thead th { font-size: var(--fs-xs); color: var(--detail-text); font-weight: 500; }
+  thead th:last-child { text-align: right; }
+  .product-feeds :global(.subscribe-actions) { justify-content: flex-end; }
+  tbody tr { background: var(--rowbg); scroll-margin-top: var(--step); }
+  tbody tr:target { outline: 1px solid var(--sig); background: var(--rowbg-h); }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; }
+  tbody th { font-size: var(--fs-base); font-weight: 600; line-height: 1.4; }
+  tbody code { display: block; margin-top: 4px; color: var(--detail-text); font: var(--fs-xs)/1.5 var(--font); }
+  .row-counterpart {
+    display: none;
+    align-items: center;
+    min-height: 28px;
+    margin-top: 2px;
+    font-size: var(--fs-base);
+    font-weight: 500;
+  }
+  tbody tr:target .row-counterpart { display: inline-flex; }
+  tbody td { font: var(--fs-base)/1.4 var(--font-text); }
+  @media (pointer: coarse) {
+    .row-counterpart { min-height: 44px; }
+  }
+  @media (max-width: 600px) {
+    .featured-feeds { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .guide-help summary { min-height: 44px; }
+    .product-feeds .sec-h { gap: 4px 12px; }
+    table, tbody { display: block; }
+    colgroup { display: none; }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px 14px;
+      margin-bottom: 3px;
+      padding: 10px 12px;
+    }
+    tbody th, tbody td { padding: 0; }
+    tbody th { grid-area: 1 / 1; }
+    tbody td:last-child { grid-area: 1 / 2; align-self: start; }
+    tbody td[data-feed-coverage] { grid-column: 1 / -1; }
+    tbody tr:has([data-rss-manual]:not([hidden])) th { grid-column: 1 / -1; }
+    tbody tr:has([data-rss-manual]:not([hidden])) td:last-child { grid-area: 3 / 1 / auto / -1; }
+    tbody code { margin-top: 3px; }
+  }
+</style>
+
+<script>
+  const catalogue = document.querySelector('[data-feed-catalogue]');
+  const search = catalogue?.querySelector<HTMLElement>('[data-feed-search]');
+  const query = search?.querySelector('input');
+  const clear = search?.querySelector<HTMLButtonElement>('[data-feed-clear]');
+  const visibleCount = catalogue?.querySelector('[data-feed-visible]');
+  const noResults = catalogue?.querySelector<HTMLElement>('[data-feed-empty]');
+  const table = catalogue?.querySelector('table');
+  if (search && query && clear && visibleCount && noResults && table) {
+    const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase();
+    const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody tr'), row => ({
+      row,
+      terms: normalize([
+        row.id,
+        row.querySelector('th a')?.textContent,
+        row.querySelector('[data-feed-coverage]')?.textContent,
+        row.dataset.searchAliases,
+      ].join(' ')),
+    }));
+    const filter = () => {
+      const term = normalize(query.value);
+      let matches = 0;
+      for (const { row, terms } of rows) {
+        row.hidden = !terms.includes(term);
+        if (!row.hidden) matches += 1;
+      }
+      visibleCount.textContent = String(matches);
+      noResults.hidden = matches > 0;
+      table.hidden = matches === 0;
+    };
+    query.addEventListener('input', filter);
+    clear.addEventListener('click', () => {
+      query.value = '';
+      filter();
+      query.focus();
+    });
+    filter();
+    search.hidden = false;
+  }
+</script>

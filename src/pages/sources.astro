@@ -45,7 +45,7 @@ const updated = new Intl.DateTimeFormat('ru-RU', {
     {groups.map((group) => (
       <a href={`#group-${group.id}`}>{group.title}</a>
     ))}
-    <a href="#not-tracked">Не отслеживаем</a>
+    <a href="#not-tracked">Вне мониторинга</a>
   </nav>
 
   {groups.map((group) => {
@@ -76,7 +76,7 @@ const updated = new Intl.DateTimeFormat('ru-RU', {
 
   <section class="sec source-group" id="not-tracked" aria-labelledby="title-not-tracked">
     <div class="sec-h">
-      <h2 id="title-not-tracked">Не отслеживаем</h2>
+      <h2 id="title-not-tracked">Вне мониторинга</h2>
       <span class="source-count">{inactive.length}</span>
     </div>
     <p class="source-explainer">Эти записи сохранены в реестре, но бот сейчас их не опрашивает.</p>
