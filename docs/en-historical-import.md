@@ -10,7 +10,7 @@ historical EN worker envelopes or a claim that the underlying advice was reverif
 
 ## Identity and chronology
 
-The translated files reuse the original basenames, UTC `pubDate`, parent slugs,
+The original batch reuses the Russian basenames, UTC `pubDate`, parent slugs,
 product/vendor and source links. Status/audience aliases were converted using the
 site's existing presentation rules; no new classification was inferred. All 37
 updates have translated roots. The strict EN v1 frontmatter/body schema and exact
@@ -19,11 +19,15 @@ producer fixture are unchanged. `enPublishedAt` records the actual preparation t
 original Russian publication dates.
 
 The top-level `sourceCommit` and `preparedAt` in `src/data/en-historical-import.json`
-identify that original 162-entry batch. Each catalog entry records the exact RU file
-SHA-256 and the slug excluded from RSS. A later scoped addendum retains those original
-batch fields; its separate source revision is documented below and its actual English
-preparation time is frozen in its artifact. Source hashes identify the text translated,
-not an assertion that the source claims are correct. Tangem's
+identify the original 162-entry batch. Both addenda retain those fields. Their
+source revisions are documented below, and each artifact freezes its own
+English preparation time. Each catalog entry records the SHA-256 of the exact
+RU file and the slug excluded from the main English RSS and JSON feeds. The RU
+files supplied the text and metadata for the original translations and the
+Umbrel addendum. For the six November editions, the RU files supplied the
+identity, chronology and metadata. The prose was prepared from primary sources.
+
+Tangem's
 `tangem-2026-10-11-support-data-breach` is the sole RU entry without `incidentKey`;
 its catalog entry records a stable `manual-translation:<slug>` site identity. This
 opaque key is not a recovered runtime incident identity and creates no bot state.
@@ -45,45 +49,77 @@ kernel fix versus the Raspberry Pi traffic-blocking mitigation, the remaining re
 details and the already-updated/no-further-action condition. This is a translation of
 the accepted public RU text, without renewed factual or eligibility assessment.
 
-The exact added slug is excluded from RSS alongside the original batch; future updates
-remain eligible. No original artifact or producer schema changes. This site addition
-does not move the activation floor, process its dormant runtime job, or count as
-#197's first native authoring/delivery acceptance case.
+The main English RSS and JSON feeds exclude the exact Umbrel slug alongside the
+original batch. Future updates remain eligible. The import preserved the original
+artifacts, producer schema, activation floor and dormant job. The Umbrel edition
+belongs to the manual history that predates native English publication.
 
-## RSS boundary
+## November 2026 source-reviewed addendum
+
+Six November announcements were prepared in English on
+`2026-12-12T12:44:32.879Z` from the original disclosures, release notes and
+advisories. The RU originals at sec-web revision
+`2188f33a064c208daebddb900734c18b3eb78c19` supply their publication dates and
+metadata. The six source hashes are appended to the existing catalog, bringing
+it to 169 entries with the same 37 parent references. The catalog's top-level
+revision and preparation time still identify the original batch.
+
+For `coldcard-2026-11-24-security-alert-upd`, the English edition replaces the
+unavailable article at
+`https://blog.coinkite.com/coldcard-seed-generation-incident-postmortem/`
+with the official November 23 postmortem PDF cited in the vendor's release
+announcement. The RU file retains its original bytes.
+[Coinkite announcement](https://blog.coinkite.com/coldcard-postmortem-published/) ·
+[Postmortem PDF](https://blog.coinkite.com/reports/coldcard-seed-generation-incident-postmortem-2026-11-23.pdf)
+
+## Subscription boundary
 
 `src/en-historical-import.ts` strictly validates the catalog, including unique safe
-slugs. The English RSS reader excludes exactly these imported IDs. The pages,
-chronological feed, audience filters, counters, locale pairing and thread history
-continue to use all English content. The catalog never filters by age, title, source
-or parent: a future alert or a new update to an imported root remains eligible for
-RSS, using its own frozen `enPublishedAt` and stable permalink/GUID.
+slugs. The main English RSS and JSON feeds exclude exactly these imported IDs.
+The pages, chronological feed, audience filters, counters, locale pairing and
+thread history continue to use all English content. A future alert or a new
+update to an imported root remains eligible for both subscriptions, using its
+own frozen `enPublishedAt` and stable permalink. RSS uses that permalink as
+the GUID.
 
-Malformed catalog metadata stops the build. Files do not gain a bypass flag, the
-producer schema is not relaxed and Russian RSS is unchanged. Do not remove an import
-entry just to make an old page appear as a new notification. Later factual corrections
-or a broader historical import require their own scoped review.
+Malformed catalog metadata stops the build. Every imported file must conform
+to the strict producer schema. Only the catalog controls historical exclusions.
+The Russian feeds follow their existing publication rules. Keep imported entry
+IDs in the catalog to preserve their subscription behavior. Later factual
+corrections or a broader historical import require their own scoped review.
 
 ## Worker and publication boundary
 
-This site-owned import neither enqueues nor drains jobs in `sec-watcher-bot`. The
-merged #283 activation cutoff must keep old jobs dormant during the later #197
-rollout; never enable a worker revision that can try to recreate these historical
-files. Website writes remain create-only. No deployment, production DB/service change,
-worker activation or new runtime model invocation is part of this PR. Merging content
-does not prove live English generation quality or complete #197.
+The English worker is active. The activation cutoff introduced in #283 keeps
+the 163 earlier imports, including the Umbrel addendum, ineligible for automatic
+authoring. Never enable a worker revision that could recreate the earlier
+historical files. The six November announcements postdate the cutoff and require
+individual checks.
+
+Before adding the six pages and again before merging into `main`, the owner
+checks each exact English basename on current site `main` and verifies worker
+state read-only. For each slug, confirm there is no active English job, pending
+or claimed `website_en` delivery, recovery path from saved evidence, existing
+publication or receipt. Check for a publication and receipt even when the file
+is absent. If any check is unresolved, hold that slug for review. Preserve any
+existing English edition and its original subscription status.
+
+Website writes remain create-only. This site-owned import changes only site
+content and its subscription exclusions. The worker keeps its existing job,
+delivery and model invocation behavior.
 
 ## Deterministic verification
 
 The regression first demonstrated that the prepared history flooded RSS with new
-items. Actual-corpus tests now verify all 163 historical pages/feed entries remain
-visible and absent from RSS; an additional standalone fixture and an update to an
-imported root enter RSS with their frozen timestamps and GUIDs. The actual-corpus
-RSS regression retains a preexisting
-live artifact and derives its expected baseline from all non-imported entries, so
-future worker publications do not break the test.
-Empty/partial English corpus scenarios explicitly clear only the EN incident directory in their temporary
-site trees, preserving those original coverage boundaries alongside the actual corpus.
-Metadata checks compare original dates, links, parent identities and source hashes;
-they do not reassess prose or incident facts. Required checks: `npm test`,
-`npm run check`, `npm run build` and `git diff --check`.
+items. Actual-corpus tests verify that historical pages and index entries remain
+visible and absent from both main English subscriptions. A standalone fixture
+and an update to an imported root still enter both feeds with their own
+timestamps and URLs. The regression retains a preexisting live artifact and
+derives its expected baseline from all non-imported entries, so future worker
+publications do not break the test.
+Empty and partial English corpus scenarios clear the EN incident directory in
+their temporary site trees. Metadata checks compare original dates, links,
+parent identities and RU file hashes. The source review for the six November
+editions checked their prose against the primary sources.
+
+Run `npm test`, `npm run check`, `npm run build` and `git diff --check`.
