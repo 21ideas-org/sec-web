@@ -20,11 +20,14 @@ async function itemsMatchingRss(site, locale) {
   assert.ok(!raw.includes('PRIVATE_SENTINEL'));
   const document = JSON.parse(raw);
   assert.deepEqual(Object.keys(document).sort(), ['items', 'version']);
-  assert.equal(document.version, 1);
+  assert.equal(document.version, 2);
   const rss = await subscriptionItems(site, locale);
   assert.deepEqual(document.items.map(item => item.url), rss.map(item => item.link));
   for (const [i, item] of document.items.entries()) {
     assert.equal(item.url, 'https://sec.21ideas.org/' + prefix + 'incidents/' + item.id + '/');
+    assert.deepEqual((rss[i].category ?? []).filter(value => value.startsWith('product-id:')),
+      item.productIds.map(id => 'product-id:' + id));
+    assert.ok(!Object.hasOwn(item, 'productId'));
     const time = locale === 'en' ? item.enPublishedAt : item.pubDate;
     assert.equal(new Date(time).toUTCString(), rss[i].pubDate);
   }
@@ -77,7 +80,7 @@ test('built incident JSON publishes the locale subscriptions and only public fac
     const englishItems = await itemsMatchingRss(site, 'en');
     assert.deepEqual(englishItems.map(item => item.id), ['late', 'earlier-release', 'producer']);
     assert.deepEqual(russian.map(item => item.id), ['hijacked', 'late', 'minimal', 'unsafeinstruction', 'producer']);
-    const expected = { id: 'late', title: 'Update', pubDate, product: 'Bitcoin Core', productId: 'bitcoin-core', vendor: 'Start9', audience: ['holders'],
+    const expected = { id: 'late', title: 'Update', pubDate, product: 'Bitcoin Core', productIds: ['bitcoin-core'], vendor: 'Start9', audience: ['holders'],
       links: [links[0], { label: 'x.com - vendor', url: 'https://x.com/vendor/status/42' }] };
     assert.deepEqual(russian.find(item => item.id === 'late'), {
       ...expected, url: 'https://sec.21ideas.org/incidents/late/', parent: 'missing-root', statusTags: ['exploitation_confirmed'],
@@ -85,7 +88,7 @@ test('built incident JSON publishes the locale subscriptions and only public fac
     assert.deepEqual(englishItems[0], {
       ...expected, url: 'https://sec.21ideas.org/en/incidents/late/', enPublishedAt, parent: imported, statusTags: ['patch_available'], incidentKey: 'fixture|late',
     });
-    assert.deepEqual(russian.find(item => item.id === 'minimal'), { id: 'minimal', url: 'https://sec.21ideas.org/incidents/minimal/', title: 'Minimal', pubDate, audience: [], links: [], statusTags: [] });
+    assert.deepEqual(russian.find(item => item.id === 'minimal'), { id: 'minimal', url: 'https://sec.21ideas.org/incidents/minimal/', title: 'Minimal', pubDate, audience: [], links: [], statusTags: [], productIds: [] });
     for (const marker of ['unsafeInstruction', 'hijacked']) {
       const item = russian.find(entry => entry.id === marker.toLowerCase());
       assert.equal(item[marker], true);
@@ -93,14 +96,39 @@ test('built incident JSON publishes the locale subscriptions and only public fac
       assert.deepEqual(item.statusTags, marker === 'hijacked' ? ['patch_unavailable'] : []);
       assert.deepEqual(item.links, []);
       assert.equal(item.product, 'Unknown Package');
-      assert.ok(!Object.hasOwn(item, 'productId'));
+      assert.deepEqual(item.productIds, []);
     }
     for (const items of [russian, englishItems]) {
       const pinned = items.find(item => item.id === 'producer');
-      assert.equal(pinned.productId, 'coldcard-firmware');
+      assert.deepEqual(pinned.productIds, ['coldcard']);
       assert.equal(pinned.parent, 'start9-2026-08-26-cln-update');
       assert.deepEqual(pinned.statusTags, ['exploitation_confirmed', 'patch_available']);
       assert.deepEqual(pinned.links, [{ label: 'coldcard.com', url: 'https://coldcard.com/security' }]);
     }
+  });
+});
+
+test('real reviewed alerts retain zero, two or three IDs and the historical EN exclusion', async () => {
+  const cases = new Map([
+    ['bitcoin-knots-2026-10-28-security-alert', []],
+    ['bitcoin-dev-2026-11-11-security-alert', ['bitcoin-core', 'mining']],
+    ['aqua-2026-09-16-security-alert', ['aqua-wallet', 'swaps']],
+    ['specter-2026-09-01-security-alert-upd2', ['specter', 'phoenix', 'external-services']],
+  ]);
+  await withTemporaryDirectory(async site => {
+    await copySite(site, { russianIncidentIds: new Set(cases.keys()), emptyEnglishIncidents: true });
+    for (const slug of cases.keys()) {
+      await copyFile(new URL('../src/content/en/incidents/' + slug + '.md', import.meta.url),
+        join(site, 'src/content/en/incidents', slug + '.md'));
+    }
+    build(site);
+    const russian = await itemsMatchingRss(site, 'ru');
+    for (const [slug, ids] of cases) {
+      assert.deepEqual(russian.find(item => item.id === slug)?.productIds, ids, slug);
+    }
+    // Of these four translations, only the Bitcoin Core mining advisory was announced in EN.
+    const english = await itemsMatchingRss(site, 'en');
+    assert.deepEqual(english.map(item => item.id), ['bitcoin-dev-2026-11-11-security-alert']);
+    for (const item of english) assert.deepEqual(item.productIds, cases.get(item.id));
   });
 });

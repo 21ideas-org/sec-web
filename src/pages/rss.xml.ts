@@ -73,7 +73,7 @@ export async function GET(context: APIContext) {
       pubDate: e.data.pubDate,
       link: `/incidents/${e.id}/`,
       content: itemContent(e),
-      categories: rssCategories(e.data, 'ru'),
+      categories: rssCategories(e.data, 'ru', e.productIds),
     })),
     customData: '<language>ru</language>',
   });
