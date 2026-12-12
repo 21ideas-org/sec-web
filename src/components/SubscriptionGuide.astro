@@ -22,7 +22,9 @@ const prefix = en ? '/en' : '';
 const updatesPath = prefix + '/updates/';
 const updatesTitle = en ? 'Project updates' : 'Новости проекта';
 const jsonPath = prefix + '/incidents.json';
-const jsonDocs = 'https://github.com/21ideas-org/sec-web/blob/main/docs/incident-json.md';
+const jsonDocs = en
+  ? 'https://github.com/21ideas-org/sec-web/blob/main/docs/incident-json.en.md'
+  : 'https://github.com/21ideas-org/sec-web/blob/main/docs/incident-json.md';
 const languageAnchors = ['main-rss', 'project-news', 'product-feeds', 'alert-reliability', ...productSubscriptionIds];
 const readers = [
   { name: 'NetNewsWire', platform: 'iOS / macOS', url: 'https://netnewswire.com/' },
@@ -82,8 +84,11 @@ const feeds = productSubscriptionIds.map(id => ({
           <summary><span>{en ? 'History, duplicates and refresh times' : 'История, повторы и частота обновления'}</span><ToggleLabel /></summary>
           <ul>
             <li>{en
-              ? 'On the first sync, older items can appear as unread. Product and topic feeds include the full history of matching alerts. Readers may keep fewer items or store past items after they leave the feed.'
-              : 'При первой синхронизации старые записи могут помечаться как непрочитанные. Ленты по продуктам и темам содержат всю историю соответствующих оповещений. Ридер может загрузить лишь часть истории или хранить записи, которые уже ушли из ленты.'}</li>
+              ? 'The main Russian RSS and JSON feeds show up to 50 of the latest alerts. The main English feeds exclude historical imports and have no 50-item limit. Product and topic RSS feeds carry the full matching history, including historical imports.'
+              : 'В общих русских лентах RSS и JSON доступно до 50 последних оповещений. В общих английских лентах нет лимита в 50 записей, а исторические публикации из импорта исключены. RSS по продуктам и темам содержит всю историю соответствующих оповещений, включая исторический импорт.'}</li>
+            <li>{en
+              ? 'On the first sync, older items can appear as unread. Readers may keep fewer items or store past items after they leave the feed.'
+              : 'При первой синхронизации старые записи могут помечаться как непрочитанные. Ридер может загрузить лишь часть истории или хранить записи, которые уже ушли из ленты.'}</li>
             <li>{en
               ? 'The same alert may appear in several subscriptions. For example, alerts tagged Bitaxe appear in both “Bitaxe” and “Mining and Pools”. “Mining and Pools” also includes alerts unrelated to Bitaxe.'
               : 'Одно оповещение может появиться в нескольких подписках. Например, оповещения с меткой Bitaxe попадают и в ленту Bitaxe, и в ленту «Майнинг и пулы». В ленте «Майнинг и пулы» есть и оповещения, которые не касаются Bitaxe.'}</li>
@@ -134,7 +139,7 @@ const feeds = productSubscriptionIds.map(id => ({
               <path d="M21 21l-6 -6" />
             </svg>
             <input type="search" id="feed-query" aria-controls="product-feed-table" autocomplete="off" spellcheck="false"
-              placeholder="Ledger Live" />
+              placeholder="Bitcoin Core" />
           </div>
           <button type="button" data-feed-clear>{en ? 'Clear' : 'Очистить'}</button>
         </div>

@@ -69,7 +69,8 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
         .map(link => link.attributes.href).filter(href => href !== mainPath);
       assert.deepEqual(channels, locale === 'en' ? [EN_TELEGRAM_URL, NOSTR_URL] : [TELEGRAM_URL]);
       assert.equal(querySelectorAll(html, 'a[href="#product-feeds"]').length, 0);
-      assert.ok(querySelector(html, '#product-feeds input[type=search]'));
+      const search = querySelector(html, '#product-feeds input[type=search]');
+      assert.equal(search?.attributes.placeholder, 'Bitcoin Core', locale);
       const instructions = querySelector(html, 'noscript p').children[0].value;
       assert.match(instructions, locale === 'en'
         ? /browser menu.*Add feed.*refresh/i
@@ -106,6 +107,11 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
       const about = parse(await text(join(site, 'dist', prefix + '/about/index.html')));
       assert.equal(querySelector(about, '#alert-reliability a').attributes.href, path + '#alert-reliability');
       assert.equal(querySelector(html, `a[href="${prefix}/incidents.json"]`).attributes.href, prefix + '/incidents.json');
+      const jsonDocsBase = 'https://github.com/21ideas-org/sec-web/blob/main/docs/incident-json';
+      const jsonDocsLinks = querySelectorAll(html, `details a[href^="${jsonDocsBase}"]`);
+      assert.deepEqual(jsonDocsLinks.map(link => link.attributes.href), [
+        jsonDocsBase + (locale === 'en' ? '.en.md' : '.md'),
+      ], locale);
 
       const rows = querySelectorAll(html, 'tbody tr');
       const ids = Object.keys(catalogue).sort();

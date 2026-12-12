@@ -35,7 +35,8 @@
   [русском](https://sec.21ideas.org/updates/) ([RSS](https://sec.21ideas.org/updates/rss.xml))
   и [английском](https://sec.21ideas.org/en/updates/) ([RSS](https://sec.21ideas.org/en/updates/rss.xml)).
   О том, как подготовить парный выпуск, см. [инструкцию редактора](docs/project-updates.md).
-- [JSON-ленты инцидентов для программных клиентов](docs/incident-json.md) — пути RU/EN, публичные поля и примеры фильтрации.
+- Документация для программных клиентов описывает адреса JSON-лент, публичные поля
+  и примеры фильтрации. [Русская версия](docs/incident-json.md) · [English version](docs/incident-json.en.md).
 - [Telegram-канал @bitcoin21sec](https://t.me/bitcoin21sec) — краткие оповещения.
 
 ## Поддержать проект
