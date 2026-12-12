@@ -1620,6 +1620,8 @@ const instructionCases = JSON.parse(await text(join(FIXTURES, 'instruction-safet
 const instructionFields = (data) => Object.entries(data).map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`).join('\n');
 
 async function installInstructionFixtures(site) {
+  const editorialPath = join(site, 'src/data/incident-product-ids.json');
+  const assignments = JSON.parse(await text(editorialPath));
   for (const { name, data } of instructionCases) {
     const id = `fixture-instruction-v1-${name}`;
     // Broad RU reader may receive private producer fields; they must never render.
@@ -1627,7 +1629,9 @@ async function installInstructionFixtures(site) {
     const en = { ...data, title: `English ${data.title}`, enPublishedAt: data.pubDate.replace('00:00:00', '00:05:00') };
     await writeFile(join(site, `src/content/incidents/${id}.md`), `---\n${instructionFields(ru)}\n---\n`);
     await writeFile(join(site, `src/content/en/incidents/${id}.md`), `---\n${instructionFields(en)}\n---\n`);
+    assignments[id] = ['bitcoin-core'];
   }
+  await writeFile(editorialPath, JSON.stringify(assignments));
 }
 
 test('instruction-safety v1 preserves legacy meanings and renders neutral bilingual warnings across public surfaces', async () => {
@@ -1641,6 +1645,7 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
       const prefix = locale === 'en' ? 'en/' : '';
       const feed = await text(join(site, `dist/${prefix}feed/index.html`));
       const rss = await text(join(site, `dist/${prefix}rss.xml`));
+      const productRss = await text(join(site, `dist/${prefix}rss/bitcoin-core.xml`));
       const home = await text(join(site, `dist/${prefix}index.html`));
       const card = home.match(/<article class="card panel"[\s\S]*?<\/article>/)?.[0];
       assert.ok(card?.includes('fixture-instruction-v1-dangerous-orphan'));
@@ -1649,6 +1654,7 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
         const id = `fixture-instruction-v1-${name}`;
         const page = await text(join(site, `dist/${prefix}incidents/${id}/index.html`));
         const { item, canonical } = rssItemFor(rss, id, locale);
+        assert.equal(rssItemFor(productRss, id, locale).item, item);
         const content = rssContent(item);
         const row = rowFor(feed, `/${prefix}incidents/${id}/`);
         const dangerous = data.unsafeInstruction === true;
@@ -1725,17 +1731,23 @@ test('unsafe Russian instructions suppress legacy Markdown bodies without changi
       ['legacy-hijacked', { hijacked: true }],
       ['dangerous', { unsafeInstruction: true }],
     ];
+    const editorialPath = join(site, 'src/data/incident-product-ids.json');
+    const assignments = JSON.parse(await text(editorialPath));
     for (const [name, markers] of cases) {
       const fields = { title: `RU body fixture ${name}`, description: 'Public explanation', pubDate: '2041-01-01T00:00:00.000Z', statusTags: [], ...markers };
+      assignments[`fixture-instruction-body-${name}`] = ['bitcoin-core'];
       await writeFile(join(site, `src/content/incidents/fixture-instruction-body-${name}.md`), `---\n${instructionFields(fields)}\n---\n${body}`);
     }
+    await writeFile(editorialPath, JSON.stringify(assignments));
     const build = buildSite(site);
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
     const rss = await text(join(site, 'dist/rss.xml'));
+    const productRss = await text(join(site, 'dist/rss/bitcoin-core.xml'));
     for (const [name, markers] of cases) {
       const id = `fixture-instruction-body-${name}`;
       const page = await text(join(site, `dist/incidents/${id}/index.html`));
       const { item } = rssItemFor(rss, id);
+      assert.equal(rssItemFor(productRss, id).item, item);
       for (const [surface, output] of [['page', page], ['RSS', rssContent(item)]]) {
         await t.test(`${name} ${surface}`, () => {
           for (const value of ['PRIVATE_BODY_EVIDENCE', originalUrl, 'Эксплуатация подтверждена', 'Патч есть']) {

@@ -93,19 +93,23 @@ export async function allEnIncidents(): Promise<EnIncident[]> {
   return entries.sort(byDateDesc);
 }
 
-/** English subscriptions announce fresh editions by their frozen release time. */
-export async function enSubscriptionPosts(): Promise<SubscriptionPost<EnIncident>[]> {
+/** All published English editions, with subscription IDs shared by a locale pair. */
+export async function enPublishedPosts(): Promise<SubscriptionPost<EnIncident>[]> {
   const [english, russian] = await Promise.all([
     allEnIncidents(),
     getCollection('incidents', entry => live(entry) && !entry.data.external),
   ]);
   const originals = new Map(russian.map(entry => [entry.id, entry.data]));
-  return english.filter(entry => !isEnHistoricalImport(entry.id))
-    .sort((a, b) => b.data.enPublishedAt.valueOf() - a.data.enPublishedAt.valueOf())
-    .map(entry => ({
-      ...entry,
-      productIds: publicationProductIds(entry.id, (originals.get(entry.id) ?? entry.data).product),
-    }));
+  return english.map(entry => ({
+    ...entry,
+    productIds: publicationProductIds(entry.id, (originals.get(entry.id) ?? entry.data).product),
+  }));
+}
+
+/** The general English subscriptions announce fresh editions by their frozen release time. */
+export async function enSubscriptionPosts(): Promise<SubscriptionPost<EnIncident>[]> {
+  return (await enPublishedPosts()).filter(entry => !isEnHistoricalImport(entry.id))
+    .sort((a, b) => b.data.enPublishedAt.valueOf() - a.data.enPublishedAt.valueOf());
 }
 
 export async function allEnArchive(): Promise<EnArchiveEntry[]> {
@@ -119,12 +123,16 @@ export async function allEnArchive(): Promise<EnArchiveEntry[]> {
 /** Собственные публикации сайта с постоянной страницей. */
 export const own = (list: Incident[]) => list.filter((e) => !e.data.external);
 
-/** Русская подписка включает последние 50 отдельных публикаций, в том числе апдейты. */
+export async function ruPublishedPosts(): Promise<SubscriptionPost<Incident>[]> {
+  return own(await allIncidents())
+    .map(entry => ({ ...entry, productIds: publicationProductIds(entry.id, entry.data.product) }));
+}
+
+/** Общая русская подписка включает последние 50 отдельных публикаций, в том числе апдейты. */
 export async function ruSubscriptionPosts(): Promise<SubscriptionPost<Incident>[]> {
-  const posts = own(await allIncidents());
-  return posts.sort((a, b) =>
+  return (await ruPublishedPosts()).sort((a, b) =>
     byDateDesc(a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  ).slice(0, 50).map(entry => ({ ...entry, productIds: publicationProductIds(entry.id, entry.data.product) }));
+  ).slice(0, 50);
 }
 /** Хроника, которая ведётся руками. */
 export const archive = (list: Incident[]) => list.filter((e) => e.data.external);

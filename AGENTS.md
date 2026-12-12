@@ -33,10 +33,12 @@ Issue обязан содержать применимые решения websit
 - EN v1 artifact — строгий immutable frontmatter contract с обязательным
   `enPublishedAt >= pubDate`; private evidence и неизвестные поля останавливают build.
   Artifact frontmatter-only: непустое Markdown body также останавливает build, а не
-  публикуется и не отбрасывается молча. EN RSS читает только готовые EN artifacts,
-  использует frozen `enPublishedAt` и сохраняет стабильный permalink/GUID.
-  Конечный ручной импорт из `src/data/en-historical-import.json` исключается из EN RSS
-  по exact slug через `src/en-historical-import.ts`; страницы/треды/счётчики остаются.
+  публикуется и не отбрасывается молча. Общие EN RSS и JSON читают готовые EN artifacts
+  по frozen `enPublishedAt`. Общая RSS сохраняет стабильный permalink/GUID.
+  Точные slug ручного импорта из
+  `src/data/en-historical-import.json` исключены из этих двух лент. Страницы остаются
+  доступны. HTML-лента, счётчики и история треда охватывают весь корпус. Продуктовые EN RSS включают импорт
+  с исходным `pubDate` и сохраняют permalink/GUID английской страницы.
   Новые updates к импортированному root не наследуют исключение. Происхождение и
   ручная Tangem identity — в `docs/en-historical-import.md`; producer schema не менять.
   `hreflang` выводится только когда реально существуют оба locale artifacts с
@@ -46,16 +48,19 @@ Issue обязан содержать применимые решения websit
   `<YYYY-MM-DD>-<name>` naming.
 - `parent` у update равен root slug. Orphan должен остаться видимой самостоятельной
   страницей, а не уронить build; RU counter и статистика используют тот же fallback.
-- Статические JSON-ленты используют тот же отбор и порядок, что и RSS своего языка.
+- Статические JSON-ленты используют тот же отбор и порядок, что и общие RSS своего языка.
   Публичные поля, точность времени и правила ссылок закреплены в [контракте JSON](docs/incident-json.md).
 - `external: true` одновременно отключает собственную incident page и RSS, исключает
   запись из counter и направляет link на `sourceUrl`. Не разъединять эти следствия.
-- Русская подписка берёт 50 последних собственных публикаций по `pubDate`, при равенстве
-  дат — по basename ID по возрастанию. RU RSS пропускает legacy broad-аудиторию.
-  RSS и JSON v2 используют один набор подписок публикации по её slug. Пустой набор не исключает запись.
-  В обеих RSS зарезервированы категории продукта, вендора и стабильных ID. Правила
-  экранирования audience и регистрации ID описаны в [контракте RSS](README.md#фильтрация-rss-по-продукту).
-  HTML-лента, счётчики и история треда охватывают весь корпус.
+- Общая русская подписка берёт 50 последних собственных публикаций по `pubDate`,
+  при равенстве дат — по basename ID по возрастанию. RU RSS пропускает legacy broad-аудиторию.
+  RSS и JSON v2 используют один набор подписок по slug. Запись с пустым набором подходит общим лентам.
+  Продуктовые RSS создаются по каноническим ID и охватывают всю историю подходящих публикаций.
+  Порядок — по времени элемента убывающе, затем по basename ID возрастающе. До первого
+  оповещения XML содержит одну служебную запись. Во всех RSS для оповещений
+  зарезервированы префиксы категорий `product:`, `vendor:` и `product-id:`. Правила
+  экранирования audience и регистрации ID описаны в
+  [контракте RSS](README.md#фильтрация-rss-по-продукту).
 - Counter считает от первого post последнего thread; facts описывают отдельную
   публикацию, а не агрегированное текущее состояние инцидента.
 - EN thread identity — общий root slug (`parent ?? id`). Пока локального EN root нет,
@@ -125,7 +130,7 @@ Issue обязан содержать применимые решения websit
   показываются только на `/support` и `/en/support`. Не дублировать их в alert content.
 - EN incident pages/content/RSS items создаются только из `enIncidents`; RU metadata
   разрешена для chronology, history, locale pairing и расчёта общих `productIds` по полю `product`, без переноса RU prose.
-  EN chronology использует общий `pubDate`, EN RSS — frozen `enPublishedAt`.
+  EN chronology использует общий `pubDate`. Дата RSS зависит от политики импорта выше.
   Reciprocal `hreflang` для incident page возможен только при реальной паре.
 
 ## Rendering invariants
