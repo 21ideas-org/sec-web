@@ -82,6 +82,11 @@ update to an imported root remains eligible for both subscriptions, using its
 own frozen `enPublishedAt` and stable permalink. RSS uses that permalink as
 the GUID.
 
+English product feeds at `/en/rss/<id>.xml` include matching imported artifacts
+in their full publication history. These items use the original `pubDate`.
+Other English items use their frozen `enPublishedAt`. Each item uses the English
+incident permalink as its GUID.
+
 Malformed catalog metadata stops the build. Every imported file must conform
 to the strict producer schema. Only the catalog controls historical exclusions.
 The Russian feeds follow their existing publication rules. Keep imported entry
