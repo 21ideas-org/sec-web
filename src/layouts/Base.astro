@@ -15,18 +15,31 @@ interface Props {
   rssTitle?: string;
   counterpartUrl?: string;
   languageFallbackUrl?: string;
+  languageAnchors?: readonly string[];
   canonicalPath?: string;
 }
 const props = Astro.props;
 const locale = props.locale ?? 'ru';
+// Only Subscribe supplies anchor IDs, all from the trusted registry and guide sections.
+const anchors = props.languageAnchors ?? [];
+const anchorSelectors = anchors.map(id => `[id="${id}"]:target`).join(',');
+const languageFallbackStyle = [
+  `body:has(${anchorSelectors}) [data-language-switch] { display: none; }`,
+  ...anchors.map(id =>
+    `body:has([id="${id}"]:target) [data-header-language-anchor="${id}"] { display: inline-flex; }`
+  ),
+].join('\n');
 ---
 <html lang={locale}>
   <head>
     <BaseHead {...props} />
+    {anchors.length > 0 && (
+      <noscript><style is:inline set:html={languageFallbackStyle} /></noscript>
+    )}
   </head>
   <body>
     <div class="shell">
-      <Nav locale={locale} counterpartUrl={props.counterpartUrl} languageFallbackUrl={props.languageFallbackUrl} />
+      <Nav locale={locale} counterpartUrl={props.counterpartUrl} languageFallbackUrl={props.languageFallbackUrl} languageAnchors={anchors} />
       <slot />
       <Footer locale={locale} />
     </div>

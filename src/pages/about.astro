@@ -1,4 +1,5 @@
 ---
+import AlertReliability from '../components/AlertReliability.astro';
 import Base from '../layouts/Base.astro';
 import { SITE_NAME, TELEGRAM_URL } from '../consts.ts';
 ---
@@ -27,6 +28,8 @@ import { SITE_NAME, TELEGRAM_URL } from '../consts.ts';
     <p>
       <a href="/sources">Посмотрите, за какими проектами и каналами следит бот</a>.
     </p>
+
+    <AlertReliability locale="ru" />
 
     <h2>Где читать</h2>
     <p>

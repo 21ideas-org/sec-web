@@ -208,7 +208,11 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
   display: inline-flex; align-items: center; -webkit-tap-highlight-color: transparent;
 }
 .top .tt:hover, .top .lang:hover { color: var(--tx); }
-.top .lang .icon { width: 16px; height: 16px; display: block; }
+.language-switch { position: relative; width: 16px; height: 16px; }
+.top .language-switch a { position: absolute; inset: 0; }
+.top [data-header-language-anchor] { display: none; }
+.language-switch .icon { width: 16px; height: 16px; display: block; pointer-events: none; }
+.language-switch:has(a:hover) { color: var(--tx); }
 .top .tt .icon { width: 16px; height: 16px; display: none; }
 /* Видимость иконок повторяет структуру токенов: тёмная — база, светлая —
    переопределение, и отдельная ветка на системную светлую без явного выбора.
@@ -220,17 +224,57 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
 }
 :root[data-theme="light"] .top .tt .icon-sun { display: none; }
 :root[data-theme="light"] .top .tt .icon-moon { display: block; }
-/* ⚠️ Навигация — ОТДЕЛЬНЫЙ ярус, а не служебная подпись. Пока она была 12.5px
-   тусклым моно, она выглядела ровно как дата в строке ленты: на странице
-   набралось семь разных сущностей в диапазоне 11–12.5px, и иерархия схлопнулась.
-   Три яруса и только три: 11px — служебное, 15px — навигация, 18px — разделы.
-   На телефоне навигация опускается до 12.5px: четыре пункта на 390px в 15px не
-   помещаются в строку, а перенос навигации хуже сближения ярусов. */
-.nav { display: flex; flex-wrap: wrap; gap: 20px; font-size: var(--fs-base); font-weight: 500; padding: 12px 0 0; }
-.nav a { color: var(--mut); border-bottom: none; }
+/* Однострочная навигация прокручивается нативно. Поля сохраняют рамку фокуса. */
+.nav-frame { position: relative; margin-inline: -4px; }
+.nav {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 20px;
+  max-width: 100%;
+  padding: 12px 4px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-padding-inline: 14px;
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav a { flex: none; white-space: nowrap; color: var(--mut); border-bottom: none; }
 .nav a:hover { color: var(--tx); }
 .nav a[aria-current="page"] { color: var(--tx); font-weight: 600; box-shadow: inset 0 -2px 0 var(--sig); }
-@media (max-width: 560px) { .nav { gap: 14px; font-size: var(--fs-sm); } }
+.nav a:focus-visible { position: relative; z-index: 2; }
+/* Snap briefly when keyboard focus enters without JavaScript. The discrete change
+   stays enabled under reduced motion. Away from the pointer, keep a proximity snap
+   so the browser can reveal the same link if the navigation narrows. */
+.nav:not([data-focus-managed]):has(a:focus-visible) {
+  animation: nav-focus-snap 50ms step-end !important;
+}
+.nav:not([data-focus-managed]) a:focus-visible { scroll-snap-align: center; }
+@media (hover: hover) {
+  .nav:not([data-focus-managed], :hover):has(a:focus-visible) { scroll-snap-type: x proximity; }
+}
+@keyframes nav-focus-snap {
+  from, to { scroll-snap-type: x mandatory; }
+}
+.nav-frame[data-hidden-start]::before, .nav-frame[data-hidden-end]::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-block: 8px 0;
+  width: 18px;
+  pointer-events: none;
+}
+.nav-frame[data-hidden-start]::before {
+  inset-inline-start: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+.nav-frame[data-hidden-end]::after {
+  inset-inline-end: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
+}
+@media (max-width: 560px) { .nav { gap: 14px; } }
 
 /* ─── Панель: непрозрачна, поэтому клетка под ней обрывается, и жёсткая тень
        читается как высота. Панелей на странице единицы — парение означает
