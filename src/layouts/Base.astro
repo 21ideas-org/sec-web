@@ -14,6 +14,7 @@ interface Props {
   rssUrl?: string | null;
   rssTitle?: string;
   counterpartUrl?: string;
+  languageFallbackUrl?: string;
   canonicalPath?: string;
 }
 const props = Astro.props;
@@ -25,7 +26,7 @@ const locale = props.locale ?? 'ru';
   </head>
   <body>
     <div class="shell">
-      <Nav locale={locale} counterpartUrl={props.counterpartUrl} />
+      <Nav locale={locale} counterpartUrl={props.counterpartUrl} languageFallbackUrl={props.languageFallbackUrl} />
       <slot />
       <Footer locale={locale} />
     </div>
