@@ -1,0 +1,244 @@
+---
+import Base from '../layouts/Base.astro';
+import FeedActions from './FeedActions.astro';
+import catalogue from '../data/product-subscriptions.json';
+import { subscriptionCoverage } from '../data/subscription-coverage.ts';
+import { productRssPath, productSubscriptionIds, productSubscriptionLabel } from '../product-subscriptions.ts';
+
+interface Props { locale: 'ru' | 'en' }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const alternateLocale = en ? 'ru' : 'en';
+const counterpartUrl = en ? '/subscribe/' : '/en/subscribe/';
+const title = en ? 'Subscribe to alerts' : 'Подписка на оповещения';
+const description = en
+  ? 'Subscribe to Bitcoin Security Watcher alerts via the main RSS feed or choose individual products and topics.'
+  : 'Подпишитесь на оповещения Bitcoin Security Watcher через общую RSS-ленту или выберите продукты и темы.';
+const mainFeed = en ? 'Main feed' : 'Общая лента';
+const rssPath = en ? '/en/rss.xml' : '/rss.xml';
+const feeds = productSubscriptionIds.map(id => ({
+  id,
+  name: productSubscriptionLabel(id, locale),
+  path: productRssPath(id, locale),
+  coverage: subscriptionCoverage[id][locale],
+  aliases: catalogue[id].aliases,
+}));
+---
+
+<Base {title} {description} {locale} rssUrl={rssPath}
+  canonicalPath={en ? '/en/subscribe/' : '/subscribe/'}
+  {counterpartUrl}
+>
+  <main class="subscriptions">
+    <header class="prose">
+      <h1>{title}</h1>
+    </header>
+
+    <section class="panel main-feed" id="main-rss" aria-labelledby="main-feed-title">
+      <div class="sec-h"><h2 id="main-feed-title">{mainFeed}</h2></div>
+      <p>{en
+        ? 'Our broadest alert feed. It can also include notices without a product or topic.'
+        : 'Лента с самым широким охватом. В неё могут попадать оповещения без привязки к продукту или теме.'}</p>
+      <FeedActions name={mainFeed} path={rssPath} {locale} />
+    </section>
+
+    <section class="sec product-feeds" aria-labelledby="product-feeds-title" data-feed-catalogue>
+      <div class="sec-h">
+        <h2 id="product-feeds-title">{en ? 'Products and topics' : 'Продукты и темы'}</h2>
+        <p class="feed-count" role="status" data-feed-count>
+          {en ? 'Feeds shown' : 'Показано лент'} <span data-feed-visible>{feeds.length}</span> / {feeds.length}
+        </p>
+      </div>
+      <div class="prose feed-intro">
+        <p>{en
+          ? 'A topic can cover several products, and an alert can appear in more than one feed. Direct alerts about Bitaxe appear in two feeds, “Bitaxe” and “Mining and Pools”. Other mining alerts may concern different products.'
+          : 'Одна тема может охватывать несколько продуктов, а оповещение — появляться в нескольких лентах. Например, оповещения о Bitaxe попадают сразу в две ленты — «Bitaxe» и «Майнинг и пулы». Другие оповещения о майнинге могут относиться к другим продуктам.'}</p>
+        <p>{en
+          ? 'You can subscribe to a feed before its first alert.'
+          : 'Подписаться на ленту можно до первого оповещения.'}</p>
+      </div>
+      <div class="feed-search" role="search" aria-labelledby="feed-search-label" data-feed-search hidden>
+        <label id="feed-search-label" for="feed-query">{en ? 'Search feeds' : 'Поиск по лентам'}</label>
+        <div class="search-line">
+          <div class="search-field">
+            {/* Tabler Search icon, MIT license: docs/licenses/tabler-icons.txt */}
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 10a7 7 0 1 0 14 0a7 7 0 0 0 -14 0" />
+              <path d="M21 21l-6 -6" />
+            </svg>
+            <input type="search" id="feed-query" aria-controls="product-feed-table" autocomplete="off" spellcheck="false"
+              placeholder="Ledger Live" />
+          </div>
+          <button type="button" data-feed-clear>{en ? 'Clear' : 'Очистить'}</button>
+        </div>
+      </div>
+      <p class="feed-empty" data-feed-empty hidden>{en
+        ? 'No matching feeds. Try another name or keyword.'
+        : 'Ленты не найдены. Попробуйте другое название или ключевое слово.'}</p>
+      <table id="product-feed-table" role="table" aria-labelledby="product-feeds-title">
+        <colgroup><col class="feed-name-column" /><col /><col class="feed-actions-column" /></colgroup>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">{en ? 'Feed' : 'Лента'}</th>
+            <th role="columnheader" scope="col">{en ? 'Coverage' : 'Охват'}</th>
+            <th role="columnheader" scope="col">RSS</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {feeds.map(({ id, name, path, coverage, aliases }) => (
+            <tr role="row" id={id} data-search-aliases={aliases.join('\n')}>
+              <th role="rowheader" scope="row">
+                <a href={`#${id}`}>{name}</a>
+                <code>{id}</code>
+                <noscript>
+                  <a class="row-counterpart" href={`${counterpartUrl}#${id}`} lang={alternateLocale} hreflang={alternateLocale}>
+                    {en ? 'Русский' : 'English'}
+                  </a>
+                </noscript>
+              </th>
+              <td role="cell" data-feed-coverage>{coverage}</td>
+              <td role="cell"><FeedActions {name} {path} {locale} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .subscriptions {
+    --detail-text: color-mix(in srgb, var(--tx) 35%, var(--mut));
+    padding-top: var(--step);
+    overflow-wrap: anywhere;
+  }
+  .main-feed {
+    padding: var(--step);
+    display: grid;
+    align-items: start;
+    column-gap: var(--step);
+    grid-template-columns: minmax(0, 1fr) 148px;
+  }
+  .main-feed .sec-h { grid-column: 1 / -1; margin-bottom: 6px; }
+  .main-feed p { margin: 0; font: var(--fs-base)/1.55 var(--font-text); }
+  .feed-intro p, .feed-empty { margin: 0 0 8px; font: var(--fs-base)/1.55 var(--font-text); }
+  .feed-intro { max-width: none; }
+  .feed-count { margin: 0; color: var(--detail-text); font-size: var(--fs-xs); }
+  .feed-count span { color: var(--tx); }
+  .feed-search { margin: var(--step) 0; }
+  .feed-search label { display: block; margin-bottom: 5px; font-size: var(--fs-sm); font-weight: 600; }
+  .search-line { display: flex; gap: 6px; }
+  .search-field { display: flex; align-items: center; position: relative; flex: 1; min-width: 0; }
+  .search-field svg { position: absolute; left: 10px; color: var(--detail-text); pointer-events: none; }
+  .search-line input, .search-line button {
+    min-height: 44px;
+    border: 1px solid var(--mut);
+    border-radius: 0;
+    color: var(--tx);
+    background: var(--sur);
+    font: var(--fs-base)/1.5 var(--font);
+  }
+  .search-line input { width: 100%; padding: 0 10px 0 35px; }
+  .search-line input::placeholder { color: var(--detail-text); }
+  .search-line input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .search-line button { padding: 0 12px; font-weight: 500; cursor: pointer; }
+  .search-line button:hover { background: var(--rowbg-h); }
+  .search-line :is(input, button):focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
+  .feed-empty { padding: 12px 14px; background: var(--rowbg); }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 3px;
+    table-layout: fixed;
+  }
+  .feed-name-column { width: 28%; }
+  .feed-actions-column { width: 172px; }
+  thead th { font-size: var(--fs-xs); color: var(--detail-text); font-weight: 500; }
+  tbody tr { background: var(--rowbg); scroll-margin-top: var(--step); }
+  tbody tr:target { outline: 1px solid var(--sig); background: var(--rowbg-h); }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; }
+  tbody th { font-size: var(--fs-base); font-weight: 600; line-height: 1.4; }
+  tbody code { display: block; margin-top: 4px; color: var(--detail-text); font: var(--fs-xs)/1.5 var(--font); }
+  .row-counterpart {
+    display: none;
+    align-items: center;
+    min-height: 28px;
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+  tbody tr:target .row-counterpart { display: inline-flex; }
+  tbody td { font: var(--fs-base)/1.4 var(--font-text); }
+  @media (pointer: coarse) {
+    .row-counterpart { min-height: 44px; }
+    .feed-actions-column { width: 190px; }
+    .main-feed { grid-template-columns: minmax(0, 1fr) 166px; }
+  }
+  @media (max-width: 600px) {
+    .main-feed { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+    .main-feed .sec-h { margin: 0; }
+    .main-feed p { margin-bottom: 3px; }
+    .product-feeds .sec-h { gap: 4px 12px; }
+    table, tbody { display: block; }
+    colgroup { display: none; }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      margin-bottom: 3px;
+      padding: 10px 12px;
+    }
+    tbody th, tbody td { padding: 0; }
+    tbody code { margin-top: 3px; }
+  }
+</style>
+
+<script>
+  const catalogue = document.querySelector('[data-feed-catalogue]');
+  const search = catalogue?.querySelector<HTMLElement>('[data-feed-search]');
+  const query = search?.querySelector('input');
+  const clear = search?.querySelector<HTMLButtonElement>('[data-feed-clear]');
+  const visibleCount = catalogue?.querySelector('[data-feed-visible]');
+  const noResults = catalogue?.querySelector<HTMLElement>('[data-feed-empty]');
+  const table = catalogue?.querySelector('table');
+  if (search && query && clear && visibleCount && noResults && table) {
+    const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase();
+    const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody tr'), row => ({
+      row,
+      terms: normalize([
+        row.id,
+        row.querySelector('th a')?.textContent,
+        row.querySelector('[data-feed-coverage]')?.textContent,
+        row.dataset.searchAliases,
+      ].join(' ')),
+    }));
+    const filter = () => {
+      const term = normalize(query.value);
+      let matches = 0;
+      for (const { row, terms } of rows) {
+        row.hidden = !terms.includes(term);
+        if (!row.hidden) matches += 1;
+      }
+      visibleCount.textContent = String(matches);
+      noResults.hidden = matches > 0;
+      table.hidden = matches === 0;
+    };
+    query.addEventListener('input', filter);
+    clear.addEventListener('click', () => {
+      query.value = '';
+      filter();
+      query.focus();
+    });
+    filter();
+    search.hidden = false;
+  }
+</script>

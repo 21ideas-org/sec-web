@@ -1,0 +1,131 @@
+---
+import { SITE_URL } from '../consts.ts';
+
+interface Props {
+  name: string;
+  path: string;
+  locale: 'ru' | 'en';
+}
+const { name, path, locale } = Astro.props;
+const en = locale === 'en';
+const absoluteUrl = new URL(path, SITE_URL).href;
+const copyLabel = (en ? 'Copy RSS URL' : 'Копировать RSS-адрес') + ' — ' + name;
+const openLabel = (en ? 'Open RSS' : 'Открыть RSS') + ' — ' + name;
+const addressLabel = (en ? 'RSS URL' : 'Адрес RSS') + ' — ' + name;
+---
+
+<div class="feed-actions" data-feed-actions
+  data-copied={en ? 'URL copied.' : 'Адрес скопирован.'}
+  data-copy-failed={en ? 'Select and copy the RSS URL.' : 'Выделите и скопируйте RSS-адрес.'}
+>
+  <a class="feed-control" href={path} data-feed-xml aria-label={openLabel}>RSS</a>
+  <button class="feed-control" type="button" data-feed-copy aria-label={copyLabel}
+    title={en ? 'Copy RSS URL' : 'Копировать RSS-адрес'} hidden>
+    {/* Tabler Copy icon, MIT license: docs/licenses/tabler-icons.txt */}
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M8 8m0 4a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4z" />
+      <path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2" />
+    </svg>
+  </button>
+  <details class="feed-address">
+    <summary class="feed-control" aria-label={addressLabel}>{en ? 'URL' : 'Адрес'}</summary>
+    <textarea aria-label={addressLabel} readonly rows="3" wrap="soft" spellcheck="false">{absoluteUrl}</textarea>
+  </details>
+  <p class="feed-feedback" role="status"></p>
+</div>
+
+<style>
+  .feed-actions {
+    --control-size: 34px;
+    --control-gap: 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .feed-control {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    min-width: var(--control-size);
+    min-height: 32px;
+    padding: 0 6px;
+    border: 1px solid var(--mut);
+    background: none;
+    color: var(--sig);
+    font: var(--fs-xs)/1.5 var(--font);
+    cursor: pointer;
+  }
+  .feed-actions > .feed-control, .feed-address { grid-area: 1 / 1; }
+  .feed-actions > .feed-control {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    justify-self: start;
+    width: var(--control-size);
+  }
+  button.feed-control { margin-inline-start: calc(var(--control-size) + var(--control-gap)); }
+  .feed-address { min-width: 0; }
+  .feed-address summary { margin-inline-start: calc(2 * (var(--control-size) + var(--control-gap))); }
+  button[hidden] + .feed-address summary { margin-inline-start: calc(var(--control-size) + var(--control-gap)); }
+  .feed-control:hover { background: var(--rowbg-h); color: var(--tx); border-color: var(--sig); }
+  .feed-control:focus-visible, textarea:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
+  .feed-address summary::-webkit-details-marker { display: none; }
+  .feed-address summary::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-bottom: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    transform: translateY(-1px) rotate(45deg);
+  }
+  .feed-address[open] summary::after { transform: translateY(1px) rotate(225deg); }
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    min-width: 0;
+    min-height: 3em;
+    field-sizing: content;
+    padding: 5px 6px;
+    border: 1px solid var(--mut);
+    border-radius: 0;
+    background: var(--sur);
+    color: var(--tx);
+    font: var(--fs-xs)/1.5 var(--font);
+    overflow-wrap: anywhere;
+    resize: vertical;
+  }
+  .feed-feedback {
+    position: relative;
+    margin: 4px 0 0;
+    color: var(--tx);
+    font: var(--fs-sm)/1.4 var(--font);
+  }
+  .feed-feedback:empty { position: absolute; }
+  @media (max-width: 600px), (pointer: coarse) {
+    .feed-actions { --control-size: 44px; }
+    .feed-control { min-height: 44px; padding: 0 8px; }
+  }
+</style>
+
+<script>
+  for (const actions of document.querySelectorAll<HTMLElement>('[data-feed-actions]')) {
+    const copy = actions.querySelector<HTMLButtonElement>('[data-feed-copy]');
+    const details = actions.querySelector('details');
+    const address = actions.querySelector('textarea');
+    const status = actions.querySelector('[role="status"]');
+    if (!copy || !details || !address || !status) continue;
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(address.value);
+        status.textContent = actions.dataset.copied ?? '';
+      } catch {
+        details.open = true;
+        status.textContent = actions.dataset.copyFailed ?? '';
+      }
+    });
+  }
+</script>
