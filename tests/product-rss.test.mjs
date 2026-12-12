@@ -84,6 +84,12 @@ test('the registry generates exactly the bilingual product feeds with complete o
         date: locale === 'en' && !HISTORICAL.has(id) ? new Date(data.enPublishedAt) : data.pubDate,
       })).sort((a, b) => b.date - a.date || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       const main = (await readFeed(join(dist, prefix, 'rss.xml'))).channel.item;
+      if (locale === 'ru') {
+        const expectedIds = posts.map(post => post.id);
+        const json = JSON.parse(await text(join(dist, 'incidents.json')));
+        assert.deepEqual(main.map(itemSlug), expectedIds);
+        assert.deepEqual(json.items.map(item => item.id), expectedIds);
+      }
       const mainItems = new Map(main.map(item => [itemSlug(item), item]));
       const seen = new Set();
       const empty = [];
@@ -139,9 +145,8 @@ test('the registry generates exactly the bilingual product feeds with complete o
       assert.deepEqual(tiedPosts.map(post => post.id), ties);
       assert.equal(tiedPosts[0].date.valueOf(), tiedPosts[1].date.valueOf());
       assert.ok(tiedPosts.every(post => post.productIds.includes('dependencies')));
-      assert.ok(posts.some(post => seen.has(post.id) && !mainItems.has(post.id)
-        && (locale === 'ru' || HISTORICAL.has(post.id))), locale);
       if (locale === 'en') {
+        assert.ok(posts.some(post => seen.has(post.id) && !mainItems.has(post.id) && HISTORICAL.has(post.id)));
         const id = 'umbrel-2026-08-27-cln-update';
         const product = (await readFeed(join(rssDir, 'umbrel.xml'))).channel.item.find(item => itemSlug(item) === id);
         assert.equal(product.title, editions.en.find(post => post.id === id).data.title);

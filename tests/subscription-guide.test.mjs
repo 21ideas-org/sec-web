@@ -151,9 +151,7 @@ test('the published Ledger and Liana example has the same product ID in each loc
   await withTemporaryDirectory(async root => {
     const site = join(root, 'site');
     const exampleId = 'liana-2026-12-12-security-alert-upd';
-    // Keep the real incident in the RU 50-entry window as the corpus grows.
-    const russianIncidentIds = new Set(['liana-2026-12-12-security-alert', exampleId]);
-    await copySite(site, { russianIncidentIds });
+    await copySite(site);
     const build = buildSite(site);
     assert.equal(build.status, 0, build.stdout + build.stderr);
 

@@ -4,8 +4,8 @@
 
 ## What each feed includes
 
-- **General RU RSS and JSON** include up to 50 of the latest publications with their own pages, including individual updates. Items are sorted by descending `pubDate`, then by ascending `id` when dates match. Drafts and external chronology entries are excluded.
-- **General EN RSS and JSON** are sorted by descending `enPublishedAt` with no 50-item limit. Entries in the [historical import](en-historical-import.md) are excluded by exact `id`. New English updates to imported publications are eligible for the general feeds.
+- **General RU RSS and JSON** include the full history of publications with their own pages, including individual updates. Items are sorted by descending `pubDate`, then by ascending `id` when dates match. Drafts and external chronology entries are excluded.
+- **General EN RSS and JSON** include all published English alerts and updates in descending order of `enPublishedAt`. Entries in the [historical import](en-historical-import.md) are excluded by exact `id`. New English updates to imported publications are eligible for the general feeds.
 - **Product and topic RSS feeds** cover the full history of matching publications and updates in both languages. The English product feeds include historical imports using their original `pubDate`.
 
 The static [RU](https://sec.21ideas.org/incidents.json) and [EN](https://sec.21ideas.org/en/incidents.json) files provide public facts for programmatic clients. In each language, the JSON feed contains the same publications in the same order as the general RSS feed (`/rss.xml` and `/en/rss.xml`, respectively).
@@ -23,7 +23,7 @@ The root object contains `version` (the integer `2`) and `items` (an array of pu
 | `links` | An array of `{label, url}` objects from the publication. URLs must be absolute HTTP(S) URLs without credentials. Links with literal ASCII control characters (C0 and DEL) are omitted. Percent encoding is preserved. Supported links to the same X post are deduplicated to one canonical link. |
 | `productIds` | Required array of unique subscription IDs for this publication. A publication with an empty array remains eligible for the general feed. Updates can have their own set of IDs. |
 | `product`, `vendor` | Optional display strings for the product and the vendor or source named in the publication. Known variants are normalized, and unknown values keep their original spelling. |
-| `incidentKey`, `parent` | Optional opaque strings. `incidentKey` groups publications about the same incident. For an update, `parent` holds the published ID of the root. The root may be outside the current feed window or absent from this language edition. |
+| `incidentKey`, `parent` | Optional opaque strings. `incidentKey` groups publications about the same incident. For an update, `parent` holds the published ID of the root. The root may be absent from the feed, for example if it has no published page in that language or is part of the English historical import. |
 | `unsafeInstruction`, `hijacked` | Optional flags emitted with the value `true`. `unsafeInstruction` marks an unsafe instruction in the publication and suppresses status facts. `hijacked` marks signs that an official account was compromised. Either flag results in an empty `links` array. |
 
 Required arrays are present even when empty. The feed omits optional fields with no value and contains no `null` values. Facts apply to the individual publication. Later updates appear as separate items.
