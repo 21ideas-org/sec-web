@@ -724,7 +724,7 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
      * Escape must be heard by the document while the panel is open.
      *
      * ⚠️ A listener bound to the filter subtree stops firing as soon as Tab moves
-     * focus out of the popover — from `Выбрать` to the neighboring RSS link — and the
+     * focus out of the popover — from `Выбрать` to the neighboring RSS button — and the
      * unconfirmed draft stayed open. Checked on the shipped bundle, because the
      * deterministic layer has no DOM; real key handling is covered in a browser.
      */
@@ -734,7 +734,9 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
         .filter((file) => file.endsWith('.js'))
         .map((file) => text(join(assets, file))),
     );
-    const filterScript = [feed, ...bundles].find((code) => code.includes('data-audience-popover') && code.includes('keydown'));
+    // Keep the popover markup and unrelated key handlers (e.g. manual RSS copy) separate.
+    const inline = Array.from(feed.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g), match => match[1]);
+    const filterScript = [...inline, ...bundles].find((code) => code.includes('data-audience-popover') && code.includes('keydown'));
     assert.ok(filterScript, 'the audience filter script never listens for keys');
     assert.match(filterScript, /document\.addEventListener\(\s*[`'"]keydown[`'"]/);
 

@@ -33,7 +33,13 @@ const labels = en ? {
         само по себе не говорит, чем это управляет. */}
     <span class="vh">{labels.name}: </span>
     <span data-audience-trigger-label>{labels.all}</span>
-    <span class="aud-caret" aria-hidden="true">▾</span>
+    {/* Tabler Icons, outline/plus & outline/minus. MIT · docs/licenses/tabler-icons.txt */}
+    <svg class="aud-toggle" aria-hidden="true" focusable="false" width="18" height="18"
+      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12l14 0" />
+      <path class="aud-toggle-vertical" d="M12 5l0 14" />
+    </svg>
   </button>
 
   {/* Одна и та же панель на десктопе и на телефоне: меняются только положение и

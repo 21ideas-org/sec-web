@@ -1,56 +1,60 @@
 ---
+import ToggleLabel from './ToggleLabel.astro';
+
 interface Props { locale: 'ru' | 'en'; guide?: boolean }
 const { locale, guide } = Astro.props;
 const en = locale === 'en';
 const title = en ? 'Alert reliability' : 'О надёжности оповещений';
 const scope = en
-  ? 'We regularly check our monitoring and delivery systems. We have tested our product and topic feeds and do not expect alerts to be missed during feed generation. However, there is always a small possibility of misidentifying the affected products. As a result, a relevant alert may occasionally be missing from a feed you follow.'
-  : 'Мы регулярно проверяем работу системы мониторинга и доставки оповещений. Продуктовые и тематические ленты протестированы, и мы не ожидаем пропусков при их формировании. Тем не менее считаем важным предупредить, что вероятность ошибки при определении затронутых продуктов остаётся ненулевой. Из-за этого отдельный анонс может не попасть в выбранную вами ленту.';
-const projectIntro = en ? 'Bitcoin Security Watcher operates on a' : 'Bitcoin Security Watcher работает по принципу';
-const principle = en ? 'best-effort' : 'best effort';
-const projectLimits = en
-  ? 'basis. We make every effort to identify threats and report them promptly, but we cannot guarantee complete monitoring coverage, accurate classification in every case, or timely delivery of every alert.'
-  : 'Мы прилагаем все усилия, чтобы своевременно выявлять угрозы и сообщать о них, но не можем гарантировать полноту мониторинга, безошибочность классификации и своевременную доставку каждого оповещения.';
-const projectSuffix = en ? ` ${projectLimits}` : `. ${projectLimits}`;
+  ? 'I’ve tested the product and topic feeds and don’t expect the feed generator to miss any alerts. I can still make a mistake when identifying which products are affected.'
+  : 'Я протестировал ленты продуктов и тем и не ожидаю пропусков при их формировании. Ошибка всё же возможна, если затронутый продукт определён неверно.';
+const short = en
+  ? 'A product or topic feed can miss a relevant alert.'
+  : 'Отдельное оповещение может не попасть в ленту продукта или темы.';
+const limits = en
+  ? 'I regularly check how monitoring and delivery work. I do my best to identify threats and report them promptly. I can’t guarantee that I’ll catch every threat, classify every alert correctly or deliver it on time.'
+  : 'Я регулярно проверяю работу мониторинга и доставку оповещений. Стараюсь сообщать об угрозах как можно раньше, но не могу гарантировать, что выявлю каждую из них, правильно определю затронутые продукты и доставлю каждое оповещение вовремя.';
 ---
-
 {guide ? (
-  <details class="reliability" id="alert-reliability">
+  <details id="alert-reliability" class="reliability">
     <summary>
       <strong>{title}</strong>
-      <span>{en
-        ? 'Product and topic feeds can miss individual alerts.'
-        : 'Отдельные оповещения могут не попасть в ленту продукта или темы.'}</span>
+      <ToggleLabel />
+      <span class="brief">{short}</span>
     </summary>
     <p>{scope} {en
-      ? <>For the broadest coverage, we recommend subscribing to the <a href="#main-rss">main feed</a>.</>
-      : <>Если для вас важен максимальный охват, рекомендуем подписаться на <a href="#main-rss">общую ленту</a>.</>}</p>
-    <p>{projectIntro} <em>{principle}</em>{projectSuffix}</p>
+      ? <>For the broadest coverage, I recommend following the <a href="#main-rss">main feed</a>.</>
+      : <>Для максимального охвата рекомендую подписаться на <a href="#main-rss">общую ленту</a>.</>}</p>
+    <p>{limits}</p>
   </details>
 ) : (
   <section id="alert-reliability">
     <h2>{title}</h2>
-    <p>{projectIntro} <em>{principle}</em>{projectSuffix}</p>
+    <p>{limits}</p>
     <p><a href={en ? '/en/subscribe/#alert-reliability' : '/subscribe/#alert-reliability'}>{en
       ? 'Subscription guide and product feed coverage'
       : 'Как подписаться и что охватывают ленты продуктов и тем'}</a></p>
   </section>
 )}
-
 <style>
   .reliability {
     background: var(--sur);
     border: 1px solid var(--bd);
-    border-inline-start: 2px solid var(--sig);
-    padding-inline: 12px;
+    padding-inline: 14px;
   }
   .reliability summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 16px;
     cursor: pointer;
+    list-style: none;
     padding-block: 10px;
     font-size: var(--fs-base);
   }
-  summary span { display: block; margin: 3px 0 0 1em; font: var(--fs-base)/1.5 var(--font-text); }
-  details[open] summary span { display: none; }
+  .reliability summary::-webkit-details-marker { display: none; }
+  .reliability summary:hover strong { color: var(--sig); }
+  .reliability summary:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
+  .brief { grid-column: 1 / -1; font: var(--fs-base)/1.5 var(--font-text); }
   .reliability p { margin: 0 0 12px; font: var(--fs-base)/1.55 var(--font-text); }
-  summary:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
 </style>

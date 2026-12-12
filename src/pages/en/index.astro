@@ -4,7 +4,8 @@ import Base from '../../layouts/Base.astro';
 import Counter from '../../components/Counter.astro';
 import EnRow from '../../components/EnRow.astro';
 import Urgency from '../../components/Urgency.astro';
-import { EN_TELEGRAM_URL, NOSTR_URL, SITE_NAME } from '../../consts.ts';
+import FeedActions from '../../components/FeedActions.astro';
+import { SITE_NAME } from '../../consts.ts';
 import { enIncidentGroups } from '../../en-incidents.ts';
 import { incidentProse, allEnIncidents, allIncidents, dateShortEn } from '../../lib.ts';
 import { displayUrgency, urgencyAccent } from '../../status.ts';
@@ -32,11 +33,7 @@ const yearAgo = Date.now() - 365 * 864e5;
   </section>}
   <section class="subscribe panel" aria-label="Subscribe to alerts">
     <p>Get Bitcoin Security Alerts.</p>
-    <div class="subscribe-actions">
-      <a class="subscribe-btn subscribe-btn-primary" href={EN_TELEGRAM_URL} rel="noopener">telegram</a>
-      <a class="subscribe-btn" href="/en/rss.xml">rss</a>
-      <a class="subscribe-btn" href={NOSTR_URL} rel="noopener">nostr</a>
-    </div>
+    <FeedActions locale="en" name="Main alert feed" path="/en/rss.xml" main />
   </section>
   {recent.length > 0 && <section class="sec"><div class="sec-h"><h2><a href="/en/feed">Earlier alerts</a></h2></div><div class="rows">{recent.map((entry) => <EnRow entry={entry} />)}</div></section>}
 </Base>

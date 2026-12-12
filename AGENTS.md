@@ -161,6 +161,11 @@ Issue обязан содержать применимые решения websit
 
 ## Visual system
 
+- Use the sole maintainer’s first-person singular or a neutral project description in
+  site copy. Preserve incident reports, quotations and third-party attribution.
+- Keep decorative arrows out of links and buttons. Use local inline Tabler SVGs for
+  new icons and retain the MIT notice in `docs/licenses/tabler-icons.txt`.
+
 - Dark tokens — base; light theme overrides tokens. Explicit choice sets `data-theme`,
   otherwise use `prefers-color-scheme`.
 - Background is a fixed time scale; spacing follows `--step`. Do not replace it with a

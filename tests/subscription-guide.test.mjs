@@ -5,6 +5,7 @@ import test from 'node:test';
 import { XMLParser } from 'fast-xml-parser';
 import { parse } from 'ultrahtml';
 import { querySelector, querySelectorAll } from 'ultrahtml/selector';
+import { EN_TELEGRAM_URL, NOSTR_URL, TELEGRAM_URL } from '../src/consts.ts';
 import catalogue from '../src/data/product-subscriptions.json' with { type: 'json' };
 import { productSubscriptionLabel } from '../src/product-subscriptions.ts';
 import { buildSite, copySite, rssItemFor, text, withTemporaryDirectory } from './helpers/site.mjs';
@@ -14,22 +15,35 @@ const xmlParser = new XMLParser();
 
 function checkFeedActions(container, locale, name, path) {
   const expectedUrl = origin + path;
-  const xml = querySelector(container, 'a[data-feed-xml]');
+  const links = querySelectorAll(container, 'a[data-rss-link]');
+  assert.equal(links.length, 1, name);
+  const [xml] = links;
+  assert.ok(!('hidden' in xml.attributes), name);
   assert.equal(xml.attributes.href, path, name);
   assert.equal(xml.attributes['aria-label'], locale === 'ru'
     ? `Открыть RSS — ${name}`
     : `Open RSS — ${name}`);
-  const copy = querySelector(container, 'button[data-feed-copy]');
+  const buttons = querySelectorAll(container, 'button[data-rss-copy]');
+  assert.equal(buttons.length, 1, name);
+  const [copy] = buttons;
   assert.equal(copy.attributes['aria-label'], locale === 'ru'
     ? `Копировать RSS-адрес — ${name}`
     : `Copy RSS URL — ${name}`);
   assert.ok('hidden' in copy.attributes, name);
+  const feedback = querySelector(container, '[role=status]');
+  assert.equal(feedback.attributes['data-success'], locale === 'ru' ? 'Адрес скопирован.' : 'URL copied.');
+  assert.equal(feedback.attributes['data-failure'], locale === 'ru'
+    ? 'Скопируйте адрес вручную.'
+    : 'Copy the URL manually.');
 
-  const address = querySelector(container, 'details textarea[readonly]');
+  assert.equal(querySelectorAll(container, 'details').length, 0, name);
+  const manual = querySelector(container, '[data-rss-manual]');
+  assert.ok('hidden' in manual.attributes, name);
+  const address = querySelector(manual, 'textarea[readonly]');
   assert.equal(address.children[0].value, expectedUrl, name);
 }
 
-test('both subscription guides render a manual URL and a matching XML link for every registry ID', async () => {
+test('both guides offer one RSS action per feed with a no-script link and a hidden manual fallback', async () => {
   await withTemporaryDirectory(async root => {
     const site = join(root, 'site');
     await copySite(site);
@@ -51,11 +65,29 @@ test('both subscription guides render a manual URL and a matching XML link for e
       assert.equal(xmlParser.parse(await text(join(site, 'dist', mainPath))).rss.channel.language, locale);
       checkFeedActions(querySelector(html, '#main-rss'), locale, locale === 'en' ? 'Main feed' : 'Общая лента', mainPath);
 
+      const channels = querySelectorAll(html, '#main-rss a')
+        .map(link => link.attributes.href).filter(href => href !== mainPath);
+      assert.deepEqual(channels, locale === 'en' ? [EN_TELEGRAM_URL, NOSTR_URL] : [TELEGRAM_URL]);
+      assert.equal(querySelectorAll(html, 'a[href="#product-feeds"]').length, 0);
+      assert.ok(querySelector(html, '#product-feeds input[type=search]'));
+      const instructions = querySelector(html, 'noscript p').children[0].value;
+      assert.match(instructions, locale === 'en'
+        ? /browser menu.*Add feed.*refresh/i
+        : /меню браузера.*Добавить ленту.*обновите ленту/i);
+
       const localeLinks = locale === 'en'
         ? ['/en/', '/en/feed', '/en/subscribe/', '/en/support', '/en/about', '/en/sources']
         : ['/', '/feed', '/subscribe/', '/support', '/about'];
       for (const suffix of ['/', '/feed/', '/subscribe/', '/updates/', '/about/']) {
         const page = parse(await text(join(site, 'dist', prefix + suffix, 'index.html')));
+        const footer = querySelector(page, 'footer a[data-rss-link]');
+        assert.equal(footer.attributes.href, mainPath, suffix);
+        if (suffix === '/' || suffix === '/feed/' || suffix === '/updates/') {
+          const route = suffix === '/updates/' ? prefix + '/updates/rss.xml' : mainPath;
+          const addresses = querySelectorAll(page, 'a[data-rss-link]').map(link => link.attributes.href);
+          assert.deepEqual(addresses, [route, mainPath], suffix);
+          assert.equal(querySelectorAll(page, 'button[data-rss-copy]').length, 2, suffix);
+        }
         const links = querySelectorAll(page, 'nav[data-primary-nav] a');
         assert.deepEqual(links.map(link => link.attributes.href), localeLinks);
         if (suffix === '/subscribe/') {
@@ -65,10 +97,11 @@ test('both subscription guides render a manual URL and a matching XML link for e
 
       const updatesPath = prefix + '/updates/';
       const updates = querySelector(html, '#project-news');
-      assert.equal(querySelector(updates, 'h2 a').attributes.href, updatesPath);
+      assert.equal(querySelectorAll(updates, 'h2 a').length, 0);
+      assert.equal(querySelector(updates, 'p a').attributes.href, updatesPath);
       checkFeedActions(updates, locale, locale === 'en' ? 'Project updates' : 'Новости проекта', updatesPath + 'rss.xml');
-      assert.equal(querySelector(updates, 'textarea[data-page-address]').children[0].value, origin + updatesPath);
-      assert.equal(querySelector(html, 'a[href="#product-feeds"]').attributes.href, '#product-feeds');
+      assert.equal(querySelectorAll(updates, 'textarea').length, 1);
+      assert.ok(querySelector(html, 'details#alert-reliability summary'));
       assert.equal(querySelector(html, '#alert-reliability a').attributes.href, '#main-rss');
       const about = parse(await text(join(site, 'dist', prefix + '/about/index.html')));
       assert.equal(querySelector(about, '#alert-reliability a').attributes.href, path + '#alert-reliability');

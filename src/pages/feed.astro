@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Row from '../components/Row.astro';
 import AudienceFilter from '../components/AudienceFilter.astro';
+import RssCopy from '../components/RssCopy.astro';
 import { allIncidents, own, archive } from '../lib.ts';
 import { SITE_NAME } from '../consts.ts';
 import {
@@ -28,7 +29,7 @@ const hist = archive(list);
     <div class="sec-h">
       <h1>Инциденты</h1>
       <AudienceFilter />
-      <a class="more" href="/rss.xml">RSS</a>
+      <RssCopy locale="ru" name="Общая лента оповещений" path="/rss.xml" />
     </div>
 
     <noscript>

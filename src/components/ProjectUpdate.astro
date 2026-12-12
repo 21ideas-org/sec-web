@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import RssCopy from './RssCopy.astro';
 import { SITE_URL } from '../consts.ts';
 import { dateLong, dateLongEn } from '../dates.ts';
 import { projectUpdateHtml } from '../project-update-markdown.ts';
@@ -33,7 +34,7 @@ const html = projectUpdateHtml(entry.body, new URL(canonicalPath, SITE_URL), 'ar
     <article class="prose">
       <div class="update-links">
         <a href={copy.index}>{copy.back}</a>
-        <a href={copy.rssUrl}>{copy.rssLink}</a>
+        <RssCopy {locale} name={copy.title} path={copy.rssUrl} />
       </div>
       <header>
         <time datetime={pubDate.toISOString()}>{(locale === 'en' ? dateLongEn : dateLong)(pubDate)}</time>
@@ -48,6 +49,7 @@ const html = projectUpdateHtml(entry.body, new URL(canonicalPath, SITE_URL), 'ar
 <style>
   .update-links {
     display: flex;
+    align-items: center;
     gap: 8px 20px;
     flex-wrap: wrap;
     margin-bottom: 16px;

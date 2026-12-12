@@ -245,16 +245,15 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
 .nav a:hover { color: var(--tx); }
 .nav a[aria-current="page"] { color: var(--tx); font-weight: 600; box-shadow: inset 0 -2px 0 var(--sig); }
 .nav a:focus-visible { position: relative; z-index: 2; }
-/* Snap briefly when keyboard focus enters without JavaScript. The discrete change
-   stays enabled under reduced motion. Away from the pointer, keep a proximity snap
-   so the browser can reveal the same link if the navigation narrows. */
+/* Snap briefly on keyboard focus without JavaScript, including under reduced motion.
+   The 2px center limits proximity snapping on short wheel movements and lets the
+   browser snap again to the focused link when the navigation resizes. */
 .nav:not([data-focus-managed]):has(a:focus-visible) {
   animation: nav-focus-snap 50ms step-end !important;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: calc(50% - 1px);
 }
 .nav:not([data-focus-managed]) a:focus-visible { scroll-snap-align: center; }
-@media (hover: hover) {
-  .nav:not([data-focus-managed], :hover):has(a:focus-visible) { scroll-snap-type: x proximity; }
-}
 @keyframes nav-focus-snap {
   from, to { scroll-snap-type: x mandatory; }
 }
@@ -347,7 +346,8 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
 .aud-filter { position: relative; }
 .aud-trigger, .aud-apply { cursor: pointer; transition: color var(--t); }
 .aud-trigger:hover, .aud-apply:hover:not([disabled]) { color: var(--tx); }
-.aud-caret { font-size: 9px; line-height: 1; }
+.aud-toggle { flex: none; margin-inline-start: auto; color: var(--sig); }
+.aud-trigger[aria-expanded="true"] .aud-toggle-vertical { display: none; }
 .aud-trigger[aria-expanded="true"] { color: var(--tx); }
 
 /* Панель — те же непрозрачные цвета, прямые углы и жёсткая тень, что у счётчика

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import RssCopy from './RssCopy.astro';
 import { dateShort, dateShortEn } from '../dates.ts';
 import { projectUpdatesPage, publishedProjectUpdates, type ProjectUpdateLocale } from '../project-updates.ts';
 
@@ -24,7 +25,7 @@ const formatDate = locale === 'en' ? dateShortEn : dateShort;
   <main class="sec">
     <header class="sec-h">
       <h1>{copy.title}</h1>
-      <a class="more" href={copy.rssUrl}>{copy.rssLink}</a>
+      <RssCopy {locale} name={copy.title} path={copy.rssUrl} />
     </header>
     {articles.length ? (
       <ul class="rows">

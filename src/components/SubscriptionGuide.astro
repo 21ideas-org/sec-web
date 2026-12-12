@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AlertReliability from './AlertReliability.astro';
 import FeedActions from './FeedActions.astro';
+import ToggleLabel from './ToggleLabel.astro';
 import catalogue from '../data/product-subscriptions.json';
 import { subscriptionCoverage } from '../data/subscription-coverage.ts';
 import { productRssPath, productSubscriptionIds, productSubscriptionLabel } from '../product-subscriptions.ts';
@@ -45,42 +46,47 @@ const feeds = productSubscriptionIds.map(id => ({
   <main class="subscriptions">
     <header class="guide-header prose">
       <h1>{title}</h1>
-      <a class="catalogue-link" href="#product-feeds">{en ? 'Find a product or topic' : 'Найти продукт или тему'} <span aria-hidden="true">↓</span></a>
     </header>
 
     <div class="featured-feeds">
       <section class="panel featured-feed" id="main-rss" aria-labelledby="main-feed-title">
         <div class="sec-h"><h2 id="main-feed-title">{mainFeed}</h2></div>
         <p>{en
-          ? 'Our broadest alert feed, including notices without a product or topic.'
-          : 'Оповещения с самым широким охватом, в том числе без привязки к продукту или теме.'}</p>
-        <FeedActions name={mainFeed} path={rssPath} {locale} />
+          ? 'The broadest coverage, including alerts without a product or topic.'
+          : 'Самый широкий охват. Сюда попадают и оповещения без привязки к продукту или теме.'}</p>
+        <FeedActions name={mainFeed} path={rssPath} main {locale} />
       </section>
       <section class="panel featured-feed" id="project-news" aria-labelledby="project-news-title">
-        <div class="sec-h"><h2 id="project-news-title"><a href={updatesPath}>{updatesTitle} <span aria-hidden="true">→</span></a></h2></div>
+        <div class="sec-h"><h2 id="project-news-title">{updatesTitle}</h2></div>
         <p>{en
-          ? 'Announcements about the site and subscriptions, separate from security alerts.'
-          : 'Изменения на сайте и в подписках выходят в отдельной ленте.'}</p>
-        <FeedActions name={updatesTitle} path={updatesPath + 'rss.xml'} pagePath={updatesPath} {locale} />
+          ? <>I share news about the site and subscriptions on the <a href={updatesPath}>updates page</a>. It has its own RSS feed.</>
+          : <>Об изменениях на сайте и в подписках я пишу на <a href={updatesPath}>странице обновлений</a>. У неё есть своя RSS-лента.</>}</p>
+        <FeedActions name={updatesTitle} path={updatesPath + 'rss.xml'} {locale} />
       </section>
     </div>
 
     <div class="guide-notes">
       <AlertReliability {locale} guide />
       <section class="guide-help" aria-labelledby="how-to-subscribe">
-        <div class="sec-h"><h2 id="how-to-subscribe">{en ? 'How to subscribe' : 'Как подписаться'}</h2></div>
-        <p>{en
-          ? 'Choose a feed, copy its RSS URL and paste it into “Add feed” in your reader. Refresh the feed to check for new items.'
-          : 'Выберите ленту, скопируйте её RSS-адрес и добавьте его в ридер. Чтобы проверить новые записи, обновите ленту.'}</p>
+        <div class="sec-h"><h2 id="how-to-subscribe">{en ? 'How to subscribe via RSS' : 'Как подписаться по RSS'}</h2></div>
+        <p class="copy-hint">{en
+          ? 'Click the RSS button to copy the feed URL. Paste it into “Add feed” in your reader and refresh to check for new posts.'
+          : 'Нажмите кнопку RSS, чтобы скопировать адрес ленты. В ридере выберите «Добавить ленту», вставьте адрес и обновите ленту.'}</p>
+        <noscript>
+          <style is:inline>.subscriptions .copy-hint { display: none; }</style>
+          <p>{en
+            ? 'Copy the RSS link using the browser menu. Paste it into “Add feed” in your reader and refresh to check for new posts.'
+            : 'Скопируйте адрес ссылки RSS через меню браузера. В ридере выберите «Добавить ленту», вставьте адрес и обновите ленту.'}</p>
+        </noscript>
         <details>
-          <summary>{en ? 'History, duplicates and refresh times' : 'История, повторы и частота обновления'}</summary>
+          <summary><span>{en ? 'History, duplicates and refresh times' : 'История, повторы и частота обновления'}</span><ToggleLabel /></summary>
           <ul>
             <li>{en
               ? 'On the first sync, older items can appear as unread. Product and topic feeds include the full history of matching alerts. Readers may keep fewer items or store past items after they leave the feed.'
               : 'При первой синхронизации старые записи могут помечаться как непрочитанные. Ленты по продуктам и темам содержат всю историю соответствующих оповещений. Ридер может загрузить лишь часть истории или хранить записи, которые уже ушли из ленты.'}</li>
             <li>{en
-              ? 'The same alert may appear in several subscriptions. Alerts we classify under Bitaxe appear in both the Bitaxe and Mining and Pools feeds. Other mining alerts may concern different products.'
-              : 'Одно оповещение может появиться в нескольких подписках. Оповещения, которые мы относим к Bitaxe, попадают и в ленту Bitaxe, и в ленту «Майнинг и пулы». Другие оповещения о майнинге могут касаться других продуктов.'}</li>
+              ? 'The same alert may appear in several subscriptions. For example, alerts tagged Bitaxe appear in both “Bitaxe” and “Mining and Pools”. “Mining and Pools” also includes alerts unrelated to Bitaxe.'
+              : 'Одно оповещение может появиться в нескольких подписках. Например, оповещения с меткой Bitaxe попадают и в ленту Bitaxe, и в ленту «Майнинг и пулы». В ленте «Майнинг и пулы» есть и оповещения, которые не касаются Bitaxe.'}</li>
             <li>{en
               ? 'Before the first alert in a product or topic feed, or the first project update, the feed has one introductory item. It may stay in your reader after the feed drops it.'
               : 'Пока не появилось первое оповещение по продукту или теме либо первая новость проекта, в ленте есть одна служебная запись. Ридер может сохранить её после того, как она исчезнет из ленты.'}</li>
@@ -90,16 +96,16 @@ const feeds = productSubscriptionIds.map(id => ({
           </ul>
         </details>
         <details>
-          <summary>{en ? 'RSS readers by platform' : 'RSS-ридеры для разных платформ'}</summary>
+          <summary><span>{en ? 'RSS readers by platform' : 'RSS-ридеры для разных платформ'}</span><ToggleLabel /></summary>
           <p>{en
-            ? 'Example readers by platform. Inclusion doesn’t indicate that we’ve tested delivery in the app. Some readers need the direct RSS URL.'
-            : 'Примеры ридеров для разных платформ. Наличие в списке не означает, что мы проверили доставку в приложении. Некоторым ридерам нужен прямой RSS-адрес.'}</p>
+            ? 'These are examples. I haven’t tested delivery in every app listed. Some readers require a direct feed URL.'
+            : 'Это примеры приложений. Я не проверял доставку в каждом из них. Некоторым ридерам нужен прямой адрес RSS-ленты.'}</p>
           <ul class="readers">
             {readers.map(({ name, platform, url }) => <li><a href={url}>{name}</a> <span>· {platform}</span></li>)}
           </ul>
         </details>
         <details>
-          <summary>{en ? 'JSON for developers' : 'JSON для разработчиков'}</summary>
+          <summary><span>{en ? 'JSON for developers' : 'JSON для разработчиков'}</span><ToggleLabel /></summary>
           <p>{en
             ? <>For programmatic access to the main alert feed, use <a href={jsonPath}><code>{jsonPath}</code></a>. See the <a href={jsonDocs}>JSON v2 format and filtering guide</a>.</>
             : <>Для программной работы с общей лентой оповещений используйте <a href={jsonPath}><code>{jsonPath}</code></a>. См. <a href={jsonDocs}>формат JSON v2 и примеры фильтрации</a>.</>}</p>
@@ -142,7 +148,7 @@ const feeds = productSubscriptionIds.map(id => ({
           <tr role="row">
             <th role="columnheader" scope="col">{en ? 'Feed' : 'Лента'}</th>
             <th role="columnheader" scope="col">{en ? 'Coverage' : 'Охват'}</th>
-            <th role="columnheader" scope="col">RSS</th>
+            <th role="columnheader" scope="col">{en ? 'Follow' : 'Подписка'}</th>
           </tr>
         </thead>
         <tbody role="rowgroup">
@@ -173,28 +179,20 @@ const feeds = productSubscriptionIds.map(id => ({
     padding-top: var(--step);
     overflow-wrap: anywhere;
   }
-  .guide-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 16px;
-    max-width: none;
-    margin-bottom: 12px;
-  }
+  .guide-header { max-width: none; margin-bottom: 12px; }
   .guide-header h1 { margin: 0; text-align: start; text-wrap: wrap; }
-  .catalogue-link { font: 600 var(--fs-base)/1.45 var(--font); }
   .featured-feeds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .featured-feed {
     display: grid;
     gap: 5px;
     grid-template-rows: auto 1fr auto;
-    padding: 12px 14px;
+    min-width: 0;
+    padding: 14px 16px;
   }
   .featured-feed .sec-h { margin-bottom: 1px; }
-  .featured-feed .sec-h a { color: var(--sig); }
-  .featured-feed .sec-h a span { white-space: nowrap; }
   .featured-feed p { margin: 0 0 4px; font: var(--fs-base)/1.45 var(--font-text); }
+  .featured-feed p a:not(:hover) { border-bottom-color: var(--hair); }
+  .featured-feed :global(.subscribe-actions) { margin-top: 4px; }
   .guide-notes { margin-top: var(--step); }
   .guide-help { margin-top: 14px; }
   .guide-help .sec-h { margin-bottom: 5px; }
@@ -206,12 +204,18 @@ const feeds = productSubscriptionIds.map(id => ({
   .guide-help details { border-top: 1px solid var(--hair); }
   .guide-help details:last-child { border-bottom: 1px solid var(--hair); }
   .guide-help summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
     cursor: pointer;
-    padding: 6px 0;
+    list-style: none;
+    padding-block: 9px;
     min-height: 32px;
     font-size: var(--fs-base);
     font-weight: 500;
   }
+  .guide-help summary::-webkit-details-marker { display: none; }
   .guide-help summary:hover { color: var(--sig); }
   .guide-help summary:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
   .guide-help ul { padding-inline-start: 20px; }
@@ -249,8 +253,11 @@ const feeds = productSubscriptionIds.map(id => ({
     table-layout: fixed;
   }
   .feed-name-column { width: 28%; }
-  .feed-actions-column { width: 172px; }
+  .feed-actions-column { width: 96px; }
+  table:has(tr:not([hidden]) [data-rss-manual]:not([hidden])) .feed-actions-column { width: 234px; }
   thead th { font-size: var(--fs-xs); color: var(--detail-text); font-weight: 500; }
+  thead th:last-child { text-align: right; }
+  .product-feeds :global(.subscribe-actions) { justify-content: flex-end; }
   tbody tr { background: var(--rowbg); scroll-margin-top: var(--step); }
   tbody tr:target { outline: 1px solid var(--sig); background: var(--rowbg-h); }
   th, td { padding: 9px 12px; text-align: left; vertical-align: top; }
@@ -268,11 +275,10 @@ const feeds = productSubscriptionIds.map(id => ({
   tbody td { font: var(--fs-base)/1.4 var(--font-text); }
   @media (pointer: coarse) {
     .row-counterpart { min-height: 44px; }
-    .feed-actions-column { width: 190px; }
-
   }
   @media (max-width: 600px) {
     .featured-feeds { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .guide-help summary { min-height: 44px; }
     .product-feeds .sec-h { gap: 4px 12px; }
     table, tbody { display: block; }
     colgroup { display: none; }
@@ -286,12 +292,18 @@ const feeds = productSubscriptionIds.map(id => ({
     }
     tbody tr {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 6px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px 14px;
       margin-bottom: 3px;
       padding: 10px 12px;
     }
     tbody th, tbody td { padding: 0; }
+    tbody th { grid-area: 1 / 1; }
+    tbody td:last-child { grid-area: 1 / 2; align-self: start; }
+    tbody td[data-feed-coverage] { grid-column: 1 / -1; }
+    tbody tr:has([data-rss-manual]:not([hidden])) th { grid-column: 1 / -1; }
+    tbody tr:has([data-rss-manual]:not([hidden])) td:last-child { grid-area: 3 / 1 / auto / -1; }
     tbody code { margin-top: 3px; }
   }
 </style>

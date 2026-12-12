@@ -5,6 +5,8 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { XMLParser } from 'fast-xml-parser';
+import { parse } from 'ultrahtml';
+import { querySelector } from 'ultrahtml/selector';
 import { buildSite, copySite, text, withTemporaryDirectory } from './helpers/site.mjs';
 
 const origin = 'https://sec.21ideas.org';
@@ -17,7 +19,7 @@ const locales = {
     other: '/en/updates/',
     empty: 'Новостей пока нет',
     intro: 'О ленте новостей проекта',
-    introText: 'Здесь мы рассказываем о новых подписках, изменениях адресов лент и других обновлениях проекта. Добавьте ленту в RSS-ридер, чтобы следить за новостями.',
+    introText: 'Здесь я рассказываю о новых подписках, изменениях адресов лент и других обновлениях проекта. Добавьте ленту в RSS-ридер, чтобы следить за новостями.',
     title: 'Новости проекта',
   },
   en: {
@@ -99,6 +101,12 @@ async function checkPage(site, locale, path, counterpart, paired) {
   assert.ok(html.includes(`rel="alternate" type="application/rss+xml" title="${title}`));
   assert.match(html, new RegExp(`<link rel="alternate" type="application/rss\\+xml"[^>]*href="${origin + index}rss\\.xml"`));
   assert.match(html, new RegExp(`<a [^>]*href="${index}rss\\.xml"`));
+  const content = querySelector(parse(html), 'main');
+  const rss = querySelector(content, 'a[data-rss-link]');
+  assert.ok(rss, index);
+  assert.equal(rss.attributes.href, index + 'rss.xml');
+  assert.equal(querySelector(content, '[data-rss-manual] textarea').children[0].value, origin + index + 'rss.xml');
+  assert.ok('hidden' in querySelector(content, 'button[data-rss-copy]').attributes);
   assert.ok(html.includes(`data-language-switch href="${counterpart}"`));
   assert.equal(html.includes(`hreflang="${locale}" href="${origin + path}"`), paired);
   assert.equal(html.includes(`hreflang="${opposite}" href="${origin + counterpart}"`), paired);

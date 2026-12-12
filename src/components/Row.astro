@@ -32,7 +32,7 @@ const audience = d.external ? [] : postAudienceIds(d.audience);
   </div>
   {
     d.external
-      ? <span class="ext">{d.source} ↗</span>
+      ? <span class="ext">{d.source ? `Источник: ${d.source}` : href && 'Внешний источник'}</span>
       : <span class="rt"><Urgency tags={urgency} /></span>
   }
 </div>
