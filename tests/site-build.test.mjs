@@ -1427,11 +1427,29 @@ const EN_ARCHIVE_IDS = [
   '2014-04-11-heartbleed', '2013-08-11-android-securerandom',
 ];
 
-test('historical English translations stay visible without becoming new RSS announcements', async () => {
+const NOVEMBER_EN_IMPORT_IDS = [
+  'bitcoin-core-2026-11-10-security-alert-upd2',
+  'albyhub-2026-11-14-security-alert',
+  'ghsa-malware-2026-11-17-security-alert',
+  'ghsa-malware-2026-11-17-security-alert-upd',
+  'coldcard-2026-11-24-security-alert-upd',
+  'delving-bitcoin-2026-11-25-security-alert',
+];
+const NOVEMBER_EN_PREPARED_AT = '2026-12-12T12:44:32.879Z';
+const COLDCARD_POSTMORTEM_ID = 'coldcard-2026-11-24-security-alert-upd';
+const NOVEMBER_NATIVE_SIBLINGS = [
+  'bitcoin-core-2026-11-10-security-alert',
+  'bitcoin-core-2026-11-10-security-alert-upd',
+  'ghsa-malware-2026-11-17-security-alert-upd2',
+  'ghsa-malware-2026-11-17-security-alert-upd3',
+];
+
+test('historical English translations stay visible without becoming new RSS or JSON announcements', async () => {
   await withTemporaryDirectory(async root => {
     const site = join(root, 'site'); await copySite(site);
     const catalog = JSON.parse(await text(join(site, 'src/data/en-historical-import.json')));
-    assert.equal(catalog.entries.length, 163);
+    assert.equal(catalog.entries.length, 163 + NOVEMBER_EN_IMPORT_IDS.length);
+    assert.deepEqual(catalog.entries.slice(163).map(({ slug }) => slug), NOVEMBER_EN_IMPORT_IDS);
     const fixture = frontmatter(await text(join(FIXTURES, 'site-generated-alert-en-v1.md')));
     delete fixture.parent;
     const existing = { ...fixture, title: 'Existing live English alert', pubDate: '2039-01-01T00:00:00.000Z',
@@ -1439,7 +1457,8 @@ test('historical English translations stay visible without becoming new RSS anno
     await writeFile(join(site, 'src/content/en/incidents/fixture-en-existing-live.md'),
       `---\n${Object.entries(existing).map(([k,v]) => `${k}: ${JSON.stringify(v)}`).join('\n')}\n---\n`);
     const importedIds = new Set(catalog.entries.map(entry => entry.slug));
-    const baseline = (await corpus(join(site, 'src/content/en/incidents'))).filter(entry => !importedIds.has(entry.id));
+    const english = await corpus(join(site, 'src/content/en/incidents'));
+    const baseline = english.filter(entry => !importedIds.has(entry.id));
     let build = buildSite(site); assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
     let rss = await text(join(site, 'dist/en/rss.xml'));
     assert.equal((rss.match(/<item>/g) ?? []).length, baseline.length, 'only actual non-imported entries belong in RSS');
@@ -1447,11 +1466,30 @@ test('historical English translations stay visible without becoming new RSS anno
       const { item } = rssItemFor(rss, entry.id, 'en');
       assert.ok(item.includes(new Date(entry.data.enPublishedAt).toUTCString()));
     }
-    for (const { slug } of catalog.entries) assert.ok(!rss.includes(`/en/incidents/${slug}/`));
+    const assertSubscriptionIds = async (expectedIds) => {
+      const rssIds = (await subscriptionItems(site, 'en')).map(({ link }) => new URL(link).pathname.split('/').at(-2));
+      const json = JSON.parse(await text(join(site, 'dist/en/incidents.json')));
+      assert.deepEqual([...rssIds].sort(), [...expectedIds].sort());
+      assert.deepEqual(json.items.map(({ id }) => id), rssIds);
+      for (const slug of NOVEMBER_NATIVE_SIBLINGS) assert.ok(rssIds.includes(slug), slug);
+    };
+    await assertSubscriptionIds(baseline.map(({ id }) => id));
     const feed = await text(join(site, 'dist/en/feed/index.html'));
+    const feedIds = [...feed.matchAll(/<a href="\/en\/incidents\/([^/"]+)\/"[^>]*>/g)].map(([, id]) => id);
     for (const { slug } of catalog.entries) {
-      assert.ok(feed.includes(`/en/incidents/${slug}/`), `${slug}: history remains visible`);
+      assert.ok(feedIds.includes(slug), `${slug}: history remains visible`);
       assert.ok(existsSync(join(site, `dist/en/incidents/${slug}/index.html`)), `${slug}: own page remains`);
+    }
+    assert.deepEqual([...feedIds].sort(), english.map(({ id }) => id).sort());
+    const dates = new Map(english.map(({ id, data }) => [id, data.pubDate.valueOf()]));
+    assert.deepEqual(feedIds.map(id => dates.get(id)), [...dates.values()].sort((a, b) => b - a));
+    for (const slug of NOVEMBER_EN_IMPORT_IDS) {
+      const enPage = await text(join(site, `dist/en/incidents/${slug}/index.html`));
+      const ruPage = await text(join(site, `dist/incidents/${slug}/index.html`));
+      assert.ok(enPage.includes(`rel="alternate" hreflang="ru" href="https://sec.21ideas.org/incidents/${slug}/"`), slug);
+      assert.ok(ruPage.includes(`rel="alternate" hreflang="en" href="https://sec.21ideas.org/en/incidents/${slug}/"`), slug);
+      const { data } = english.find(({ id }) => id === slug);
+      for (const { url } of data.links) assert.ok(enPage.includes(`href="${url}"`), slug);
     }
     const parent = 'start9-2026-08-26-cln-update';
     const ruParent = frontmatter(await text(join(site, `src/content/incidents/${parent}.md`)));
@@ -1472,7 +1510,7 @@ test('historical English translations stay visible without becoming new RSS anno
       assert.ok(item.includes(new Date(`2040-01-0${index + 1}T01:00:00.000Z`).toUTCString()));
       assert.match(item, /Newly published English content/);
     }
-    for (const { slug } of catalog.entries) assert.ok(!rss.includes(`/en/incidents/${slug}/`));
+    await assertSubscriptionIds([...baseline.map(({ id }) => id), ...added]);
     const update = await text(join(site, 'dist/en/incidents/fresh-en-update/index.html'));
     assert.ok(update.includes(`href="/en/incidents/${parent}/"`));
   });
@@ -1480,6 +1518,8 @@ test('historical English translations stay visible without becoming new RSS anno
 
 test('the manual import preserves source metadata and rejects a malformed catalog at build', async () => {
   const catalog = JSON.parse(await text(join(REPOSITORY, 'src/data/en-historical-import.json')));
+  assert.equal(catalog.sourceCommit, '682418481d8b8d7d9fae8599de1519a5204c195e');
+  assert.equal(catalog.preparedAt, '2026-11-01T06:51:04.634Z');
   const imported = await corpus(join(REPOSITORY, 'src/content/en/incidents'));
   const byId = new Map(imported.map(entry => [entry.id, entry.data]));
   let updates = 0;
@@ -1492,8 +1532,26 @@ test('the manual import preserves source metadata and rejects a malformed catalo
     assert.equal(en.product, ru.product); assert.equal(en.vendor, ru.vendor);
     assert.deepEqual(displayUrgency(en, 'en'), displayUrgency(ru, 'en'));
     assert.deepEqual(displayAudience(en.audience, 'en'), displayAudience(ru.audience, 'en'));
-    assert.deepEqual(en.links, ru.links); assert.equal(en.parent, ru.parent);
+    if (entry.slug === COLDCARD_POSTMORTEM_ID) {
+      assert.deepEqual(ru.links, [{
+        label: 'blog.coinkite.com', url: 'https://blog.coinkite.com/coldcard-seed-generation-incident-postmortem/',
+      }]);
+      assert.deepEqual(en.links, [{
+        label: 'blog.coinkite.com',
+        url: 'https://blog.coinkite.com/reports/coldcard-seed-generation-incident-postmortem-2026-11-23.pdf',
+      }]);
+    } else {
+      assert.deepEqual(en.links, ru.links);
+    }
+    assert.equal(en.parent, ru.parent);
     assert.equal(en.incidentKey, ru.incidentKey ?? entry.manualIdentity);
+    if (NOVEMBER_EN_IMPORT_IDS.includes(entry.slug)) {
+      for (const key of ['statusTags', 'audience', 'hijacked', 'unsafeInstruction']) {
+        assert.deepEqual(en[key], ru[key], `${entry.slug}: ${key}`);
+      }
+      assert.equal(en.enPublishedAt, NOVEMBER_EN_PREPARED_AT, entry.slug);
+      assert.equal(en.parent, undefined, entry.slug);
+    }
     if (en.parent) { updates++; assert.ok(byId.has(en.parent)); }
   }
   assert.equal(updates, 37);
