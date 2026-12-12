@@ -4,13 +4,15 @@ import { SITE_URL } from '../consts.ts';
 interface Props {
   name: string;
   path: string;
+  pagePath?: string;
   locale: 'ru' | 'en';
 }
-const { name, path, locale } = Astro.props;
+const { name, path, pagePath, locale } = Astro.props;
 const en = locale === 'en';
 const absoluteUrl = new URL(path, SITE_URL).href;
 const copyLabel = (en ? 'Copy RSS URL' : 'Копировать RSS-адрес') + ' — ' + name;
 const openLabel = (en ? 'Open RSS' : 'Открыть RSS') + ' — ' + name;
+const pageAddressLabel = en ? 'Page URL' : 'Адрес страницы';
 const addressLabel = (en ? 'RSS URL' : 'Адрес RSS') + ' — ' + name;
 ---
 
@@ -29,8 +31,15 @@ const addressLabel = (en ? 'RSS URL' : 'Адрес RSS') + ' — ' + name;
     </svg>
   </button>
   <details class="feed-address">
-    <summary class="feed-control" aria-label={addressLabel}>{en ? 'URL' : 'Адрес'}</summary>
+    <summary class="feed-control" aria-label={pagePath ? (en ? 'Show both URLs' : 'Показать оба адреса') : addressLabel}>{pagePath
+      ? (en ? 'URLs' : 'Адреса')
+      : (en ? 'URL' : 'Адрес')}</summary>
+    {pagePath && <span class="address-caption">{en ? 'RSS URL' : 'Адрес RSS'}</span>}
     <textarea aria-label={addressLabel} readonly rows="3" wrap="soft" spellcheck="false">{absoluteUrl}</textarea>
+    {pagePath && <>
+      <span class="address-caption">{pageAddressLabel}</span>
+      <textarea data-page-address aria-label={pageAddressLabel} readonly rows="3" wrap="soft" spellcheck="false">{new URL(pagePath, SITE_URL).href}</textarea>
+    </>}
   </details>
   <p class="feed-feedback" role="status"></p>
 </div>
@@ -96,11 +105,16 @@ const addressLabel = (en ? 'RSS URL' : 'Адрес RSS') + ' — ' + name;
     overflow-wrap: anywhere;
     resize: vertical;
   }
+  .address-caption {
+    display: block;
+    margin-top: 6px;
+    font: var(--fs-xs)/1.5 var(--font);
+  }
   .feed-feedback {
     position: relative;
     margin: 4px 0 0;
     color: var(--tx);
-    font: var(--fs-sm)/1.4 var(--font);
+    font: var(--fs-xs)/1.4 var(--font);
   }
   .feed-feedback:empty { position: absolute; }
   @media (max-width: 600px), (pointer: coarse) {
