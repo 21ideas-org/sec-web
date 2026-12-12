@@ -1,9 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { isEnHistoricalImport } from './en-historical-import.ts';
 import type { EnIncident } from './en-incidents.ts';
+import { publicationProductIds } from './product-subscriptions.ts';
 import { statusDiagnostic } from './status.ts';
 
 export type Incident = CollectionEntry<'incidents'>;
+export type SubscriptionPost<T> = T & { productIds: readonly string[] };
 export type EnArchiveEntry = CollectionEntry<'enArchive'>;
 
 /**
@@ -92,9 +94,18 @@ export async function allEnIncidents(): Promise<EnIncident[]> {
 }
 
 /** English subscriptions announce fresh editions by their frozen release time. */
-export async function enSubscriptionPosts(): Promise<EnIncident[]> {
-  return (await allEnIncidents()).filter(entry => !isEnHistoricalImport(entry.id))
-    .sort((a, b) => b.data.enPublishedAt.valueOf() - a.data.enPublishedAt.valueOf());
+export async function enSubscriptionPosts(): Promise<SubscriptionPost<EnIncident>[]> {
+  const [english, russian] = await Promise.all([
+    allEnIncidents(),
+    getCollection('incidents', entry => live(entry) && !entry.data.external),
+  ]);
+  const originals = new Map(russian.map(entry => [entry.id, entry.data]));
+  return english.filter(entry => !isEnHistoricalImport(entry.id))
+    .sort((a, b) => b.data.enPublishedAt.valueOf() - a.data.enPublishedAt.valueOf())
+    .map(entry => ({
+      ...entry,
+      productIds: publicationProductIds(entry.id, (originals.get(entry.id) ?? entry.data).product),
+    }));
 }
 
 export async function allEnArchive(): Promise<EnArchiveEntry[]> {
@@ -109,11 +120,11 @@ export async function allEnArchive(): Promise<EnArchiveEntry[]> {
 export const own = (list: Incident[]) => list.filter((e) => !e.data.external);
 
 /** Русская подписка включает последние 50 отдельных публикаций, в том числе апдейты. */
-export async function ruSubscriptionPosts(): Promise<Incident[]> {
+export async function ruSubscriptionPosts(): Promise<SubscriptionPost<Incident>[]> {
   const posts = own(await allIncidents());
   return posts.sort((a, b) =>
     byDateDesc(a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  ).slice(0, 50);
+  ).slice(0, 50).map(entry => ({ ...entry, productIds: publicationProductIds(entry.id, entry.data.product) }));
 }
 /** Хроника, которая ведётся руками. */
 export const archive = (list: Incident[]) => list.filter((e) => e.data.external);

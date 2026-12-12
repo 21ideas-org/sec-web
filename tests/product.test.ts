@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { productId, productLabel, productSubject, vendorLabel } from '../src/product.ts';
+import { productLabel, productSubject, vendorLabel } from '../src/product.ts';
+
+import { publicationProductIds } from '../src/product-subscriptions.ts';
+import catalogue from '../src/data/product-subscriptions.json' with { type: 'json' };
+import assignments from '../src/data/incident-product-ids.json' with { type: 'json' };
 
 test('case and whitespace variants of the same product share one label', () => {
   assert.equal(productLabel('core lightning'), 'Core Lightning');
@@ -115,42 +119,63 @@ test('unknown product and vendor labels must match exactly to share a subject', 
   assert.equal(productSubject('example-cli', 'example-cli'), 'example-cli');
 });
 
-test('subscription IDs are explicit and shared only by reviewed aliases', () => {
+test('direct subscription aliases work for new slugs independently of reviewed history', () => {
   for (const [input, expected] of [
-    ['  TrEzOr  hardware wallet', 'trezor'], ['trezor suite', 'trezor-suite'],
-    ['btcpay server', 'btcpay-server'], ['BTCPay Server Docker', 'btcpay-server-docker'],
-    ['Core Lightning', 'core-lightning'], ['startos', 'startos'], ['lnbits', 'lnbits'],
-    ['liquid sidechain', 'liquid-network'], ['elements', 'elements'],
-  ]) assert.equal(productId(input), expected);
-  for (const unknown of [undefined, '  ', 'Elements / Liquid Network', 'lnd, btcd, tapd, litd', 'bitciin', 'bitcion']) {
-    assert.equal(productId(unknown), undefined);
+    ['  TrEzOr  hardware wallet', ['trezor']], ['trezor suite', ['trezor']],
+    ['btcpay server', ['btcpay-server']], ['BTCPay Server Docker', ['btcpay-server']],
+    ['Core Lightning', ['core-lightning']], ['startos', ['start9']], ['lnbits', ['lnbits']],
+    ['liquid sidechain', ['liquid-network']], ['Elements / Liquid Network', ['liquid-network']],
+    ['lnd, btcd, tapd, litd', ['lnd', 'btcd']], ['Bitaxe', ['bitaxe', 'mining']],
+    ['ESP-Miner', ['bitaxe', 'mining']], ['Braiins Pool', ['mining']], ['BOLT 12', ['lightning-protocol']],
+    ['BOLT 11', ['lightning-protocol']], ['bolt11 (npm)', ['dependencies']], ['bolt11', []],
+    ['Ledger Live', ['ledger']], ['breez/spark-sdk', ['breez']], ['Breez Spark SDK', ['breez']],
+    ['Boltz', ['swaps']], ['Bitcoin Knots', []], ['Stacker News', []], ['Casa', []],
+  ] as const) assert.deepEqual(publicationProductIds('', input), expected);
+  for (const unknown of [undefined, '  ', 'bitciin', 'bitcion']) assert.deepEqual(publicationProductIds('', unknown), []);
+});
+
+test('catalogue aliases select one family and reviewed assignments contain valid distinct IDs', () => {
+  const ids = Object.keys(catalogue);
+  assert.equal(ids.length, 54);
+  assert.ok(!ids.includes('bitcoin-knots'));
+  for (const [id, { name, aliases }] of Object.entries(catalogue)) {
+    assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    for (const value of [id, name, ...aliases]) {
+      assert.deepEqual(publicationProductIds('', value), id === 'bitaxe' ? [id, 'mining'] : [id], value);
+    }
+  }
+  for (const [slug, values] of Object.entries(assignments)) {
+    const unique = new Set<string>(values);
+    assert.equal(unique.size, values.length, slug);
+    assert.ok(values.every(id => ids.includes(id)), slug);
+    assert.ok(!unique.has('bitaxe') || unique.has('mining'), slug);
   }
 });
 
 test('product subscriptions include the reviewed components and myNode OS alias', () => {
   for (const [raw, id, label] of [
-    ['android', 'android', 'Android'],
-    ['bitbox02 firmware', 'bitbox02-firmware', 'BitBox02 firmware'],
-    ['bitboxapp', 'bitboxapp', 'BitBoxApp'],
-    ['blockstream green', 'blockstream-green', 'Blockstream Green'],
+    ['android', 'platform-security', 'Android'],
+    ['bitbox02 firmware', 'bitbox', 'BitBox02 firmware'],
+    ['bitboxapp', 'bitbox', 'BitBoxApp'],
+    ['blockstream green', 'blockstream', 'Blockstream Green'],
     ['cashu nutshell', 'cashu-nutshell', 'Cashu Nutshell'],
-    ['coinos server', 'coinos-server', 'Coinos server'],
-    ['coinos ui', 'coinos-ui', 'Coinos UI'],
-    ['jade firmware', 'jade-firmware', 'Jade firmware'],
-    ['keystone nexus app', 'keystone-nexus-app', 'Keystone Nexus App'],
-    ['ledger bitcoin app', 'ledger-bitcoin-app', 'Ledger Bitcoin app'],
-    ['lnbits paywall extension', 'lnbits-paywall-extension', 'LNbits Paywall extension'],
-    ['passport core firmware', 'passport-core-firmware', 'Passport Core firmware'],
-    ['passport prime legacy mode', 'passport-prime-legacy-mode', 'Passport Prime Legacy Mode'],
-    ['robosats android app', 'robosats-android-app', 'RoboSats Android app'],
-    ['start-cli', 'start-cli', 'start-cli'],
-    ['start-registry', 'start-registry', 'start-registry'],
-    ['starttunnel', 'start-tunnel', 'StartTunnel'],
-    ['stratum v1', 'stratum-v1', 'Stratum V1'],
-    ['trezor safe 5', 'trezor-safe-5', 'Trezor Safe 5'],
+    ['coinos server', 'coinos', 'Coinos server'],
+    ['coinos ui', 'coinos', 'Coinos UI'],
+    ['jade firmware', 'blockstream', 'Jade firmware'],
+    ['keystone nexus app', 'keystone', 'Keystone Nexus App'],
+    ['ledger bitcoin app', 'ledger', 'Ledger Bitcoin app'],
+    ['lnbits paywall extension', 'lnbits', 'LNbits Paywall extension'],
+    ['passport core firmware', 'foundation', 'Passport Core firmware'],
+    ['passport prime legacy mode', 'foundation', 'Passport Prime Legacy Mode'],
+    ['robosats android app', 'robosats', 'RoboSats Android app'],
+    ['start-cli', 'start9', 'start-cli'],
+    ['start-registry', 'start9', 'start-registry'],
+    ['starttunnel', 'start9', 'StartTunnel'],
+    ['stratum v1', 'mining', 'Stratum V1'],
+    ['trezor safe 5', 'trezor', 'Trezor Safe 5'],
     ['myNode OS', 'mynode', 'myNode'],
   ]) {
-    assert.equal(productId(raw), id, raw);
+    assert.deepEqual(publicationProductIds('', raw), [id], raw);
     assert.equal(productLabel(raw), label, raw);
   }
 });

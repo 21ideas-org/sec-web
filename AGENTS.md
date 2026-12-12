@@ -24,7 +24,8 @@ Issue обязан содержать применимые решения websit
 - Slug равен basename Markdown file. Папка не входит в route. Никогда не переименовывать
   опубликованный basename/permalink.
 - RU reader загружает только `src/content/incidents/` и `src/content/archive/`; EN v1
-  загружает только `src/content/en/incidents/`. Одинаковый basename в локалях обязан
+  берёт статьи только из `src/content/en/incidents/`; для общих ID подписок использует поле
+  `product` опубликованной русской пары. Одинаковый basename в локалях обязан
   давать независимые collection IDs и routes `/incidents/<slug>/` и
   `/en/incidents/<slug>/` без утечки контента между ними.
 - Ручные EN-хроники — отдельная strict collection `enArchive` из `src/content/en/archive/`:
@@ -51,7 +52,8 @@ Issue обязан содержать применимые решения websit
   запись из counter и направляет link на `sourceUrl`. Не разъединять эти следствия.
 - Русская подписка берёт 50 последних собственных публикаций по `pubDate`, при равенстве
   дат — по basename ID по возрастанию. RU RSS пропускает legacy broad-аудиторию.
-  В обеих RSS зарезервированы категории продукта, вендора и стабильного ID. Правила
+  RSS и JSON v2 используют один набор подписок публикации по её slug. Пустой набор не исключает запись.
+  В обеих RSS зарезервированы категории продукта, вендора и стабильных ID. Правила
   экранирования audience и регистрации ID описаны в [контракте RSS](README.md#фильтрация-rss-по-продукту).
   HTML-лента, счётчики и история треда охватывают весь корпус.
 - Counter считает от первого post последнего thread; facts описывают отдельную
@@ -122,7 +124,7 @@ Issue обязан содержать применимые решения websit
 - Donation addresses намеренно публичны; они живут только в `src/consts.ts` и
   показываются только на `/support` и `/en/support`. Не дублировать их в alert content.
 - EN incident pages/content/RSS items создаются только из `enIncidents`; RU metadata
-  разрешена для chronology, history и locale pairing, без переноса RU prose.
+  разрешена для chronology, history, locale pairing и расчёта общих `productIds` по полю `product`, без переноса RU prose.
   EN chronology использует общий `pubDate`, EN RSS — frozen `enPublishedAt`.
   Reciprocal `hreflang` для incident page возможен только при реальной паре.
 

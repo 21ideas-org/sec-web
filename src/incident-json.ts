@@ -1,7 +1,7 @@
 import { displayAudience } from './audience.ts';
 import type { EnIncident } from './en-incidents.ts';
-import { plainIncidentProse, type Incident } from './lib.ts';
-import { productId, productLabel, vendorLabel } from './product.ts';
+import { plainIncidentProse, type Incident, type SubscriptionPost } from './lib.ts';
+import { productLabel, vendorLabel } from './product.ts';
 import { displaySourceLinks, type SourceLink } from './source-links.ts';
 import { supportedStatusTags } from './status.ts';
 
@@ -13,7 +13,7 @@ function isPublicSource({ url, sourceUrlHasControl }: SourceLink & { sourceUrlHa
   return parsed !== null && !parsed.username && !parsed.password;
 }
 
-function publicItem(entry: Incident | EnIncident, site: URL, locale: 'ru' | 'en') {
+function publicItem(entry: SubscriptionPost<Incident | EnIncident>, site: URL, locale: 'ru' | 'en') {
   const { data, id } = entry;
   const prefix = locale === 'en' ? '/en' : '';
   return {
@@ -27,7 +27,7 @@ function publicItem(entry: Incident | EnIncident, site: URL, locale: 'ru' | 'en'
     links: displaySourceLinks(data.links.filter(isPublicSource), data),
     product: productLabel(data.product),
     vendor: vendorLabel(data.vendor),
-    productId: productId(data.product),
+    productIds: entry.productIds,
     incidentKey: data.incidentKey || undefined,
     parent: data.parent || undefined,
     unsafeInstruction: data.unsafeInstruction || undefined,
@@ -36,8 +36,8 @@ function publicItem(entry: Incident | EnIncident, site: URL, locale: 'ru' | 'en'
 }
 
 /** Optional fields with undefined values are omitted on the wire. */
-export function incidentJson(posts: Incident[], site: URL, locale: 'ru'): Response;
-export function incidentJson(posts: EnIncident[], site: URL, locale: 'en'): Response;
-export function incidentJson(posts: (Incident | EnIncident)[], site: URL, locale: 'ru' | 'en'): Response {
-  return Response.json({ version: 1, items: posts.map(entry => publicItem(entry, site, locale)) });
+export function incidentJson(posts: SubscriptionPost<Incident>[], site: URL, locale: 'ru'): Response;
+export function incidentJson(posts: SubscriptionPost<EnIncident>[], site: URL, locale: 'en'): Response;
+export function incidentJson(posts: SubscriptionPost<Incident | EnIncident>[], site: URL, locale: 'ru' | 'en'): Response {
+  return Response.json({ version: 2, items: posts.map(entry => publicItem(entry, site, locale)) });
 }

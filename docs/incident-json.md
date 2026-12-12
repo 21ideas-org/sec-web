@@ -1,6 +1,6 @@
 # JSON-ленты инцидентов
 
-Статические файлы [RU](https://sec.21ideas.org/incidents.json) и [EN](https://sec.21ideas.org/en/incidents.json) содержат публичные факты для программных клиентов. Корневой объект содержит `version` (целое число `1`) и `items` (массив публикаций). Для пустой подписки сайт отдаёт `{"version":1,"items":[]}`. RSS для ридеров доступен по путям `/rss.xml` и `/en/rss.xml`.
+Статические файлы [RU](https://sec.21ideas.org/incidents.json) и [EN](https://sec.21ideas.org/en/incidents.json) содержат публичные факты для программных клиентов. Корневой объект содержит `version` (целое число `2`) и `items` (массив публикаций). Для пустой подписки сайт отдаёт `{"version":2,"items":[]}`. RSS для ридеров доступен по путям `/rss.xml` и `/en/rss.xml`.
 
 Состав и порядок публикаций совпадают с RSS соответствующего языка. RU содержит до 50 последних собственных публикаций, включая отдельные обновления, по убыванию `pubDate`, при равенстве — по возрастанию `id`. Черновики и внешняя хроника исключены. EN упорядочена по убыванию `enPublishedAt`, без лимита в 50 записей. Исторические переводы из каталога импорта исключены по точному `id`. Новое английское обновление к такому переводу попадает в ленту.
 
@@ -11,7 +11,8 @@
 | `statusTags` | Массив подтверждённых для этой публикации фактов из набора `exploitation_confirmed`, `patch_unavailable`, `patch_available`. Пустой массив не подтверждает безопасность. |
 | `audience` | Массив известных групп: `holders`, `node_operators`, `developers`, `merchant_infra`. Общая и неизвестные аудитории не добавляют группу. |
 | `links` | Массив объектов `{label, url}` со ссылками из публикации. Допускаются абсолютные HTTP(S)-адреса без учётных данных. Ссылки с буквальными управляющими символами ASCII (C0 и DEL) опускаются. Процентное кодирование сохраняется. Поддерживаемые ссылки на один и тот же пост X сведены к одной канонической. |
-| `product`, `vendor`, `productId` | Необязательные строки. Отображаемые названия продукта и указанного в публикации вендора/источника. Известные варианты нормализуются, неизвестные сохраняют написание. Стабильный ID есть только у зарегистрированного продукта. |
+| `productIds` | Обязательный массив уникальных ID подписок этой публикации. Пустой массив сохраняет анонс в общей ленте. У обновления может быть свой набор. |
+| `product`, `vendor` | Необязательные строки. Отображаемые названия продукта и указанного в публикации вендора/источника. Известные варианты нормализуются, неизвестные сохраняют написание. |
 | `incidentKey`, `parent` | Необязательные непрозрачные строки. Первая объединяет публикации об инциденте, вторая содержит опубликованный ID корня для обновления. Корень может отсутствовать в текущем окне или в этой языковой редакции. |
 | `unsafeInstruction`, `hijacked` | Необязательные флаги со значением `true`. Первый отмечает опасную инструкцию в сообщении и скрывает статусы. Второй отмечает признаки компрометации официального аккаунта. При любом предупреждении `links` пуст. |
 
@@ -20,20 +21,20 @@
 ### Пример RU
 
 ```json
-{"version":1,"items":[{"id":"core-update","url":"https://sec.21ideas.org/incidents/core-update/","title":"Выпущено обновление Bitcoin Core","pubDate":"2026-09-05T23:59:58.123Z","statusTags":["patch_available"],"audience":["node_operators"],"links":[],"product":"Bitcoin Core","productId":"bitcoin-core","parent":"core-advisory"}]}
+{"version":2,"items":[{"id":"core-update","url":"https://sec.21ideas.org/incidents/core-update/","title":"Выпущено обновление Bitcoin Core","pubDate":"2026-09-05T23:59:58.123Z","statusTags":["patch_available"],"audience":["node_operators"],"links":[],"product":"Bitcoin Core","productIds":["bitcoin-core"],"parent":"core-advisory"}]}
 ```
 
 ### Пример EN
 
 ```json
-{"version":1,"items":[{"id":"core-update","url":"https://sec.21ideas.org/en/incidents/core-update/","title":"Bitcoin Core update released","pubDate":"2026-09-05T23:59:58.123Z","enPublishedAt":"2026-09-06T07:10:00.789Z","statusTags":["patch_available"],"audience":["node_operators"],"links":[],"product":"Bitcoin Core","productId":"bitcoin-core","incidentKey":"example|core","parent":"core-advisory"}]}
+{"version":2,"items":[{"id":"core-update","url":"https://sec.21ideas.org/en/incidents/core-update/","title":"Bitcoin Core update released","pubDate":"2026-09-05T23:59:58.123Z","enPublishedAt":"2026-09-06T07:10:00.789Z","statusTags":["patch_available"],"audience":["node_operators"],"links":[],"product":"Bitcoin Core","productIds":["bitcoin-core"],"incidentKey":"example|core","parent":"core-advisory"}]}
 ```
 
 ### Поиск продукта и корня обновления
 
 ```js
 const { items } = await (await fetch('/incidents.json')).json();
-const coreAlerts = items.filter(item => item.productId === 'bitcoin-core');
+const coreAlerts = items.filter(item => item.productIds.includes('bitcoin-core'));
 const byId = new Map(items.map(item => [item.id, item]));
 for (const alert of coreAlerts) {
   const root = alert.parent && byId.get(alert.parent);
