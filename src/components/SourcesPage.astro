@@ -1,4 +1,5 @@
 ---
+import { sourceTotals } from '../source-totals.ts';
 import Base from '../layouts/Base.astro';
 import registry from '../data/source-list.json';
 
@@ -18,8 +19,6 @@ const copy = {
     form: 'Заполните форму в GitHub Discussions',
     dateLocale: 'ru-RU',
     updated: 'Список обновлён',
-    projects: 'активных проектов',
-    sources: 'источников',
     groups: 'Группы источников',
     inactive: 'Вне мониторинга',
     inactiveExplanation: 'Эти записи сохранены в реестре, но бот сейчас их не опрашивает.',
@@ -37,8 +36,6 @@ const copy = {
     form: 'Suggest it in GitHub Discussions',
     dateLocale: 'en-GB',
     updated: 'List updated',
-    projects: 'active projects',
-    sources: 'sources',
     groups: 'Source groups',
     inactive: 'Not monitored',
     inactiveExplanation: 'These entries remain in the registry, but the bot does not poll them now.',
@@ -84,7 +81,7 @@ const linkLabel = (link: { label: string; labelEn?: string }) =>
     </p>
     <p class="sources-date">
       {copy.updated}{' '}<time datetime={registry.updatedAt}>{updated}</time>
-      <span class="source-totals">{active.length} {copy.projects} · {sourceCount} {copy.sources}</span>
+      <span class="source-totals">{sourceTotals(locale, active.length, sourceCount)}</span>
     </p>
   </header>
 

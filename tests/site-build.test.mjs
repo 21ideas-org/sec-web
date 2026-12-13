@@ -4,6 +4,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { sourceTotals } from '../src/source-totals.ts';
 import { displayUrgency } from '../src/status.ts';
 import { displayAudience } from '../src/audience.ts';
 
@@ -1763,6 +1764,15 @@ test('unsafe Russian instructions suppress legacy Markdown bodies without changi
   });
 });
 
+test('source totals use the correct forms for each count', () => {
+  assert.equal(sourceTotals('ru', 72, 142), '72 активных проекта · 142 источника');
+  assert.equal(sourceTotals('ru', 71, 115), '71 активный проект · 115 источников');
+  assert.equal(sourceTotals('ru', 111, 121), '111 активных проектов · 121 источник');
+  assert.equal(sourceTotals('ru', 12, 14), '12 активных проектов · 14 источников');
+  assert.equal(sourceTotals('en', 1, 2), '1 active project · 2 sources');
+  assert.equal(sourceTotals('en', 0, 1), '0 active projects · 1 source');
+});
+
 test('the Russian and English source catalogs link to the same monitored sources', async () => {
   await withTemporaryDirectory(async (directory) => {
     const site = join(directory, 'site');
@@ -1792,7 +1802,7 @@ test('the Russian and English source catalogs link to the same monitored sources
     const sourceCount = active.reduce((count, source) => count + source.links.length, 0);
     const date = new Date(`${updatedAt}T00:00:00Z`);
     for (const [page, locale, dateLabel, totals] of [
-      [russian, 'ru-RU', 'Список обновлён', `${active.length} активных проектов · ${sourceCount} источников`],
+      [russian, 'ru-RU', 'Список обновлён', sourceTotals('ru', active.length, sourceCount)],
       [english, 'en-GB', 'List updated', `${active.length} active projects · ${sourceCount} sources`],
     ]) {
       const formattedDate = new Intl.DateTimeFormat(locale, {
