@@ -86,3 +86,13 @@ Before submitting code, run `npm test`, `npm run check` and `npm run build`.
 <a name="поддержать-проект"></a>
 
 Tony, the founder of 21ideas, maintains the project. Donations help cover hosting, development, maintenance and calls to the X API and the language model. To offer technical help or introduce a potential sponsor, [contact Tony](https://t.me/Tony_Lightning).
+
+## Licenses
+
+The website code and its technical documentation are available under the [MIT License](LICENSE).
+
+You can share, translate and adapt original Bitcoin Security Watcher alerts and project updates, including those in RSS and JSON, under [CC BY 4.0](docs/licenses/CC-BY-4.0.txt). Credit Bitcoin Security Watcher, link to the original publication and [the license](https://creativecommons.org/licenses/by/4.0/), and indicate any changes.
+
+This license covers only rights the project holds. It does not restrict the use of facts. Third-party material, including quoted and linked sources, retains its own terms.
+
+[Tabler Icons](docs/licenses/tabler-icons.txt), [IBM Plex Sans](public/fonts/ibm-plex-sans-OFL.txt) and [JetBrains Mono](public/fonts/jetbrains-mono-OFL.txt) have separate licenses.

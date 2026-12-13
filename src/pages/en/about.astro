@@ -1,7 +1,7 @@
 ---
 import AlertReliability from '../../components/AlertReliability.astro';
 import Base from '../../layouts/Base.astro';
-import { NOSTR_URL, SITE_NAME } from '../../consts.ts';
+import { NOSTR_URL, SITE_NAME, SITE_REPOSITORY_URL } from '../../consts.ts';
 ---
 <Base locale="en" title={`About · ${SITE_NAME}`} description="How Bitcoin Security Watcher selects and publishes security alerts." counterpartUrl="/about/">
   <article class="prose" style="padding-top: 32px">
@@ -16,8 +16,15 @@ import { NOSTR_URL, SITE_NAME } from '../../consts.ts';
 
     <h2>Where to read</h2>
     <p>Read alerts on <a href="/en/feed">this website</a> or on the <a href={NOSTR_URL} rel="noopener">21ideas Nostr profile</a>. Visit <a href="/en/subscribe/">Subscribe</a> to choose an RSS feed and learn how to add it to your reader.</p>
+    <h2 id="reuse">Reusing alerts</h2>
+    <p>
+      You can share, translate and adapt original Bitcoin Security Watcher alerts and project updates under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      Credit Bitcoin Security Watcher, link to the original publication and the license, and indicate any changes.
+      The license covers only rights the project holds. Third-party sources have their own terms.
+    </p>
+
     <h2>Support</h2>
     <p>Security Watcher is a nonprofit 21ideas project. Funding covers server infrastructure, development and maintenance of the bot and website, calls to the X API, and AI model calls. <a href="/en/support">Support the project</a> if you find it useful.</p>
-    <p class="note">A <a href="https://21ideas.org" rel="noopener">21ideas</a> project. The <a href="https://github.com/21ideas-org/sec-web" rel="noopener">site source code</a> is public.</p>
+    <p class="note">A <a href="https://21ideas.org" rel="noopener">21ideas</a> project. The <a href={SITE_REPOSITORY_URL} rel="noopener">website code</a> is available under the <a href={`${SITE_REPOSITORY_URL}/blob/main/LICENSE`}>MIT License</a>.</p>
   </article>
 </Base>

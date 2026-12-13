@@ -106,6 +106,13 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
       assert.equal(querySelector(html, '#alert-reliability a').attributes.href, '#main-rss');
       const about = parse(await text(join(site, 'dist', prefix + '/about/index.html')));
       assert.equal(querySelector(about, '#alert-reliability a').attributes.href, path + '#alert-reliability');
+      const terms = querySelector(about, '#reuse');
+      assert.ok(terms, `Missing reuse terms in ${locale}`);
+      assert.equal(terms.children[0].value, locale === 'en' ? 'Reusing alerts' : 'Как использовать оповещения');
+      const reuse = querySelector(about, '#reuse + p');
+      assert.match(reuse.children[0].value, /\s$/, 'Keep a space before the CC license link');
+      assert.equal(querySelector(reuse, 'a').attributes.href, 'https://creativecommons.org/licenses/by/4.0/');
+      assert.ok(querySelector(about, 'article a[href="https://github.com/21ideas-org/sec-web/blob/main/LICENSE"]'));
       assert.equal(querySelector(html, `a[href="${prefix}/incidents.json"]`).attributes.href, prefix + '/incidents.json');
       const jsonDocsBase = 'https://github.com/21ideas-org/sec-web/blob/main/docs/incident-json';
       const jsonDocsLinks = querySelectorAll(html, `details a[href^="${jsonDocsBase}"]`);

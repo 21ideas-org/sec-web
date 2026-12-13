@@ -65,3 +65,9 @@ for (const alert of coreAlerts) {
 ```
 
 If the root is absent from the fetched items, the example prints the link to the update itself. Store `parent` to connect the update to previously fetched publications in the same language.
+
+## Republishing alerts
+
+Original Bitcoin Security Watcher alerts in JSON and RSS are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) to the extent the project holds the rights. For each alert, credit Bitcoin Security Watcher, link to its page using `url` (RSS `link`), link to the license and indicate any changes, including translations. For example, use the alert title as the link text and place the credit and license next to it.
+
+The `links` array points to external sources. Their own terms apply. The license does not restrict the use of facts.
