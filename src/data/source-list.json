@@ -43,6 +43,7 @@
         },
         {
           "label": "Манифесты прошивок · Trezor",
+          "labelEn": "Firmware manifests · Trezor",
           "url": "https://github.com/trezor/data/tree/master/firmware"
         },
         {
@@ -51,6 +52,7 @@
         },
         {
           "label": "Карта блога · trezor.io",
+          "labelEn": "Blog map · trezor.io",
           "url": "https://trezor.io/content/sitemaps/production/blog_posts-en.xml"
         }
       ]
@@ -64,6 +66,7 @@
       "links": [
         {
           "label": "Бюллетени · donjon.ledger.com",
+          "labelEn": "Bulletins · donjon.ledger.com",
           "url": "https://donjon.ledger.com/lsb/"
         },
         {
@@ -106,6 +109,7 @@
       "links": [
         {
           "label": "Бюллетени · Bitkey",
+          "labelEn": "Bulletins · Bitkey",
           "url": "https://bitkey.world/security-updates"
         },
         {
@@ -195,6 +199,7 @@
         },
         {
           "label": "Статус · blink.statuspage.io",
+          "labelEn": "Status · blink.statuspage.io",
           "url": "https://blink.statuspage.io/history.rss"
         },
         {
@@ -471,6 +476,7 @@
       "links": [
         {
           "label": "Карта блога · blog.blockstream.com",
+          "labelEn": "Blog map · blog.blockstream.com",
           "url": "https://blog.blockstream.com/sitemap-posts.xml"
         },
         {
@@ -586,10 +592,12 @@
       "links": [
         {
           "label": "RSS · новые темы",
+          "labelEn": "RSS · new topics",
           "url": "https://delvingbitcoin.org/latest.rss"
         },
         {
           "label": "RSS · сообщения и ответы",
+          "labelEn": "RSS · posts and replies",
           "url": "https://delvingbitcoin.org/posts.rss"
         }
       ]
@@ -1023,6 +1031,7 @@
         },
         {
           "label": "Релизы Braiins OS",
+          "labelEn": "Braiins OS releases",
           "url": "https://downloads.braiins.com/braiins-os/"
         }
       ]
@@ -1079,6 +1088,7 @@
       "links": [
         {
           "label": "Статус · status.voltage.cloud",
+          "labelEn": "Status · status.voltage.cloud",
           "url": "https://status.voltage.cloud/history.rss"
         },
         {
@@ -1117,6 +1127,7 @@
       "links": [
         {
           "label": "Статус · status.strike.me",
+          "labelEn": "Status · status.strike.me",
           "url": "https://status.strike.me/history.rss"
         },
         {
@@ -1134,6 +1145,7 @@
       "links": [
         {
           "label": "Статус · status.river.com",
+          "labelEn": "Status · status.river.com",
           "url": "https://status.river.com/history.rss"
         },
         {
