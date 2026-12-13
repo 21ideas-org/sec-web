@@ -1622,7 +1622,7 @@ test('English chronicles reject private fields, unsafe sources and nonempty body
 const instructionCases = JSON.parse(await text(join(FIXTURES, 'instruction-safety-v1.json')));
 const instructionFields = (data) => Object.entries(data).map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`).join('\n');
 
-async function installInstructionFixtures(site) {
+async function installInstructionFixtures(site, omitWarningActions) {
   const editorialPath = join(site, 'src/data/incident-product-ids.json');
   const assignments = JSON.parse(await text(editorialPath));
   for (const { name, data } of instructionCases) {
@@ -1630,6 +1630,10 @@ async function installInstructionFixtures(site) {
     // Broad RU reader may receive private producer fields; they must never render.
     const ru = { ...data, reason: 'PRIVATE_REASON_SENTINEL', instructionEvidence: 'PRIVATE_EVIDENCE_SENTINEL' };
     const en = { ...data, title: `English ${data.title}`, enPublishedAt: data.pubDate.replace('00:00:00', '00:05:00') };
+    if (omitWarningActions && (data.unsafeInstruction || data.hijacked)) {
+      delete ru.action;
+      delete en.action;
+    }
     await writeFile(join(site, `src/content/incidents/${id}.md`), `---\n${instructionFields(ru)}\n---\n`);
     await writeFile(join(site, `src/content/en/incidents/${id}.md`), `---\n${instructionFields(en)}\n---\n`);
     assignments[id] = ['bitcoin-core'];
@@ -1637,17 +1641,18 @@ async function installInstructionFixtures(site) {
   await writeFile(editorialPath, JSON.stringify(assignments));
 }
 
-test('instruction-safety v1 preserves legacy meanings and renders neutral bilingual warnings across public surfaces', async () => {
+async function checkInstructionSurfaces({ omitWarningActions }) {
   await withTemporaryDirectory(async (directory) => {
     const site = join(directory, 'site');
     await copySite(site);
-    await installInstructionFixtures(site);
+    await installInstructionFixtures(site, omitWarningActions);
     const build = buildSite(site);
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
     for (const locale of ['ru', 'en']) {
       const prefix = locale === 'en' ? 'en/' : '';
       const feed = await text(join(site, `dist/${prefix}feed/index.html`));
       const rss = await text(join(site, `dist/${prefix}rss.xml`));
+      const json = JSON.parse(await text(join(site, 'dist', prefix, 'incidents.json')));
       const productRss = await text(join(site, `dist/${prefix}rss/bitcoin-core.xml`));
       const home = await text(join(site, `dist/${prefix}index.html`));
       const card = home.match(/<article class="card panel"[\s\S]*?<\/article>/)?.[0];
@@ -1661,6 +1666,31 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
         const content = rssContent(item);
         const row = rowFor(feed, `/${prefix}incidents/${id}/`);
         const dangerous = data.unsafeInstruction === true;
+        const entry = json.items.find(post => post.id === id);
+        assert.equal(entry.title, locale === 'en' ? 'English ' + data.title : data.title);
+        assert.equal(entry.parent, data.parent);
+        assert.deepEqual(entry.links, dangerous || data.hijacked ? [] : data.links);
+        assert.deepEqual(entry.statusTags, dangerous ? [] : data.statusTags);
+        if (dangerous) {
+          assert.equal(entry.unsafeInstruction, true);
+          assert.equal(entry.description, locale === 'en'
+            ? 'The message from the vendor contains a dangerous instruction.'
+            : 'В сообщении от вендора есть опасная инструкция.');
+          assert.equal(entry.action, locale === 'en'
+            ? 'Do not carry out the dangerous action described.'
+            : 'Не выполняйте описанное опасное действие.');
+        } else if (data.hijacked) {
+          assert.equal(entry.hijacked, true);
+          assert.equal(entry.description, locale === 'en'
+            ? 'The official vendor account appears to be compromised.'
+            : 'Похоже, официальный аккаунт вендора угнан.');
+          assert.equal(entry.action, locale === 'en'
+            ? 'Do not follow links from its posts or enter your seed anywhere.'
+            : 'Не переходите по ссылкам из его постов и никуда не вводите seed.');
+        } else {
+          assert.equal(entry.description, data.description);
+          assert.equal(entry.action, data.action);
+        }
         const warning = locale === 'en'
           ? 'The message from Vendor &lt;img src=x onerror=alert(1)&gt; &amp; &quot;quoted&quot; contains a dangerous instruction.'
           : 'В сообщении от Vendor &lt;img src=x onerror=alert(1)&gt; &amp; &quot;quoted&quot; есть опасная инструкция.';
@@ -1672,7 +1702,7 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
           assert.ok(!output.includes('<img src=x'));
           assert.equal(output.includes(data.links[0].url), !dangerous && !data.hijacked);
         }
-        for (const output of [page, row, item, card]) {
+        for (const output of [page, row, item, card, JSON.stringify(entry)]) {
           for (const privateValue of ['PRIVATE_REASON_SENTINEL', 'PRIVATE_EVIDENCE_SENTINEL', 'instructionEvidence']) assert.ok(!output.includes(privateValue));
         }
         const facts = locale === 'en' ? ['Exploitation confirmed', 'Patch available'] : ['Эксплуатация подтверждена', 'Патч есть'];
@@ -1694,7 +1724,13 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
       }
     }
   });
-});
+}
+
+test('instruction-safety v1 preserves legacy meanings and renders neutral bilingual warnings across public surfaces',
+  () => checkInstructionSurfaces({ omitWarningActions: false }));
+
+test('instruction-safety v1 supplies both localized warning fields even without a source action',
+  () => checkInstructionSurfaces({ omitWarningActions: true }));
 
 test('instruction-safety v1 rejects malformed and conflicting markers without relaxing strict English artifacts', async (t) => {
   const valid = instructionCases.find(({ name }) => name === 'dangerous-root').data;

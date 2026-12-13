@@ -20,7 +20,7 @@ Bitcoin Security Watcher — некоммерческий проект [21ideas]
 
 ## Как использовать оповещения в приложении
 
-[JSON-лента](https://sec.21ideas.org/incidents.json) позволяет выводить оповещения на своём сайте или отслеживать нужные продукты скриптом. В ней те же публикации и в том же порядке, что и в общей RSS. Обе ленты содержат всю историю оповещений и обновлений, у которых есть страницы на сайте. У каждой публикации свой массив `productIds`. В нём может быть несколько ID или ни одного. [Описание полей и примеры](docs/incident-json.md)
+Из [JSON-ленты](https://sec.21ideas.org/incidents.json) приложение может получить описание инцидента и рекомендации, если они есть. В ней те же публикации и в том же порядке, что и в общей RSS. Обе ленты содержат всю историю оповещений и обновлений, у которых есть страницы на сайте. У каждой публикации свой массив `productIds`. В нём может быть несколько ID или ни одного. [Описание полей и примеры](docs/incident-json.md)
 
 <a name="ledger-example"></a>
 
@@ -35,13 +35,16 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/incidents.json) &&
       else error("Expected an incidents JSON v2 feed") end
     | if (.productIds | type) != "array" then error("Invalid productIds") else . end
     | select(.productIds | index("ledger") != null)
+    | if .unsafeInstruction or .hijacked
+      then .title = ([.description, .action, .title] | join(" "))
+      else . end
     | [.title, .url] | @tsv
   '
 ```
 
 Вместо `ledger` можно указать другой [ID подписки](src/data/product-subscriptions.json). Проверьте код завершения команды. Если он равен нулю и строк нет, подходящих публикаций нет. Команда проверяет загрузку, версию ленты и наличие массивов `items` и `productIds`.
 
-Например, [обновление о Ledger и Liana от 12 декабря 2026 года](https://sec.21ideas.org/incidents/liana-2026-12-12-security-alert-upd/) получило `"productIds":["ledger"]` в JSON и категорию `product-id:ledger` в общей RSS и [ленте Ledger](https://sec.21ideas.org/rss/ledger.xml). Чтобы убрать дубли в пределах одного языка, сравнивайте `url` из JSON с `guid` или `link` из RSS.
+Например, [обновление о Ledger и Liana от 12 декабря 2026 года](https://sec.21ideas.org/incidents/liana-2026-12-12-security-alert-upd/) получило `"productIds":["ledger"]` в JSON и категорию `product-id:ledger` в общей RSS и [ленте Ledger](https://sec.21ideas.org/rss/ledger.xml). Чтобы убрать дубли, сравнивайте `url` из JSON с `guid` или `link` из RSS.
 
 </details>
 

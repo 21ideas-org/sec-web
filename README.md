@@ -24,7 +24,7 @@ A topic can cover several products. For example, alerts about [Bitaxe](https://s
 
 ## Use alerts in an app
 
-Use the [JSON feed](https://sec.21ideas.org/en/incidents.json) to build a dashboard or monitor a product in a script. It lists the same alerts and updates in the same order as the main RSS feed. Each publication has its own `productIds` array, which can contain several IDs or be empty. See the [field reference](docs/incident-json.en.md).
+The [JSON feed](https://sec.21ideas.org/en/incidents.json) lets your app display alert descriptions and recommended actions when available. It lists the same alerts and updates in the same order as the main RSS feed. Each publication has its own `productIds` array, which can contain several IDs or be empty. See the [field reference](docs/incident-json.en.md).
 
 The main feeds include the full publication history except for [imported reports](docs/en-historical-import.md). Those remain available in the site archive and relevant product feeds. New updates to them appear in the main feeds as usual.
 
@@ -43,13 +43,16 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/en/incidents.json) &&
       else error("Expected an incidents JSON v2 feed") end
     | if (.productIds | type) != "array" then error("Invalid productIds") else . end
     | select(.productIds | index("ledger") != null)
+    | if .unsafeInstruction or .hijacked
+      then .title = ([.description, .action, .title] | join(" "))
+      else . end
     | [.title, .url] | @tsv
   '
 ```
 
 Replace `ledger` with another [subscription ID](src/data/product-subscriptions.json). Check the exit status. Zero with no rows means no matches. The example checks the download, the feed version and the `items` and `productIds` arrays.
 
-The [December 12, 2026 update about Ledger and Liana](https://sec.21ideas.org/en/incidents/liana-2026-12-12-security-alert-upd/) has `"productIds":["ledger"]` in JSON and the category `product-id:ledger` in the main RSS feed and the [Ledger feed](https://sec.21ideas.org/en/rss/ledger.xml). To remove duplicates, match the JSON `url` with the RSS `guid` or `link` within the same language.
+The [December 12, 2026 update about Ledger and Liana](https://sec.21ideas.org/en/incidents/liana-2026-12-12-security-alert-upd/) has `"productIds":["ledger"]` in JSON and the category `product-id:ledger` in the main RSS feed and the [Ledger feed](https://sec.21ideas.org/en/rss/ledger.xml). To remove duplicates, match the JSON `url` with the RSS `guid` or `link`.
 
 </details>
 
