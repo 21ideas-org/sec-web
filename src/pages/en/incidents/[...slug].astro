@@ -5,7 +5,7 @@ import Base from '../../../layouts/Base.astro';
 import Audience from '../../../components/Audience.astro';
 import Urgency from '../../../components/Urgency.astro';
 import { enIncidentGroups } from '../../../en-incidents.ts';
-import { allEnIncidents, allIncidents, dateDayEn, dateLongEn, incidentProse, own } from '../../../lib.ts';
+import { allEnIncidents, allIncidents, dateDayEn, dateLongEn, incidentParagraphs, incidentProse, own } from '../../../lib.ts';
 import { displaySourceLinks } from '../../../source-links.ts';
 import { displayUrgency } from '../../../status.ts';
 
@@ -42,6 +42,7 @@ const product = productLabel(d.product) ?? '';
 const subject = productSubject(d.product, d.vendor);
 const sourceLinks = displaySourceLinks(d.links, d);
 const urgency = displayUrgency(d, 'en');
+const actionParagraphs = incidentParagraphs(d.action);
 ---
 <Base
   locale="en"
@@ -67,7 +68,7 @@ const urgency = displayUrgency(d, 'en');
       )
     }
     <h1 set:html={incidentProse(d.title)} />
-    {d.description && <p set:html={incidentProse(d.description)} />}
+    {incidentParagraphs(d.description).map((paragraph) => <p set:html={paragraph} />)}
 
     {d.unsafeInstruction && <InstructionWarning vendor={d.vendor} locale="en" />}
 
@@ -81,10 +82,10 @@ const urgency = displayUrgency(d, 'en');
     }
 
     {
-      d.action && (
+      actionParagraphs.length > 0 && (
         <div class="action panel">
           <div class="k">Actions to take</div>
-          <p set:html={incidentProse(d.action)} />
+          {actionParagraphs.map((paragraph) => <p set:html={paragraph} />)}
         </div>
       )
     }

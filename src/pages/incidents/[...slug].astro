@@ -7,7 +7,7 @@ import InstructionWarning from '../../components/InstructionWarning.astro';
 import Base from '../../layouts/Base.astro';
 import Urgency from '../../components/Urgency.astro';
 import Thread from '../../components/Thread.astro';
-import { allEnIncidents, allIncidents, dateLong, incidentProse, own, thread, threadStart } from '../../lib.ts';
+import { allEnIncidents, allIncidents, dateLong, incidentParagraphs, incidentProse, own, thread, threadStart } from '../../lib.ts';
 import { displayUrgency } from '../../status.ts';
 import { displaySourceLinks } from '../../source-links.ts';
 
@@ -40,6 +40,7 @@ const date = dateLong(d.pubDate);
 const product = productLabel(d.product) ?? '';
 const subject = productSubject(d.product, d.vendor);
 const urgency = displayUrgency(d);
+const actionParagraphs = incidentParagraphs(d.action);
 const sourceLinks = displaySourceLinks(d.links, d);
 ---
 <Base
@@ -64,7 +65,7 @@ const sourceLinks = displaySourceLinks(d.links, d);
       )
     }
     <h1 set:html={incidentProse(d.title)} />
-    {d.description && <p set:html={incidentProse(d.description)} />}
+    {incidentParagraphs(d.description).map((paragraph) => <p set:html={paragraph} />)}
 
     {d.unsafeInstruction && <InstructionWarning vendor={d.vendor} />}
 
@@ -78,10 +79,10 @@ const sourceLinks = displaySourceLinks(d.links, d);
     }
 
     {
-      d.action && (
+      actionParagraphs.length > 0 && (
         <div class="action panel">
           <div class="k">Что делать</div>
-          <p set:html={incidentProse(d.action)} />
+          {actionParagraphs.map((paragraph) => <p set:html={paragraph} />)}
         </div>
       )
     }
