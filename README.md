@@ -15,7 +15,7 @@ A bot monitors [public sources](https://sec.21ideas.org/en/sources/) and removes
 
 ## Subscribe
 
-- **All alerts.** Add the [main RSS feed](https://sec.21ideas.org/en/rss.xml) to your reader. It includes alerts without a product or topic ID.
+- **[General RSS feed](https://sec.21ideas.org/en/rss.xml).** Add this feed to your reader to follow new alerts and updates. It includes alerts without a product or topic ID.
 - **Products and topics.** Open [Subscribe](https://sec.21ideas.org/en/subscribe/), copy the RSS address for the feed you want and paste it into your reader. You can subscribe before the first alert.
 - **Short alerts.** Follow [Telegram](https://t.me/bitcoin_watch) or [Nostr](https://njump.me/npub1lm3f47nzyf0rjp6fsl4qlnkmzed4uj4h2gnf2vhe3l3mrj85vqks6z3c7l) for links to full reports.
 - **Project news.** Changes to the site and subscriptions appear on the [updates page](https://sec.21ideas.org/en/updates/) and in a [separate RSS feed](https://sec.21ideas.org/en/updates/rss.xml).
@@ -59,7 +59,7 @@ The [December 12, 2026 update about Ledger and Liana](https://sec.21ideas.org/en
 
 [Report an error or suggest an improvement](https://github.com/21ideas-org/sec-web/issues). Include the affected URL if applicable. To suggest a source to monitor, use [GitHub Discussions](https://github.com/21ideas-org/sec-web/discussions/new?category=ideas).
 
-To run the Astro site locally, use Node.js 22.19 or later. Published reports are included here, so you can work on the site without access to the [private bot repository](https://github.com/21ideas-org/sec-watcher-bot).
+To run the Astro site locally, use Node.js 22.19 or later. Published reports are included here, so you can work on the site without access to the private bot repository.
 
 ```sh
 npm ci --ignore-scripts

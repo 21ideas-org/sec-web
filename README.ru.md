@@ -49,7 +49,7 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/incidents.json) &&
 
 [Сообщите об ошибке или предложите улучшение](https://github.com/21ideas-org/sec-web/issues). Если речь о конкретной странице или ленте, приложите ссылку. Предложить источник для мониторинга можно в [GitHub Discussions](https://github.com/21ideas-org/sec-web/discussions/new?category=ideas).
 
-Для локального запуска сайта на Astro понадобится Node.js 22.19 или новее. Опубликованные материалы уже есть в этом репозитории. Доступ к [закрытому репозиторию бота](https://github.com/21ideas-org/sec-watcher-bot) не требуется.
+Для локального запуска сайта на Astro понадобится Node.js 22.19 или новее. Опубликованные материалы уже есть в этом репозитории. Доступ к закрытому репозиторию бота не требуется.
 
 ```sh
 npm ci --ignore-scripts
