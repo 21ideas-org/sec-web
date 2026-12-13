@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { copyFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
-import { buildSite, copySite, FIXTURES, subscriptionItems, text, withTemporaryDirectory } from './helpers/site.mjs';
+import { buildSite, copySite, FIXTURES, frontmatter, subscriptionItems, text, withTemporaryDirectory } from './helpers/site.mjs';
 
 async function writeEntry(directory, id, fields, body = '') {
   const header = Object.entries(fields).map(([key, value]) => key + ': ' + JSON.stringify(value)).join('\n');
@@ -56,17 +56,18 @@ test('built incident JSON publishes the locale subscriptions and only public fac
       { label: 'PRIVATE_SENTINEL', url: 'https://reader@example.org/private' },
     ];
     const common = { title: 'Update', description: '', pubDate, audience: ['all', 'holders', 'future'], product: ' bitcoIn   core ', vendor: 'Start9 / StartOS', links };
+    const report = frontmatter(await text(new URL('../src/content/incidents/ghsa-malware-2026-11-17-security-alert.md', import.meta.url)));
     await writeEntry(ru, 'late', {
       ...common, fixStatus: 'unknown', urgency: ['#эксплуатируется', '#патча_нет'], parent: 'missing-root',
       reason: 'PRIVATE_SENTINEL_REASON', evidence: 'PRIVATE_SENTINEL_EVIDENCE', linkRefs: ['PRIVATE_SENTINEL_REF'],
       sourceUrl: 'https://example.org/PRIVATE_SENTINEL', telegramUrl: 'https://example.org/PRIVATE_SENTINEL',
-      action: 'PRIVATE_SENTINEL_ACTION', description: 'PRIVATE_SENTINEL_DESCRIPTION',
+      action: report.action, description: report.description,
       links: [...links, { label: 'PRIVATE_SENTINEL', url: 'ftp://example.org/file' }],
     }, 'PRIVATE_SENTINEL_BODY');
     const imported = JSON.parse(await text(join(site, 'src/data/en-historical-import.json'))).entries[0].slug;
     const english = { ...common, enPublishedAt, statusTags: ['future', 'patch_available'], incidentKey: 'fixture|late', hijacked: false };
     await writeEntry(en, imported, english);
-    await writeEntry(en, 'late', { ...english, parent: imported });
+    await writeEntry(en, 'late', { ...english, parent: imported, action: ' \n ' });
     await writeEntry(en, 'earlier-release', { ...english, pubDate: '2040-09-06T00:00:00.000Z', enPublishedAt: '2040-09-07T00:00:00.001Z' });
     await writeEntry(ru, 'draft', { ...common, draft: true });
     await writeEntry(ru, 'external', { ...common, external: true, sourceUrl: 'https://example.org/' });
@@ -83,23 +84,29 @@ test('built incident JSON publishes the locale subscriptions and only public fac
     const expected = { id: 'late', title: 'Update', pubDate, product: 'Bitcoin Core', productIds: ['bitcoin-core'], vendor: 'Start9', audience: ['holders'],
       links: [links[0], { label: 'x.com - vendor', url: 'https://x.com/vendor/status/42' }] };
     assert.deepEqual(russian.find(item => item.id === 'late'), {
+      description: report.description.replace('node-bs58.js', 'node-bs58[.]js'),
+      action: report.action.replace('node-bs58.js', 'node-bs58[.]js'),
       ...expected, url: 'https://sec.21ideas.org/incidents/late/', parent: 'missing-root', statusTags: ['exploitation_confirmed'],
     });
     assert.deepEqual(englishItems[0], {
-      ...expected, url: 'https://sec.21ideas.org/en/incidents/late/', enPublishedAt, parent: imported, statusTags: ['patch_available'], incidentKey: 'fixture|late',
+      ...expected, description: '', url: 'https://sec.21ideas.org/en/incidents/late/', enPublishedAt, parent: imported, statusTags: ['patch_available'], incidentKey: 'fixture|late',
     });
-    assert.deepEqual(russian.find(item => item.id === 'minimal'), { id: 'minimal', url: 'https://sec.21ideas.org/incidents/minimal/', title: 'Minimal', pubDate, audience: [], links: [], statusTags: [], productIds: [] });
+    assert.deepEqual(russian.find(item => item.id === 'minimal'), { id: 'minimal', url: 'https://sec.21ideas.org/incidents/minimal/', title: 'Minimal', description: '', pubDate, audience: [], links: [], statusTags: [], productIds: [] });
     for (const marker of ['unsafeInstruction', 'hijacked']) {
       const item = russian.find(entry => entry.id === marker.toLowerCase());
       assert.equal(item[marker], true);
+      assert.ok(item.description.trim() && item.action.trim(), 'warnings supply both fields even without source advice');
       assert.ok(!Object.hasOwn(item, marker === 'hijacked' ? 'unsafeInstruction' : 'hijacked'));
       assert.deepEqual(item.statusTags, marker === 'hijacked' ? ['patch_unavailable'] : []);
       assert.deepEqual(item.links, []);
       assert.equal(item.product, 'Unknown Package');
       assert.deepEqual(item.productIds, []);
     }
-    for (const items of [russian, englishItems]) {
+    for (const [items, file] of [[russian, 'site-generated-alert-ru-en-v1.md'], [englishItems, 'site-generated-alert-en-v1.md']]) {
+      const source = frontmatter(await text(join(FIXTURES, file)));
       const pinned = items.find(item => item.id === 'producer');
+      assert.equal(pinned.description, source.description);
+      assert.equal(pinned.action, source.action);
       assert.deepEqual(pinned.productIds, ['coldcard']);
       assert.equal(pinned.parent, 'start9-2026-08-26-cln-update');
       assert.deepEqual(pinned.statusTags, ['exploitation_confirmed', 'patch_available']);

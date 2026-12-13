@@ -1648,6 +1648,7 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
       const prefix = locale === 'en' ? 'en/' : '';
       const feed = await text(join(site, `dist/${prefix}feed/index.html`));
       const rss = await text(join(site, `dist/${prefix}rss.xml`));
+      const json = JSON.parse(await text(join(site, 'dist', prefix, 'incidents.json')));
       const productRss = await text(join(site, `dist/${prefix}rss/bitcoin-core.xml`));
       const home = await text(join(site, `dist/${prefix}index.html`));
       const card = home.match(/<article class="card panel"[\s\S]*?<\/article>/)?.[0];
@@ -1661,6 +1662,31 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
         const content = rssContent(item);
         const row = rowFor(feed, `/${prefix}incidents/${id}/`);
         const dangerous = data.unsafeInstruction === true;
+        const entry = json.items.find(post => post.id === id);
+        assert.equal(entry.title, locale === 'en' ? 'English ' + data.title : data.title);
+        assert.equal(entry.parent, data.parent);
+        assert.deepEqual(entry.links, dangerous || data.hijacked ? [] : data.links);
+        assert.deepEqual(entry.statusTags, dangerous ? [] : data.statusTags);
+        if (dangerous) {
+          assert.equal(entry.unsafeInstruction, true);
+          assert.equal(entry.description, locale === 'en'
+            ? 'The message from the vendor contains a dangerous instruction.'
+            : 'В сообщении от вендора есть опасная инструкция.');
+          assert.equal(entry.action, locale === 'en'
+            ? 'Do not carry out the dangerous action described.'
+            : 'Не выполняйте описанное опасное действие.');
+        } else if (data.hijacked) {
+          assert.equal(entry.hijacked, true);
+          assert.equal(entry.description, locale === 'en'
+            ? 'The official vendor account appears to be compromised.'
+            : 'Похоже, официальный аккаунт вендора угнан.');
+          assert.equal(entry.action, locale === 'en'
+            ? 'Do not follow links from its posts or enter your seed anywhere.'
+            : 'Не переходите по ссылкам из его постов и никуда не вводите seed.');
+        } else {
+          assert.equal(entry.description, data.description);
+          assert.equal(entry.action, data.action);
+        }
         const warning = locale === 'en'
           ? 'The message from Vendor &lt;img src=x onerror=alert(1)&gt; &amp; &quot;quoted&quot; contains a dangerous instruction.'
           : 'В сообщении от Vendor &lt;img src=x onerror=alert(1)&gt; &amp; &quot;quoted&quot; есть опасная инструкция.';
@@ -1672,7 +1698,7 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
           assert.ok(!output.includes('<img src=x'));
           assert.equal(output.includes(data.links[0].url), !dangerous && !data.hijacked);
         }
-        for (const output of [page, row, item, card]) {
+        for (const output of [page, row, item, card, JSON.stringify(entry)]) {
           for (const privateValue of ['PRIVATE_REASON_SENTINEL', 'PRIVATE_EVIDENCE_SENTINEL', 'instructionEvidence']) assert.ok(!output.includes(privateValue));
         }
         const facts = locale === 'en' ? ['Exploitation confirmed', 'Patch available'] : ['Эксплуатация подтверждена', 'Патч есть'];

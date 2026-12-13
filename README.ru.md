@@ -20,7 +20,7 @@ Bitcoin Security Watcher — некоммерческий проект [21ideas]
 
 ## Как использовать оповещения в приложении
 
-[JSON-лента](https://sec.21ideas.org/incidents.json) позволяет выводить оповещения на своём сайте или отслеживать нужные продукты скриптом. В ней те же публикации и в том же порядке, что и в общей RSS. Обе ленты содержат всю историю оповещений и обновлений, у которых есть страницы на сайте. У каждой публикации свой массив `productIds`. В нём может быть несколько ID или ни одного. [Описание полей и примеры](docs/incident-json.md)
+Из [JSON-ленты](https://sec.21ideas.org/incidents.json) приложение может получить описание инцидента и рекомендации, если они есть. В ней те же публикации и в том же порядке, что и в общей RSS. Обе ленты содержат всю историю оповещений и обновлений, у которых есть страницы на сайте. У каждой публикации свой массив `productIds`. В нём может быть несколько ID или ни одного. [Описание полей и примеры](docs/incident-json.md)
 
 <a name="ledger-example"></a>
 
@@ -35,6 +35,7 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/incidents.json) &&
       else error("Expected an incidents JSON v2 feed") end
     | if (.productIds | type) != "array" then error("Invalid productIds") else . end
     | select(.productIds | index("ledger") != null)
+    | if .unsafeInstruction or .hijacked then .title = ([.description, .action, .title] | join(" ")) end
     | [.title, .url] | @tsv
   '
 ```

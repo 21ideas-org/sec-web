@@ -24,7 +24,7 @@ A topic can cover several products. For example, alerts about [Bitaxe](https://s
 
 ## Use alerts in an app
 
-Use the [JSON feed](https://sec.21ideas.org/en/incidents.json) to build a dashboard or monitor a product in a script. It lists the same alerts and updates in the same order as the main RSS feed. Each publication has its own `productIds` array, which can contain several IDs or be empty. See the [field reference](docs/incident-json.en.md).
+The [JSON feed](https://sec.21ideas.org/en/incidents.json) lets your app display alert descriptions and recommended actions when available. It lists the same alerts and updates in the same order as the main RSS feed. Each publication has its own `productIds` array, which can contain several IDs or be empty. See the [field reference](docs/incident-json.en.md).
 
 The main feeds include the full publication history except for [imported reports](docs/en-historical-import.md). Those remain available in the site archive and relevant product feeds. New updates to them appear in the main feeds as usual.
 
@@ -43,6 +43,7 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/en/incidents.json) &&
       else error("Expected an incidents JSON v2 feed") end
     | if (.productIds | type) != "array" then error("Invalid productIds") else . end
     | select(.productIds | index("ledger") != null)
+    | if .unsafeInstruction or .hijacked then .title = ([.description, .action, .title] | join(" ")) end
     | [.title, .url] | @tsv
   '
 ```

@@ -1,5 +1,6 @@
 import { displayAudience } from './audience.ts';
 import type { EnIncident } from './en-incidents.ts';
+import { instructionWarning } from './instruction-safety.ts';
 import { plainIncidentProse, type Incident, type SubscriptionPost } from './lib.ts';
 import { productLabel, vendorLabel } from './product.ts';
 import { displaySourceLinks, type SourceLink } from './source-links.ts';
@@ -13,6 +14,29 @@ function isPublicSource({ url, sourceUrlHasControl }: SourceLink & { sourceUrlHa
   return parsed !== null && !parsed.username && !parsed.password;
 }
 
+// Clients may show the action on its own. Keep either field safe without the other.
+function publicProse(data: Incident['data'] | EnIncident['data'], locale: 'ru' | 'en') {
+  if (data.unsafeInstruction) {
+    const warning = instructionWarning(undefined, locale);
+    return { description: warning.title, action: warning.action };
+  }
+  if (data.hijacked) {
+    return locale === 'en'
+      ? {
+          description: 'The official vendor account appears to be compromised.',
+          action: 'Do not follow links from its posts or enter your seed anywhere.',
+        }
+      : {
+          description: 'Похоже, официальный аккаунт вендора угнан.',
+          action: 'Не переходите по ссылкам из его постов и никуда не вводите seed.',
+        };
+  }
+  return {
+    description: plainIncidentProse(data.description),
+    action: data.action?.trim() ? plainIncidentProse(data.action) : undefined,
+  };
+}
+
 function publicItem(entry: SubscriptionPost<Incident | EnIncident>, site: URL, locale: 'ru' | 'en') {
   const { data, id } = entry;
   const prefix = locale === 'en' ? '/en' : '';
@@ -20,6 +44,7 @@ function publicItem(entry: SubscriptionPost<Incident | EnIncident>, site: URL, l
     id,
     url: new URL(prefix + '/incidents/' + id + '/', site).href,
     title: plainIncidentProse(data.title),
+    ...publicProse(data, locale),
     pubDate: data.pubDate.toISOString(),
     ...('enPublishedAt' in data && { enPublishedAt: data.enPublishedAt.toISOString() }),
     statusTags: supportedStatusTags(data),

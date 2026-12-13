@@ -2,9 +2,9 @@
 
 [Русский](incident-json.md)
 
-The [English JSON feed](https://sec.21ideas.org/en/incidents.json) provides alert titles, dates, links and tags. Each language has one feed. Your app selects products and topics using `productIds`.
+The [English JSON feed](https://sec.21ideas.org/en/incidents.json) includes the alert text and recommended actions when available. Filter by product or topic with `productIds`. Your app can show just the title and a link, or include `description` and `action` without fetching the article or parsing RSS.
 
-JSON v2 omits the full text and recommended actions. Open the article at `url` or read `content:encoded` in the [main RSS feed](https://sec.21ideas.org/en/rss.xml). Match the JSON `url` to the RSS `guid` in the same language. Sanitize the RSS HTML before displaying it, preserve warnings and use the JSON `links` array for source URLs.
+**Keep warnings visible even in a compact view.** When `unsafeInstruction` or `hijacked` is true, `description` and `action` contain a warning and protective advice in place of the original text. Show both before the title. The article at `url` provides the full context. Missing flags do not establish safety.
 
 ## Track new alerts
 
@@ -29,6 +29,7 @@ Save the code as `check.mjs` and run `node check.mjs` in a dedicated directory w
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
 const url = 'https://sec.21ideas.org/en/incidents.json';
+const showDetails = true;
 const wanted = new Set(['bisq', 'dependencies', 'ledger', 'mynode']);
 const file = '.bsw-en.json';
 const previous = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
@@ -45,7 +46,14 @@ const seen = new Set(previous?.ids);
 for (const item of items.toReversed()) {
   if (seen.has(item.id) || !item.productIds.some(id => wanted.has(id))) continue;
   const root = byId.get(item.parent);
-  if (previous) console.log('%s %s %s', item.title, item.url, root?.url ?? '');
+  if (previous) {
+    const warning = item.unsafeInstruction || item.hijacked;
+    const details = [item.description, item.action];
+    const lines = warning ? [...details, item.title] : [item.title];
+    if (showDetails && !warning) lines.push(...details);
+    lines.push(item.url, root?.url);
+    console.log('%s', lines.filter(Boolean).join('\n'));
+  }
   seen.add(item.id);
 }
 if (!previous) console.log('Initial matches:', seen.size);
@@ -54,6 +62,8 @@ const next = { etag: response.headers.get('etag'), ids: [...seen] };
 writeFileSync(file + '.tmp', JSON.stringify(next));
 renameSync(file + '.tmp', file);
 ```
+
+Set `showDetails` to `false` to omit descriptions and actions for ordinary alerts. Warnings still appear.
 
 Each update has its own `id` and `url`. The script also prints the original post’s URL when available. Deduplicate by language and `id`. Several updates can share a `parent` or `incidentKey`.
 
@@ -79,6 +89,8 @@ The root object contains `version` (the integer `2`) and `items` (an array of pu
 | Field | Meaning |
 | --- | --- |
 | `id`, `url`, `title` | The publication’s stable basename within its language, its absolute page URL on the configured site domain, and its public title. When storing publications in multiple languages, use the language and ID together as the key. |
+| `description` | Required string with the public description in the feed language. May be empty for older alerts. |
+| `action` | Recommended action as a string. Omitted when blank or missing. Both text fields are always populated for warnings. |
 | `pubDate`, `enPublishedAt` | UTC ISO 8601 strings with millisecond precision. `pubDate` is the logical publication time. `enPublishedAt` appears only in the EN feed and records when the English text was released. RSS drops milliseconds and represents times to the second. |
 | `statusTags` | Facts confirmed for this publication, drawn from `exploitation_confirmed`, `patch_unavailable`, and `patch_available`. An empty array gives no assurance of safety. |
 | `audience` | Known audience groups, drawn from `holders`, `node_operators`, `developers`, and `merchant_infra`. Broad and unknown audience labels add no group. |
@@ -87,6 +99,8 @@ The root object contains `version` (the integer `2`) and `items` (an array of pu
 | `product`, `vendor` | Optional display strings for the product and the vendor or source named in the publication. Known variants are normalized, and unknown values keep their original spelling. |
 | `incidentKey`, `parent` | Optional opaque strings. `incidentKey` groups publications about the same incident. For an update, `parent` holds the published ID of the root. The root may be absent from the feed, for example if it has no published page in that language or is part of the English historical import. |
 | `unsafeInstruction`, `hijacked` | Optional flags emitted with the value `true`. `unsafeInstruction` marks an unsafe instruction in the publication and suppresses status facts. `hijacked` marks signs that an official account was compromised. Either flag results in an empty `links` array. |
+
+Ignore unknown fields so clients can accept additions to JSON v2. Render strings as plain text, preserve line breaks and disable automatic links. Use `url` for the article and `links` for sources. Some names use `[.]` in place of dots. The feed excludes the raw Markdown body.
 
 Required arrays are present even when empty. The feed omits optional fields with no value and contains no `null` values. Facts apply to the individual publication. Later updates appear as separate items.
 
