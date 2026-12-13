@@ -35,7 +35,9 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/incidents.json) &&
       else error("Expected an incidents JSON v2 feed") end
     | if (.productIds | type) != "array" then error("Invalid productIds") else . end
     | select(.productIds | index("ledger") != null)
-    | if .unsafeInstruction or .hijacked then .title = ([.description, .action, .title] | join(" ")) end
+    | if .unsafeInstruction or .hijacked
+      then .title = ([.description, .action, .title] | join(" "))
+      else . end
     | [.title, .url] | @tsv
   '
 ```

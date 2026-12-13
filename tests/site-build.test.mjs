@@ -1622,7 +1622,7 @@ test('English chronicles reject private fields, unsafe sources and nonempty body
 const instructionCases = JSON.parse(await text(join(FIXTURES, 'instruction-safety-v1.json')));
 const instructionFields = (data) => Object.entries(data).map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`).join('\n');
 
-async function installInstructionFixtures(site) {
+async function installInstructionFixtures(site, omitWarningActions) {
   const editorialPath = join(site, 'src/data/incident-product-ids.json');
   const assignments = JSON.parse(await text(editorialPath));
   for (const { name, data } of instructionCases) {
@@ -1630,6 +1630,10 @@ async function installInstructionFixtures(site) {
     // Broad RU reader may receive private producer fields; they must never render.
     const ru = { ...data, reason: 'PRIVATE_REASON_SENTINEL', instructionEvidence: 'PRIVATE_EVIDENCE_SENTINEL' };
     const en = { ...data, title: `English ${data.title}`, enPublishedAt: data.pubDate.replace('00:00:00', '00:05:00') };
+    if (omitWarningActions && (data.unsafeInstruction || data.hijacked)) {
+      delete ru.action;
+      delete en.action;
+    }
     await writeFile(join(site, `src/content/incidents/${id}.md`), `---\n${instructionFields(ru)}\n---\n`);
     await writeFile(join(site, `src/content/en/incidents/${id}.md`), `---\n${instructionFields(en)}\n---\n`);
     assignments[id] = ['bitcoin-core'];
@@ -1637,11 +1641,11 @@ async function installInstructionFixtures(site) {
   await writeFile(editorialPath, JSON.stringify(assignments));
 }
 
-test('instruction-safety v1 preserves legacy meanings and renders neutral bilingual warnings across public surfaces', async () => {
+async function checkInstructionSurfaces({ omitWarningActions }) {
   await withTemporaryDirectory(async (directory) => {
     const site = join(directory, 'site');
     await copySite(site);
-    await installInstructionFixtures(site);
+    await installInstructionFixtures(site, omitWarningActions);
     const build = buildSite(site);
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
     for (const locale of ['ru', 'en']) {
@@ -1720,7 +1724,13 @@ test('instruction-safety v1 preserves legacy meanings and renders neutral biling
       }
     }
   });
-});
+}
+
+test('instruction-safety v1 preserves legacy meanings and renders neutral bilingual warnings across public surfaces',
+  () => checkInstructionSurfaces({ omitWarningActions: false }));
+
+test('instruction-safety v1 supplies both localized warning fields even without a source action',
+  () => checkInstructionSurfaces({ omitWarningActions: true }));
 
 test('instruction-safety v1 rejects malformed and conflicting markers without relaxing strict English artifacts', async (t) => {
   const valid = instructionCases.find(({ name }) => name === 'dangerous-root').data;
