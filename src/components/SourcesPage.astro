@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import registry from '../data/source-list.json';
+
+interface Props {
+  locale: 'ru' | 'en';
+}
+
+const { locale } = Astro.props;
+const counterpartUrl = locale === 'en' ? '/sources/' : '/en/sources/';
+const copy = {
+  ru: {
+    title: 'На радаре Bitcoin Security Watcher',
+    heading: 'На радаре Bitcoin Security Watcher',
+    description: 'Список проектов и каналов, которые отслеживает Bitcoin Security Watcher.',
+    intro: 'Ниже приведен список проектов, которые отслеживает Bitcoin Security Watcher.',
+    suggestion: 'Заметили проект, которого нет в списке и за которым стоит следить?',
+    form: 'Заполните форму в GitHub Discussions',
+    dateLocale: 'ru-RU',
+    updated: 'Список обновлён',
+    projects: 'активных проектов',
+    sources: 'источников',
+    groups: 'Группы источников',
+    inactive: 'Вне мониторинга',
+    inactiveExplanation: 'Эти записи сохранены в реестре, но бот сейчас их не опрашивает.',
+    disabled: 'Выключен',
+    unverified: 'Канал не проверен',
+    channels: 'Каналы',
+    links: 'Ссылки',
+  },
+  en: {
+    title: 'Sources · Bitcoin Security Watcher',
+    heading: 'Sources monitored by Bitcoin Security Watcher',
+    description: 'Projects and channels monitored by Bitcoin Security Watcher.',
+    intro: 'These are the projects and channels Bitcoin Security Watcher currently monitors.',
+    suggestion: 'Know a project worth monitoring?',
+    form: 'Suggest it in GitHub Discussions',
+    dateLocale: 'en-GB',
+    updated: 'List updated',
+    projects: 'active projects',
+    sources: 'sources',
+    groups: 'Source groups',
+    inactive: 'Not monitored',
+    inactiveExplanation: 'These entries remain in the registry, but the bot does not poll them now.',
+    disabled: 'Disabled',
+    unverified: 'Channel not verified',
+    channels: 'Channels',
+    links: 'Links',
+  },
+}[locale];
+
+const groups = [
+  { id: 'A', title: { ru: 'Устройства подписи', en: 'Signing devices' } },
+  { id: 'B', title: { ru: 'Кошельки', en: 'Wallets' } },
+  { id: 'C', title: { ru: 'Ноды и протокол', en: 'Nodes and protocol' } },
+  { id: 'D', title: { ru: 'Lightning', en: 'Lightning' } },
+  { id: 'E', title: { ru: 'Платежи и сервисы', en: 'Payments and services' } },
+  { id: 'F', title: { ru: 'Вторичные источники', en: 'Secondary sources' } },
+  { id: 'G', title: { ru: 'Базы уязвимостей', en: 'Vulnerability databases' } },
+  { id: 'H', title: { ru: 'Ноды и смежные проекты', en: 'Nodes and related projects' } },
+  { id: 'I', title: { ru: 'Сервисная инфраструктура', en: 'Service infrastructure' } },
+] as const;
+
+const active = registry.sources.filter((source) => source.enabled && source.verified);
+const nameOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const inactive = registry.sources
+  .filter((source) => !source.enabled || !source.verified)
+  .sort((left, right) => nameOrder.compare(left.name, right.name));
+const sourceCount = active.reduce((count, source) => count + source.links.length, 0);
+const updated = new Intl.DateTimeFormat(copy.dateLocale, {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(`${registry.updatedAt}T00:00:00Z`));
+const linkLabel = (link: { label: string; labelEn?: string }) =>
+  locale === 'en' ? link.labelEn ?? link.label : link.label;
+---
+
+<Base locale={locale} title={copy.title} description={copy.description} counterpartUrl={counterpartUrl}>
+  <header class="sources-intro prose">
+    <h1>{copy.heading}</h1>
+    <p>{copy.intro}</p>
+    <p>
+      {copy.suggestion}{' '}
+      <a href="https://github.com/21ideas-org/sec-web/discussions/new?category=ideas" rel="noopener noreferrer">{copy.form}</a>.
+    </p>
+    <p class="sources-date">
+      {copy.updated}{' '}<time datetime={registry.updatedAt}>{updated}</time>
+      <span class="source-totals">{active.length} {copy.projects} · {sourceCount} {copy.sources}</span>
+    </p>
+  </header>
+
+  <nav class="sources-index" aria-label={copy.groups}>
+    {groups.map((group) => (
+      <a href={`#group-${group.id}`}>{group.title[locale]}</a>
+    ))}
+    <a href="#not-tracked">{copy.inactive}</a>
+  </nav>
+
+  {groups.map((group) => {
+    const entries = active
+      .filter((source) => source.group === group.id)
+      .sort((left, right) => nameOrder.compare(left.name, right.name));
+    return entries.length > 0 && (
+      <section class="sec source-group" id={`group-${group.id}`} aria-labelledby={`title-${group.id}`}>
+        <div class="sec-h">
+          <h2 id={`title-${group.id}`}>{group.title[locale]}</h2>
+          <span class="source-count">{entries.length}</span>
+        </div>
+        <ul class="source-list">
+          {entries.map((source) => (
+            <li class="source-row">
+              <span class="source-name">{source.name}</span>
+              <ul class="source-links" aria-label={`${copy.channels}: ${source.name}`}>
+                {source.links.map((link) => (
+                  <li><a href={link.url} rel="noopener noreferrer">{linkLabel(link)}</a></li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+
+  <section class="sec source-group" id="not-tracked" aria-labelledby="title-not-tracked">
+    <div class="sec-h">
+      <h2 id="title-not-tracked">{copy.inactive}</h2>
+      <span class="source-count">{inactive.length}</span>
+    </div>
+    <p class="source-explainer">{copy.inactiveExplanation}</p>
+    <ul class="source-list">
+      {inactive.map((source) => (
+        <li class="source-row">
+          <span class="source-name">{source.name}<small>{source.verified ? copy.disabled : copy.unverified}</small></span>
+          {source.links.length > 0 && (
+            <ul class="source-links" aria-label={`${copy.links}: ${source.name}`}>
+              {source.links.map((link) => (
+                <li><a href={link.url} rel="noopener noreferrer">{linkLabel(link)}</a></li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .sources-intro { padding-top: 32px; }
+  .sources-intro .sources-date { color: var(--mut); font-family: var(--font); font-size: var(--fs-xs); }
+  .source-totals { display: block; }
+  .sources-index {
+    display: flex; flex-wrap: nowrap; gap: 14px; margin-top: 28px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .sources-index::-webkit-scrollbar { display: none; }
+  .sources-index a { flex: 0 0 auto; font-size: var(--fs-sm); }
+  .sources-index[data-fade="start"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px); mask-image: linear-gradient(90deg, transparent, #000 24px); }
+  .sources-index[data-fade="end"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+  .sources-index[data-fade="both"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+  .source-group { scroll-margin-top: 24px; }
+  .source-count { color: var(--mut); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .source-list, .source-links { list-style: none; margin: 0; padding: 0; }
+  .source-list { display: grid; gap: 3px; }
+  .source-row { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: 14px; padding: 12px 14px; background: var(--rowbg); }
+  .source-name { font-size: var(--fs-base); font-weight: 600; line-height: 1.4; }
+  .source-name small { display: block; margin-top: 5px; color: var(--mut); font-size: var(--fs-xs); font-weight: 400; }
+  .source-links { list-style: disc; padding-left: 20px; }
+  .source-links li + li { margin-top: 5px; }
+  .source-links a { font-size: var(--fs-sm); overflow-wrap: anywhere; }
+  .source-explainer { margin: 0 0 14px; color: var(--mut); font-family: var(--font-text); font-size: var(--fs-body); line-height: var(--lh-prose); }
+  @media (max-width: 560px) {
+    .sources-intro { padding-top: 16px; }
+    .source-row { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+
+<script>
+  const scroller = document.querySelector<HTMLElement>('.sources-index');
+  if (scroller) {
+    const sync = () => {
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      if (max <= 1) {
+        scroller.removeAttribute('data-fade');
+        return;
+      }
+      const start = scroller.scrollLeft > 1;
+      const end = scroller.scrollLeft < max - 1;
+      scroller.dataset.fade = start && end ? 'both' : start ? 'start' : 'end';
+    };
+    sync();
+    scroller.addEventListener('scroll', sync, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(scroller);
+  }
+</script>

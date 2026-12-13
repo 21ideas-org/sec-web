@@ -1767,6 +1767,15 @@ test('the Russian and English source catalogs link to the same monitored sources
   await withTemporaryDirectory(async (directory) => {
     const site = join(directory, 'site');
     await copySite(site);
+    const registryPath = join(site, 'src/data/source-list.json');
+    const registry = JSON.parse(await text(registryPath));
+    const ledgerUrl = 'https://donjon.ledger.com/lsb/';
+    const ledgerLabelEn = 'Ledger Donjon · Security bulletins & advisories';
+    const ledgerLink = registry.sources.flatMap((source) => source.links).find(({ url }) => url === ledgerUrl);
+    assert.ok(ledgerLink, `missing source ${ledgerUrl}`);
+    assert.equal(ledgerLink.labelEn, 'Bulletins · donjon.ledger.com');
+    ledgerLink.labelEn = ledgerLabelEn;
+    await writeFile(registryPath, JSON.stringify(registry));
     const build = buildSite(site);
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
 
@@ -1778,18 +1787,61 @@ test('the Russian and English source catalogs link to the same monitored sources
     assert.ok(english.includes('hreflang="ru" href="https://sec.21ideas.org/sources/"'));
     assert.ok(russian.includes('Манифесты прошивок'));
     assert.ok(english.includes('Firmware manifests'));
-    const { updatedAt } = JSON.parse(await text(join(site, 'src/data/source-list.json')));
-    for (const page of [russian, english]) {
+    const { updatedAt, sources } = registry;
+    const active = sources.filter((source) => source.enabled && source.verified);
+    const sourceCount = active.reduce((count, source) => count + source.links.length, 0);
+    const date = new Date(`${updatedAt}T00:00:00Z`);
+    for (const [page, locale, dateLabel, totals] of [
+      [russian, 'ru-RU', 'Список обновлён', `${active.length} активных проектов · ${sourceCount} источников`],
+      [english, 'en-GB', 'List updated', `${active.length} active projects · ${sourceCount} sources`],
+    ]) {
+      const formattedDate = new Intl.DateTimeFormat(locale, {
+        day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+      }).format(date);
       assert.equal(page.match(/<time datetime="([^"]+)"/u)?.[1], updatedAt);
+      assert.deepEqual(
+        page.match(/>([^<>]+) <time datetime="[^"]+"[^>]*>([^<]+)<\/time>/u)?.slice(1),
+        [dateLabel, formattedDate],
+      );
+      assert.equal(page.match(/<span class="source-totals"[^>]*>([^<]+)<\/span>/u)?.[1], totals);
+      assert.deepEqual(
+        [...page.matchAll(/<section[^>]*id="((?:group-[A-I])|not-tracked)"[^>]*>/gu)].map(([, id]) => id),
+        ['group-A', 'group-B', 'group-C', 'group-D', 'group-E', 'group-F', 'group-G', 'group-H', 'group-I', 'not-tracked'],
+      );
       const wallets = page.match(/<section[^>]*id="group-B"[^>]*>[\s\S]*?<\/section>/u)?.[0];
       assert.ok(wallets);
       assert.match(wallets, />Coinos<\/span>/u);
       assert.match(wallets, />Coinos v3<\/span>/u);
     }
-    const sourceHrefs = (page) => [...page.matchAll(/<ul class="source-links"[^>]*>(.*?)<\/ul>/gs)]
-      .flatMap(([, list]) => [...list.matchAll(/href="([^"]+)"/g)].map(([, url]) => url));
+    // Compare the values a reader sees, decoding Astro's escaped text and attributes once.
+    const decoded = (value) => value.replaceAll('&quot;', '"').replaceAll('&#39;', "'")
+      .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+    const sourceLists = (page) => [...page.matchAll(/<ul class="source-links"[^>]*>(.*?)<\/ul>/gs)]
+      .map(([, list]) => list);
+    const sourceHrefs = (page) => sourceLists(page)
+      .flatMap((list) => [...list.matchAll(/href="([^"]+)"/g)].map(([, url]) => decoded(url)));
     const urls = sourceHrefs(russian);
     assert.deepEqual(sourceHrefs(english), urls);
+
+    const sourceLabels = (page) => sourceLists(page)
+      .flatMap((list) => [...list.matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/gu)]
+        .map(([, url, label]) => ({ url: decoded(url), label: decoded(label) })));
+    // Compare every link including inactive projects and preserve duplicates.
+    const pairs = (links) => links.map(({ url, label }) => JSON.stringify([url, label])).sort();
+    const registered = sources.flatMap((source) => source.links);
+    const russianLabels = sourceLabels(russian);
+    assert.deepEqual(pairs(russianLabels), pairs(registered));
+    assert.equal(russianLabels.find(({ url }) => url === ledgerUrl)?.label, ledgerLink.label);
+    const englishLabels = sourceLabels(english);
+    assert.deepEqual(englishLabels.map(({ url }) => url), urls);
+    assert.deepEqual(pairs(englishLabels), pairs(registered.map(({ url, label, labelEn }) => ({
+      url, label: labelEn ?? label,
+    }))));
+    assert.equal(englishLabels.find(({ url }) => url === ledgerUrl)?.label, ledgerLabelEn);
+    for (const { url, label } of englishLabels) {
+      assert.ok(label.trim(), `empty English source label at ${url}`);
+      assert.doesNotMatch(label, /\p{Script=Cyrillic}/u, `untranslated English source label at ${url}`);
+    }
     for (const url of [
       'https://github.com/breez/spark-sdk',
       'https://medium.com/feed/breez-technology',
