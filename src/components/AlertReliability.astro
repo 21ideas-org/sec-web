@@ -6,14 +6,14 @@ const { locale, guide } = Astro.props;
 const en = locale === 'en';
 const title = en ? 'Alert reliability' : 'О надёжности оповещений';
 const scope = en
-  ? 'I’ve tested the product and topic feeds and don’t expect the feed generator to miss any alerts. I can still make a mistake when identifying which products are affected.'
+  ? 'I’ve tested the product and topic feeds and don’t expect the feed generator to miss any alerts. An alert can still be left out if an affected product is misidentified.'
   : 'Я протестировал ленты продуктов и тем и не ожидаю пропусков при их формировании. Ошибка всё же возможна, если затронутый продукт определён неверно.';
 const short = en
   ? 'A product or topic feed can miss a relevant alert.'
   : 'Отдельное оповещение может не попасть в ленту продукта или темы.';
 const limits = en
-  ? 'I regularly check how monitoring and delivery work. I do my best to identify threats and report them promptly. I can’t guarantee that I’ll catch every threat, classify every alert correctly or deliver it on time.'
-  : 'Я регулярно проверяю работу мониторинга и доставку оповещений. Стараюсь сообщать об угрозах как можно раньше, но не могу гарантировать, что выявлю каждую из них, правильно определю затронутые продукты и доставлю каждое оповещение вовремя.';
+  ? 'I regularly check how monitoring and delivery work. Advanced AI models select reports and prepare alerts for the bot to publish automatically. The models can make mistakes. I can’t guarantee that they’ll detect every threat or correctly identify all affected products, or that every alert will reach you in time.'
+  : 'Я регулярно проверяю работу мониторинга и доставку оповещений. Передовые ИИ-модели отбирают сообщения и готовят оповещения, которые бот публикует автоматически. Модели могут ошибаться. Я не могу гарантировать, что они выявят каждую угрозу и правильно определят все затронутые продукты, а каждое оповещение дойдёт до вас вовремя.';
 ---
 {guide ? (
   <details id="alert-reliability" class="reliability">

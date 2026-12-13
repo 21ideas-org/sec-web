@@ -1,36 +1,36 @@
-title: "[Источник] "
+title: "[Source] "
 body:
   - type: markdown
     attributes:
       value: |
-        Предложите публичный источник, за которым Bitcoin Security Watcher стоит следить.
-        Не публикуйте здесь детали ещё не раскрытых уязвимостей. О них сообщайте напрямую затронутому проекту по его каналу безопасности.
+        Suggest a public source for Bitcoin Security Watcher to monitor.
+        Please don’t post details of undisclosed vulnerabilities here. Report them directly to the affected project through its security reporting channel.
   - type: input
     id: project
     attributes:
-      label: Проект
-      placeholder: Название проекта
+      label: Project
+      placeholder: Project name
     validations:
       required: true
   - type: input
     id: channel
     attributes:
-      label: Официальный канал
-      description: Ссылка на блог, страницу бюллетеней, репозиторий GitHub, аккаунт X или страницу статуса.
+      label: Official channel
+      description: Link to the project’s blog, security advisories, GitHub repository, X account, or status page.
       placeholder: https://example.org/security
     validations:
       required: true
   - type: textarea
     id: reason
     attributes:
-      label: Почему за этим проектом стоит следить
-      description: Какие события этого проекта могут быть важны для безопасности биткоинеров?
+      label: Why should Bitcoin Security Watcher monitor this project?
+      description: What kinds of events involving this project could affect the security of Bitcoin users?
     validations:
       required: true
   - type: textarea
     id: example
     attributes:
-      label: Пример публичного сигнала
-      description: Необязательно. Ссылка на уже опубликованный advisory или инцидент поможет оценить предложение.
+      label: Example of a public alert
+      description: Optional. A link to a published security advisory or incident report will help me evaluate your suggestion.
     validations:
       required: false
