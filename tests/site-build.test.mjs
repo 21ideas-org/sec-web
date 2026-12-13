@@ -1778,7 +1778,9 @@ test('the Russian and English source catalogs link to the same monitored sources
     assert.ok(english.includes('hreflang="ru" href="https://sec.21ideas.org/sources/"'));
     assert.ok(russian.includes('Манифесты прошивок'));
     assert.ok(english.includes('Firmware manifests'));
+    const { updatedAt } = JSON.parse(await text(join(site, 'src/data/source-list.json')));
     for (const page of [russian, english]) {
+      assert.equal(page.match(/<time datetime="([^"]+)"/u)?.[1], updatedAt);
       const wallets = page.match(/<section[^>]*id="group-B"[^>]*>[\s\S]*?<\/section>/u)?.[0];
       assert.ok(wallets);
       assert.match(wallets, />Coinos<\/span>/u);
@@ -1788,6 +1790,17 @@ test('the Russian and English source catalogs link to the same monitored sources
       .flatMap(([, list]) => [...list.matchAll(/href="([^"]+)"/g)].map(([, url]) => url));
     const urls = sourceHrefs(russian);
     assert.deepEqual(sourceHrefs(english), urls);
+    for (const url of [
+      'https://github.com/breez/spark-sdk',
+      'https://medium.com/feed/breez-technology',
+      'https://x.com/Breez_Tech',
+      'https://github.com/BoltzExchange/boltz-backend',
+      'https://github.com/BoltzExchange/boltz-web-app',
+    ]) assert.equal(urls.filter((sourceUrl) => sourceUrl === url).length, 1, `monitored source ${url}`);
+    for (const url of [
+      'https://github.com/breez/breez-sdk-liquid',
+      'https://blog.boltz.exchange/feed',
+    ]) assert.ok(!urls.includes(url), `unavailable source ${url}`);
     for (const url of [
       'https://braiins.com/blog/rss.xml',
       'https://x.com/Braiins',

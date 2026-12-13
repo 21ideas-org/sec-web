@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-13",
   "sources": [
     {
       "id": "coldcard",
@@ -1054,10 +1054,6 @@
         {
           "label": "GitHub · BoltzExchange/boltz-backend",
           "url": "https://github.com/BoltzExchange/boltz-backend"
-        },
-        {
-          "label": "RSS · blog.boltz.exchange",
-          "url": "https://blog.boltz.exchange/feed"
         }
       ]
     },
@@ -1098,10 +1094,6 @@
       "enabled": true,
       "verified": true,
       "links": [
-        {
-          "label": "GitHub · breez/breez-sdk-liquid",
-          "url": "https://github.com/breez/breez-sdk-liquid"
-        },
         {
           "label": "GitHub · breez/spark-sdk",
           "url": "https://github.com/breez/spark-sdk"
