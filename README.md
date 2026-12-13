@@ -52,7 +52,7 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/en/incidents.json) &&
 
 Replace `ledger` with another [subscription ID](src/data/product-subscriptions.json). Check the exit status. Zero with no rows means no matches. The example checks the download, the feed version and the `items` and `productIds` arrays.
 
-The [December 12, 2026 update about Ledger and Liana](https://sec.21ideas.org/en/incidents/liana-2026-12-12-security-alert-upd/) has `"productIds":["ledger"]` in JSON and the category `product-id:ledger` in the main RSS feed and the [Ledger feed](https://sec.21ideas.org/en/rss/ledger.xml). To remove duplicates, match the JSON `url` with the RSS `guid` or `link` within the same language.
+The [December 12, 2026 update about Ledger and Liana](https://sec.21ideas.org/en/incidents/liana-2026-12-12-security-alert-upd/) has `"productIds":["ledger"]` in JSON and the category `product-id:ledger` in the main RSS feed and the [Ledger feed](https://sec.21ideas.org/en/rss/ledger.xml). To remove duplicates, match the JSON `url` with the RSS `guid` or `link`.
 
 </details>
 

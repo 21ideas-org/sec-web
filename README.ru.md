@@ -44,7 +44,7 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/incidents.json) &&
 
 Вместо `ledger` можно указать другой [ID подписки](src/data/product-subscriptions.json). Проверьте код завершения команды. Если он равен нулю и строк нет, подходящих публикаций нет. Команда проверяет загрузку, версию ленты и наличие массивов `items` и `productIds`.
 
-Например, [обновление о Ledger и Liana от 12 декабря 2026 года](https://sec.21ideas.org/incidents/liana-2026-12-12-security-alert-upd/) получило `"productIds":["ledger"]` в JSON и категорию `product-id:ledger` в общей RSS и [ленте Ledger](https://sec.21ideas.org/rss/ledger.xml). Чтобы убрать дубли в пределах одного языка, сравнивайте `url` из JSON с `guid` или `link` из RSS.
+Например, [обновление о Ledger и Liana от 12 декабря 2026 года](https://sec.21ideas.org/incidents/liana-2026-12-12-security-alert-upd/) получило `"productIds":["ledger"]` в JSON и категорию `product-id:ledger` в общей RSS и [ленте Ledger](https://sec.21ideas.org/rss/ledger.xml). Чтобы убрать дубли, сравнивайте `url` из JSON с `guid` или `link` из RSS.
 
 </details>
 
