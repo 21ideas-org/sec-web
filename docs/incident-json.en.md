@@ -28,6 +28,8 @@ The root object contains `version` (the integer `2`) and `items` (an array of pu
 
 Required arrays are present even when empty. The feed omits optional fields with no value and contains no `null` values. Facts apply to the individual publication. Later updates appear as separate items.
 
+When republishing, credit Bitcoin Security Watcher, link to the alert (`url` in JSON, `link` in RSS) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and note any changes, including translations.
+
 ## Product and topic subscriptions
 
 The [subscription registry](../src/data/product-subscriptions.json) lists every valid

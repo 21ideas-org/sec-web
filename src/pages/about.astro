@@ -1,7 +1,7 @@
 ---
 import AlertReliability from '../components/AlertReliability.astro';
 import Base from '../layouts/Base.astro';
-import { SITE_NAME, TELEGRAM_URL } from '../consts.ts';
+import { SITE_NAME, SITE_REPOSITORY_URL, TELEGRAM_URL } from '../consts.ts';
 ---
 <Base title={`О проекте · ${SITE_NAME}`} description="Как устроен канал критических security-оповещений для биткоинеров." counterpartUrl="/en/about/">
   <article class="prose" style="padding-top: 32px">
@@ -42,7 +42,7 @@ import { SITE_NAME, TELEGRAM_URL } from '../consts.ts';
     </p>
 
     <p class="note">
-      Проект <a href="https://21ideas.org" rel="noopener">21ideas</a>. Исходный код сайта <a href="https://github.com/21ideas-org/sec-web" rel="noopener">открыт</a>.
+      Проект <a href="https://21ideas.org" rel="noopener">21ideas</a>. <a href={SITE_REPOSITORY_URL} rel="noopener">Код сайта</a> — <a href={`${SITE_REPOSITORY_URL}/blob/main/LICENSE`}>MIT</a>. Оповещения и новости — <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
     </p>
   </article>
 </Base>

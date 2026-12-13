@@ -86,3 +86,5 @@ Before submitting code, run `npm test`, `npm run check` and `npm run build`.
 <a name="поддержать-проект"></a>
 
 Tony, the founder of 21ideas, maintains the project. Donations help cover hosting, development, maintenance and calls to the X API and the language model. To offer technical help or introduce a potential sponsor, [contact Tony](https://t.me/Tony_Lightning).
+
+Site code and technical documentation — [MIT](LICENSE). Original alerts and project updates — [CC BY 4.0](docs/licenses/CC-BY-4.0.txt).

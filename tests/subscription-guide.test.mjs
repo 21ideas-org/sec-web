@@ -106,6 +106,9 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
       assert.equal(querySelector(html, '#alert-reliability a').attributes.href, '#main-rss');
       const about = parse(await text(join(site, 'dist', prefix + '/about/index.html')));
       assert.equal(querySelector(about, '#alert-reliability a').attributes.href, path + '#alert-reliability');
+      const licenses = querySelectorAll(about, '.note a').map(link => link.attributes.href);
+      assert.ok(licenses.includes('https://github.com/21ideas-org/sec-web/blob/main/LICENSE'));
+      assert.ok(licenses.includes('https://creativecommons.org/licenses/by/4.0/'));
       assert.equal(querySelector(html, `a[href="${prefix}/incidents.json"]`).attributes.href, prefix + '/incidents.json');
       const jsonDocsBase = 'https://github.com/21ideas-org/sec-web/blob/main/docs/incident-json';
       const jsonDocsLinks = querySelectorAll(html, `details a[href^="${jsonDocsBase}"]`);
