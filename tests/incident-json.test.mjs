@@ -115,6 +115,27 @@ test('built incident JSON publishes the locale subscriptions and only public fac
   });
 });
 
+test('real updates keep their own text when the root is in the same feed', async () => {
+  await withTemporaryDirectory(async site => {
+    await copySite(site);
+    build(site);
+    for (const locale of ['ru', 'en']) {
+      const items = await itemsMatchingRss(site, locale);
+      const directory = join(site, 'src/content', locale === 'en' ? 'en' : '', 'incidents');
+      for (const id of ['umbrel-2026-11-11-security-alert', 'start9-2026-12-08-security-alert']) {
+        const source = frontmatter(await text(join(directory, id + '.md')));
+        const update = items.find(item => item.id === id);
+        const root = items.find(item => item.id === source.parent);
+        assert.ok(root && update && update.parent === root.id, id);
+        for (const key of ['description', 'action']) {
+          assert.notEqual(source[key], root[key], id);
+          assert.equal(update[key], source[key], id);
+        }
+      }
+    }
+  });
+});
+
 test('real reviewed alerts retain zero, two or three IDs and the historical EN exclusion', async () => {
   const cases = new Map([
     ['bitcoin-knots-2026-10-28-security-alert', []],
