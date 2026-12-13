@@ -1,135 +1,88 @@
-# Bitcoin Security Watcher
+# [Bitcoin Security Watcher](https://sec.21ideas.org/en/)
 
-[Bitcoin Security Watcher](https://sec.21ideas.org) — некоммерческий проект
-[21ideas](https://21ideas.org), который помогает биткоинерам вовремя узнавать о важных
-уязвимостях, утечках и других угрозах, способных привести к финансовым потерям или
-проблемам с безопасностью.
+[![Русский](docs/badges/russian.svg)](README.ru.md)
+[![Support](docs/badges/support.svg)](https://sec.21ideas.org/en/support/)
 
-Публикуется то, что требует действия или осведомлённости сегодня: баги кошельков и
-прошивок аппаратных устройств, дыры в реализациях узлов, утечки персональных данных и
-скомпрометированные пакеты в цепочке поставок.
+Bitcoin Security Watcher is a nonprofit [21ideas](https://21ideas.org/) project that helps Bitcoin users and developers spot wallet bugs, node vulnerabilities, data leaks and compromised software. [Read the latest alerts](https://sec.21ideas.org/en/feed/).
 
-## Как это работает
+<a name="как-это-работает"></a>
 
-Бот [sec-watcher-bot](https://github.com/21ideas-org/sec-watcher-bot) следит за
-анонсами, разбирает их и отбирает критические сигналы. Полный текст и обновления
-инцидентов публикуются на сайте, а краткие оповещения — в Telegram. RSS-лента даёт
-возможность читать публикации в ридере.
+A bot monitors [public sources](https://sec.21ideas.org/en/sources/) and removes duplicates. A language model selects reports that need attention and drafts alerts for automatic publication. It can miss or misclassify a threat. Delivery can be late or fail. [How the project works](https://sec.21ideas.org/en/about/)
 
-Проект развивается, но в вопросах безопасности своевременность важнее безупречной
-полировки.
+<a name="где-читать"></a>
 
-## Где читать
+<a name="product-feeds"></a>
 
-- [Сайт](https://sec.21ideas.org) — полный текст и обновления инцидентов.
-- Общие RSS-ленты оповещений доступны на [русском](https://sec.21ideas.org/rss.xml)
-  и [английском](https://sec.21ideas.org/en/rss.xml). В общей русской ленте
-  доступна вся история собственных публикаций, включая обновления.
-  [Хроника на сайте](https://sec.21ideas.org/feed/) также включает внешние материалы.
-- В каталогах подписок на [русском](https://sec.21ideas.org/subscribe/#product-feeds)
-  и [английском](https://sec.21ideas.org/en/subscribe/#product-feeds) указаны охват
-  и RSS-адрес каждого продукта и каждой темы. Кнопка RSS копирует адрес ленты.
-  Если браузер запрещает копирование, адрес можно скопировать вручную. Без
-  JavaScript используйте команду копирования ссылки в меню браузера.
-- Новости проекта выходят отдельно от оповещений. Выпуски и RSS доступны на
-  [русском](https://sec.21ideas.org/updates/) ([RSS](https://sec.21ideas.org/updates/rss.xml))
-  и [английском](https://sec.21ideas.org/en/updates/) ([RSS](https://sec.21ideas.org/en/updates/rss.xml)).
-  О том, как подготовить парный выпуск, см. [инструкцию редактора](docs/project-updates.md).
-- Документация для программных клиентов описывает адреса JSON-лент, публичные поля
-  и примеры фильтрации. [Русская версия](docs/incident-json.md) · [English version](docs/incident-json.en.md).
-- [Telegram-канал @bitcoin21sec](https://t.me/bitcoin21sec) — краткие оповещения.
+## Subscribe
 
-## Поддержать проект
+- **[General RSS feed](https://sec.21ideas.org/en/rss.xml).** Add this feed to your reader to follow new alerts and updates. It includes alerts without a product or topic ID.
+- **Products and topics.** Open [Subscribe](https://sec.21ideas.org/en/subscribe/), copy the RSS address for the feed you want and paste it into your reader. You can subscribe before the first alert.
+- **Short alerts.** Follow [Telegram](https://t.me/bitcoin_watch) or [Nostr](https://njump.me/npub1lm3f47nzyf0rjp6fsl4qlnkmzed4uj4h2gnf2vhe3l3mrj85vqks6z3c7l) for links to full reports.
+- **Project news.** Changes to the site and subscriptions appear on the [updates page](https://sec.21ideas.org/en/updates/) and in a [separate RSS feed](https://sec.21ideas.org/en/updates/rss.xml).
 
-Security Watcher поддерживается основателем 21ideas, Тони. Поддержка помогает
-оплачивать серверную инфраструктуру, развитие и сопровождение бота и сайта, а также
-вызовы модели для первичной оценки входящих сигналов.
+A topic can cover several products. For example, alerts about [Bitaxe](https://sec.21ideas.org/en/subscribe/#bitaxe) also appear in [Mining and Pools](https://sec.21ideas.org/en/subscribe/#mining). Following both can give you duplicates. A missing or incorrect tag can keep an alert out of a product feed. The main feed works independently of those tags.
 
-Реквизиты и информация о нефинансовой помощи — на
-[странице поддержки](https://sec.21ideas.org/support/). Если вы хотите познакомить
-проект с человеком или организацией, готовыми его поддержать, либо предложить
-экспертную, техническую или организационную помощь, напишите
-[@Tony_Lightning](https://t.me/Tony_Lightning).
+## Use alerts in an app
 
-## Разработка сайта
+Use the [JSON feed](https://sec.21ideas.org/en/incidents.json) to build a dashboard or monitor a product in a script. It lists the same alerts and updates in the same order as the main RSS feed. Each publication has its own `productIds` array, which can contain several IDs or be empty. See the [field reference](docs/incident-json.en.md).
 
-Сайт собран на Astro и отдаётся как статический сайт.
+The main feeds include the full publication history except for [imported reports](docs/en-historical-import.md). Those remain available in the site archive and relevant product feeds. New updates to them appear in the main feeds as usual.
+
+<a name="пример-на-реальной-публикации"></a>
+
+<a name="ledger-example"></a>
+
+<details>
+<summary>List Ledger alerts with curl and jq</summary>
 
 ```sh
-npm install
+feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/en/incidents.json) &&
+  printf '%s\n' "$feed" | jq -Rsr '
+    fromjson
+    | if .version == 2 and (.items | type) == "array" then .items[]
+      else error("Expected an incidents JSON v2 feed") end
+    | if (.productIds | type) != "array" then error("Invalid productIds") else . end
+    | select(.productIds | index("ledger") != null)
+    | [.title, .url] | @tsv
+  '
+```
+
+Replace `ledger` with another [subscription ID](src/data/product-subscriptions.json). Check the exit status. Zero with no rows means no matches. The example checks the download, the feed version and the `items` and `productIds` arrays.
+
+The [December 12, 2026 update about Ledger and Liana](https://sec.21ideas.org/en/incidents/liana-2026-12-12-security-alert-upd/) has `"productIds":["ledger"]` in JSON and the category `product-id:ledger` in the main RSS feed and the [Ledger feed](https://sec.21ideas.org/en/rss/ledger.xml). To remove duplicates, match the JSON `url` with the RSS `guid` or `link` within the same language.
+
+</details>
+
+<a name="разработка-сайта"></a>
+
+## Contribute
+
+[Report an error or suggest an improvement](https://github.com/21ideas-org/sec-web/issues). Include the affected URL if applicable. To suggest a source to monitor, use [GitHub Discussions](https://github.com/21ideas-org/sec-web/discussions/new?category=ideas).
+
+To run the Astro site locally, use Node.js 22.19 or later. Published reports are included here, so you can work on the site without access to the private bot repository.
+
+```sh
+npm ci --ignore-scripts
 npm run dev
 ```
 
-Исходный код сайта открыт в этом репозитории.
+Before submitting code, run `npm test`, `npm run check` and `npm run build`.
 
-## Фильтрация RSS по продукту
+<a name="фильтрация-rss-по-продукту"></a>
+<a name="как-добавить-подписку"></a>
 
-У каждой подписки из [каталога](src/data/product-subscriptions.json) есть адреса
-`/rss/<id>.xml` и `/en/rss/<id>.xml`. Например, для Bitcoin Core доступны
-[русская лента](https://sec.21ideas.org/rss/bitcoin-core.xml) и
-[английская лента](https://sec.21ideas.org/en/rss/bitcoin-core.xml).
-Эти ленты включают всю историю по продукту или теме, включая обновления.
-Точные ID и варианты написания заданы в [едином реестре](src/data/product-subscriptions.json),
-а охват на каждом языке — в [описаниях каталога](src/data/subscription-coverage.ts).
-Каталоги на сайте строятся из этих данных. До первого оповещения в продуктовой или
-тематической ленте есть одна служебная запись. После первой публикации она исчезает из
-XML, но ридер может сохранить её локально.
+<a name="add-feed"></a>
 
-В каждом языке общие RSS и JSON v2 содержат одни и те же публикации в одинаковом
-порядке. Черновики и внешняя хроника исключены. Общие английские ленты исключают
-[исторический импорт](docs/en-historical-import.md) по точным slug. Новые
-английские обновления к импортированным публикациям участвуют в обычном отборе.
-Продуктовые английские RSS включают импорт по исходной дате
-публикации, а остальные записи — по дате выхода английского текста.
+<details>
+<summary>How product feeds work and how to add one</summary>
 
-В общих и продуктовых RSS-лентах после статусов и аудиторий идут категории `product:<имя>`,
-`vendor:<источник>` и по одной категории `product-id:<id>` на каждую подходящую подписку.
-Для Bitcoin Core используйте `product-id:bitcoin-core`. Для всех устройств Trezor и Suite
-подходит `product-id:trezor`. Прямой анонс о Bitaxe входит и в `bitaxe`, и в `mining`.
-В JSON v2 те же ID передаются массивом `productIds`. Если совпало несколько
-подписок, показывайте элемент один раз по его постоянному адресу: в RSS
-`link` и `guid` равны полю `url` в JSON для того же языка. Постоянные адреса
-RU и EN различаются.
-`vendor` — источник, указанный в публикации, в том числе канал предупреждений.
+- Add a stable ID, name and unambiguous aliases to the [registry](src/data/product-subscriptions.json). Describe the [feed’s coverage](src/data/subscription-coverage.ts) and check the [topic label](src/product-subscriptions.ts). A proposal needs only one language. The maintainer can supply the translation so both required descriptions are in place before the final checks. The build creates `/en/rss/<id>.xml` with the full matching history or an introductory item until the first alert.
+- [Editorial assignments](src/data/incident-product-ids.json) set all IDs for a publication, including an explicit `[]`. Without an assignment, matching uses the `product` field of the published original for a paired alert. An unpaired alert uses its own `product` field. The site checks for an exact match against IDs, names, aliases and [explicit rules](src/product-subscriptions.ts), ignoring case and extra whitespace. The vendor and parent alert do not determine the match. For example, `BOLT 11` and `bolt11 (npm)` are distinct. Bare `bolt11` gets no ID pending review.
+- Run `npm test` to check both catalogues, every RSS address and the single introductory item in each empty product feed. Compare matching alerts in RSS and JSON. After status and audience, RSS adds `product:<name>`, `vendor:<source>` and one `product-id:<id>` per subscription. Empty values are omitted. Audience labels starting with a reserved prefix get an extra `audience:` prefix.
+- Keep existing IDs, feed URLs, permalinks and GUIDs stable. If a change affects coverage or moves a feed, flag it in the proposal. The maintainer notifies subscribers in advance, checks existing subscriptions in both languages before a move and keeps the old URL working afterwards.
 
-Анонс без продуктовых ID подходит для общей ленты. В RSS у него нет категорий
-`product-id:*`, в JSON — `"productIds":[]`. Каждое обновление получает свой набор.
-Если старая метка аудитории начинается с зарезервированного префикса, она передаётся
-с дополнительным `audience:`.
-Для проверенных анонсов обе локали читают [редакционные назначения по slug](src/data/incident-product-ids.json).
-Новые записи получают ID по точному названию затронутого продукта с нормализацией регистра и пробелов.
-Например, `BOLT 11` определяет протокол Lightning, а `bolt11 (npm)` — зависимость. Одно написание
-`bolt11` без уточнения неоднозначно и получает пустой набор до редакционной проверки.
-Для пары языков название берётся из русского оригинала, если он опубликован. Поле vendor и родительский анонс не определяют адресата.
-Чтобы скорректировать набор, добавьте запись с полным списком ID по slug в редакционные назначения.
+</details>
 
-### Пример на реальной публикации
+<a name="поддержать-проект"></a>
 
-В локальной сборке на срезе корпуса от 12 декабря 2026 года я проверил обновление
-[про кошельки Ledger и Liana](https://sec.21ideas.org/incidents/liana-2026-12-12-security-alert-upd/).
-В этой сборке обновление получило категорию `product-id:ledger` в общей RSS
-и в RSS для Ledger на [русском](https://sec.21ideas.org/rss/ledger.xml)
-и [английском](https://sec.21ideas.org/en/rss/ledger.xml).
-В обеих JSON-лентах v2 у того же ID был набор `"productIds":["ledger"]`.
-RSS и JSON каждой локали используют постоянную ссылку на соответствующую языковую
-страницу. Тесты проверяют этот пример на реальных данных.
-
-### Как добавить подписку
-
-1. Добавьте новый ID в [реестр](src/data/product-subscriptions.json), название и
-   однозначные варианты написания. Для локализованных названий тем используйте
-   [таблицу подписок](src/product-subscriptions.ts). Добавьте описание охвата на
-   обоих языках в [описания каталога](src/data/subscription-coverage.ts).
-2. Для известных публикаций при необходимости задайте полные наборы ID в
-   [редакционных назначениях](src/data/incident-product-ids.json). Проверьте примеры
-   сопоставления, отсутствие конфликтующих вариантов и обе страницы каталога.
-3. Запустите `npm test`, `npm run check` и `npm run build`. Проверьте оба
-   адреса нового RSS, категории и JSON для подходящих публикаций либо служебную
-   запись в пустой ленте. Сохраните существующие ID, URL лент и permalink/GUID
-   публикаций. Каталог и оба RSS-адреса нового ID создаются при сборке.
-
-Перед изменением охвата уже существующей подписки или миграцией адреса выпустите
-[парную новость](docs/project-updates.md) с текущим и будущим охватом или адресом,
-датой вступления изменений в силу и действиями для подписчика. При миграции
-сохраните доступ к прежнему постоянному адресу и проверьте обе локали до
-переключения.
+Tony, the founder of 21ideas, maintains the project. Donations help cover hosting, development, maintenance and calls to the X API and the language model. To offer technical help or introduce a potential sponsor, [contact Tony](https://t.me/Tony_Lightning).

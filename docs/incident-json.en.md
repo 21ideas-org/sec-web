@@ -35,9 +35,9 @@ The [subscription registry](../src/data/product-subscriptions.json) lists every 
 in the general feed even if it has multiple IDs. RSS includes one matching category
 per ID. A publication with an empty array remains eligible for the general feeds.
 
-The [subscriptions section](../README.md#фильтрация-rss-по-продукту) links to both
-language catalogs, shows the Ledger and Liana example from a local build of the
-December 12, 2026 content snapshot, and explains how to add a subscription.
+The README covers [how to subscribe](../README.md#product-feeds),
+[the Ledger and Liana example](../README.md#ledger-example) and
+[how to add a feed](../README.md#add-feed).
 When combining RSS and JSON, match `guid` with `url` within the same language.
 
 ### RU example
