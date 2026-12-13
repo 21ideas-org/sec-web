@@ -2,13 +2,75 @@
 
 [Русский](incident-json.md)
 
+The [English JSON feed](https://sec.21ideas.org/en/incidents.json) provides alert titles, dates, links and tags. Each language has one feed. Your app selects products and topics using `productIds`.
+
+JSON v2 omits the full text and recommended actions. Open the article at `url` or read `content:encoded` in the [main RSS feed](https://sec.21ideas.org/en/rss.xml). Match the JSON `url` to the RSS `guid` in the same language. Sanitize the RSS HTML before displaying it, preserve warnings and use the JSON `links` array for source URLs.
+
+## Track new alerts
+
+The [Bisq update](https://sec.21ideas.org/en/incidents/bisq-2026-11-20-security-alert-upd/) has two product IDs. Here are the relevant fields from that post.
+
+```json
+{
+  "id": "bisq-2026-11-20-security-alert-upd",
+  "url": "https://sec.21ideas.org/en/incidents/bisq-2026-11-20-security-alert-upd/",
+  "productIds": [
+    "bisq",
+    "dependencies"
+  ]
+}
+```
+
+The example tracks four IDs from the [catalogue](https://sec.21ideas.org/en/subscribe/) — `bisq`, `dependencies`, `ledger` and `mynode`. A match on any ID is enough. The Bisq post counts once even though it matches twice.
+
+Save the code as `check.mjs` and run `node check.mjs` in a dedicated directory with Node.js 22 or later. The first run prints the match count and saves the matching IDs in `.bsw-en.json`. Subsequent runs from the same directory print only new matches, oldest first. An older post can match for the first time after a tag is added.
+
+```js
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+
+const url = 'https://sec.21ideas.org/en/incidents.json';
+const wanted = new Set(['bisq', 'dependencies', 'ledger', 'mynode']);
+const file = '.bsw-en.json';
+const previous = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+const headers = previous?.etag ? { 'If-None-Match': previous.etag } : {};
+const response = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
+if (response.status === 304) process.exit(0);
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+const { version, items } = await response.json();
+if (version !== 2 || !Array.isArray(items)) throw new Error('Expected JSON v2');
+
+const byId = new Map(items.map(item => [item.id, item]));
+const seen = new Set(previous?.ids);
+for (const item of items.toReversed()) {
+  if (seen.has(item.id) || !item.productIds.some(id => wanted.has(id))) continue;
+  const root = byId.get(item.parent);
+  if (previous) console.log('%s %s %s', item.title, item.url, root?.url ?? '');
+  seen.add(item.id);
+}
+if (!previous) console.log('Initial matches:', seen.size);
+
+const next = { etag: response.headers.get('etag'), ids: [...seen] };
+writeFileSync(file + '.tmp', JSON.stringify(next));
+renameSync(file + '.tmp', file);
+```
+
+Each update has its own `id` and `url`. The script also prints the original post’s URL when available. Deduplicate by language and `id`. Several updates can share a `parent` or `incidentKey`.
+
+## Polling the feed
+
+- Start with one request every 10 minutes. This matches the site’s current cache lifetime (`Cache-Control: max-age=600`).
+- On a server, save the `ETag` and send it unchanged in `If-None-Match`. A `304 Not Modified` response has no body. In a browser, use a regular `fetch` and let the browser manage its cache.
+- Run one check at a time. Change `file` to use a separate state file for each language and filter. On failure, retry later with the last successfully saved state.
+- For a bot, record each publication’s ID after successful delivery. Save the new `ETag` only after processing the entire feed.
+
 ## What each feed includes
 
 - **General RU RSS and JSON** include the full history of publications with their own pages, including individual updates. Items are sorted by descending `pubDate`, then by ascending `id` when dates match. Drafts and external chronology entries are excluded.
 - **General EN RSS and JSON** include all published English alerts and updates in descending order of `enPublishedAt`. Entries in the [historical import](en-historical-import.md) are excluded by exact `id`. New English updates to imported publications are eligible for the general feeds.
 - **Product and topic RSS feeds** cover the full history of matching publications and updates in both languages. The English product feeds include historical imports using their original `pubDate`.
 
-The static [RU](https://sec.21ideas.org/incidents.json) and [EN](https://sec.21ideas.org/en/incidents.json) files provide public facts for programmatic clients. In each language, the JSON feed contains the same publications in the same order as the general RSS feed (`/rss.xml` and `/en/rss.xml`, respectively).
+[Russian JSON](https://sec.21ideas.org/incidents.json) and [English JSON](https://sec.21ideas.org/en/incidents.json) follow the same selection and order as the main RSS feed in each language.
 
 ## JSON format
 
@@ -40,30 +102,3 @@ per ID. A publication with an empty array remains eligible for the general feeds
 The README covers [how to subscribe](../README.md#product-feeds),
 [the Ledger and Liana example](../README.md#ledger-example) and
 [how to add a feed](../README.md#add-feed).
-When combining RSS and JSON, match `guid` with `url` within the same language.
-
-### RU example
-
-```json
-{"version":2,"items":[{"id":"core-update","url":"https://sec.21ideas.org/incidents/core-update/","title":"Выпущено обновление Bitcoin Core","pubDate":"2026-09-05T23:59:58.123Z","statusTags":["patch_available"],"audience":["node_operators"],"links":[],"product":"Bitcoin Core","productIds":["bitcoin-core"],"parent":"core-advisory"}]}
-```
-
-### EN example
-
-```json
-{"version":2,"items":[{"id":"core-update","url":"https://sec.21ideas.org/en/incidents/core-update/","title":"Bitcoin Core update released","pubDate":"2026-09-05T23:59:58.123Z","enPublishedAt":"2026-09-06T07:10:00.789Z","statusTags":["patch_available"],"audience":["node_operators"],"links":[],"product":"Bitcoin Core","productIds":["bitcoin-core"],"incidentKey":"example|core","parent":"core-advisory"}]}
-```
-
-### Find publications by product and look up the root
-
-```js
-const { items } = await (await fetch('/incidents.json')).json();
-const coreAlerts = items.filter(item => item.productIds.includes('bitcoin-core'));
-const byId = new Map(items.map(item => [item.id, item]));
-for (const alert of coreAlerts) {
-  const root = alert.parent && byId.get(alert.parent);
-  console.log(alert.title, root?.url ?? alert.url);
-}
-```
-
-If the root is absent from the fetched items, the example prints the link to the update itself. Store `parent` to connect the update to previously fetched publications in the same language.

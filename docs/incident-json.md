@@ -2,17 +2,79 @@
 
 [English](incident-json.en.md)
 
+[Русская JSON-лента](https://sec.21ideas.org/incidents.json) содержит заголовки, даты, ссылки и метки оповещений. Для каждого языка есть один общий файл. Приложение само выбирает продукты и темы по полю `productIds`.
+
+В JSON v2 нет полного текста и рекомендаций. Их можно прочитать на странице `url` или получить из поля `content:encoded` в [общей RSS-ленте](https://sec.21ideas.org/rss.xml). Сопоставляйте `url` из JSON с `guid` из RSS на том же языке. Перед показом очистите HTML из RSS, сохраните предупреждения, а ссылки на источники берите из массива `links` в JSON.
+
+## Как получать новые оповещения
+
+У [оповещения об обновлении Bisq](https://sec.21ideas.org/incidents/bisq-2026-11-20-security-alert-upd/) сразу две метки. Вот несколько полей этой записи.
+
+```json
+{
+  "id": "bisq-2026-11-20-security-alert-upd",
+  "url": "https://sec.21ideas.org/incidents/bisq-2026-11-20-security-alert-upd/",
+  "productIds": [
+    "bisq",
+    "dependencies"
+  ]
+}
+```
+
+В примере выбраны четыре ID из [каталога](https://sec.21ideas.org/subscribe/) — `bisq`, `dependencies`, `ledger` и `mynode`. Достаточно совпадения с любой меткой. Оповещение о Bisq учитывается один раз.
+
+Сохраните код в `check.mjs` и запустите `node check.mjs` в отдельном каталоге с Node.js 22 или новее. Первый запуск покажет число совпадений и запишет их ID в `.bsw-ru.json`. Следующие запуски из того же каталога выведут только новые совпадения, начиная с самого раннего. Сюда может попасть и старая публикация, если ей добавили нужную метку.
+
+```js
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+
+const url = 'https://sec.21ideas.org/incidents.json';
+const wanted = new Set(['bisq', 'dependencies', 'ledger', 'mynode']);
+const file = '.bsw-ru.json';
+const previous = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+const headers = previous?.etag ? { 'If-None-Match': previous.etag } : {};
+const response = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
+if (response.status === 304) process.exit(0);
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+const { version, items } = await response.json();
+if (version !== 2 || !Array.isArray(items)) throw new Error('Expected JSON v2');
+
+const byId = new Map(items.map(item => [item.id, item]));
+const seen = new Set(previous?.ids);
+for (const item of items.toReversed()) {
+  if (seen.has(item.id) || !item.productIds.some(id => wanted.has(id))) continue;
+  const root = byId.get(item.parent);
+  if (previous) console.log('%s %s %s', item.title, item.url, root?.url ?? '');
+  seen.add(item.id);
+}
+if (!previous) console.log('Initial matches:', seen.size);
+
+const next = { etag: response.headers.get('etag'), ids: [...seen] };
+writeFileSync(file + '.tmp', JSON.stringify(next));
+renameSync(file + '.tmp', file);
+```
+
+У каждого обновления собственные `id` и `url`. Программа также выводит ссылку на первую публикацию, если она есть в ленте. Несколько обновлений могут иметь одинаковые `parent` и `incidentKey`, поэтому проверяйте дубли по языку и `id`.
+
+## Как часто проверять ленту
+
+- Для начала проверяйте ленту раз в 10 минут. Сейчас это срок кеширования на сайте (`Cache-Control: max-age=600`).
+- На сервере сохраняйте `ETag` и передавайте его без изменений в `If-None-Match`. Ответ `304 Not Modified` приходит без тела. В браузере используйте обычный `fetch` и встроенный кеш.
+- Запускайте по одной проверке за раз. Для другого языка или набора подписок измените имя файла в `file`. После ошибки повторите запрос позже с последним успешно сохранённым состоянием.
+- Если бот отправляет оповещения в чат, сохраняйте `id` каждой публикации после успешной отправки. Обновляйте `ETag` только после обработки всей ленты.
+
 ## Какие публикации входят в ленты
 
 - **Общие RU RSS и JSON** охватывают всю историю собственных публикаций, включая отдельные обновления. Порядок по убыванию `pubDate`, при равенстве по возрастанию `id`. Черновики и внешняя хроника исключены.
 - **Общие EN RSS и JSON** включают все опубликованные английские оповещения и обновления по убыванию `enPublishedAt`. Записи [исторического импорта](en-historical-import.md) исключены по точному `id`. Новое английское обновление к импортированной публикации участвует в обычном отборе.
 - **Продуктовые и тематические RSS** охватывают всю историю подходящих публикаций и обновлений на обоих языках. Английские продуктовые ленты включают исторический импорт с исходным `pubDate`.
 
-Статические файлы [RU](https://sec.21ideas.org/incidents.json) и [EN](https://sec.21ideas.org/en/incidents.json) содержат публичные факты для программных клиентов. В каждом языке состав и порядок публикаций в JSON совпадают с общей RSS-лентой (`/rss.xml` и `/en/rss.xml` соответственно).
+В [русской](https://sec.21ideas.org/incidents.json) и [английской](https://sec.21ideas.org/en/incidents.json) JSON-лентах состав и порядок публикаций совпадают с общей RSS-лентой соответствующего языка.
 
 ## Формат JSON
 
-Корневой объект содержит `version` (целое число `2`) и `items` (массив публикаций). Для пустой подписки сайт отдаёт `{"version":2,"items":[]}`.
+Корневой объект содержит `version` (целое число `2`) и `items` (массив публикаций). Для пустой ленты сайт отдаёт `{"version":2,"items":[]}`.
 
 | Поле | Значение |
 | --- | --- |
@@ -41,30 +103,3 @@
 В README описано, [как подписаться](../README.ru.md#product-feeds) и
 [как добавить ленту](../README.ru.md#add-feed). Там же есть
 [пример с Ledger и Liana](../README.ru.md#ledger-example).
-При объединении RSS с JSON сопоставляйте `guid` и `url` в пределах одного языка.
-
-### Пример RU
-
-```json
-{"version":2,"items":[{"id":"core-update","url":"https://sec.21ideas.org/incidents/core-update/","title":"Выпущено обновление Bitcoin Core","pubDate":"2026-09-05T23:59:58.123Z","statusTags":["patch_available"],"audience":["node_operators"],"links":[],"product":"Bitcoin Core","productIds":["bitcoin-core"],"parent":"core-advisory"}]}
-```
-
-### Пример EN
-
-```json
-{"version":2,"items":[{"id":"core-update","url":"https://sec.21ideas.org/en/incidents/core-update/","title":"Bitcoin Core update released","pubDate":"2026-09-05T23:59:58.123Z","enPublishedAt":"2026-09-06T07:10:00.789Z","statusTags":["patch_available"],"audience":["node_operators"],"links":[],"product":"Bitcoin Core","productIds":["bitcoin-core"],"incidentKey":"example|core","parent":"core-advisory"}]}
-```
-
-### Поиск продукта и корня обновления
-
-```js
-const { items } = await (await fetch('/incidents.json')).json();
-const coreAlerts = items.filter(item => item.productIds.includes('bitcoin-core'));
-const byId = new Map(items.map(item => [item.id, item]));
-for (const alert of coreAlerts) {
-  const root = alert.parent && byId.get(alert.parent);
-  console.log(alert.title, root?.url ?? alert.url);
-}
-```
-
-Если корня среди полученных элементов нет, пример выводит ссылку на страницу самого обновления. Сохранённый `parent` позволяет связать его с ранее полученными публикациями на том же языке.
