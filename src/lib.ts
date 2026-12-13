@@ -37,6 +37,12 @@ export function incidentProse(text: string): string {
   );
 }
 
+/** Blank lines separate paragraphs. Single line breaks remain soft wraps. */
+export function incidentParagraphs(text?: string): string[] {
+  const prose = text?.trim().replace(/\r\n?/g, '\n');
+  return prose ? prose.split(/\n(?:[^\S\n]*\n)+/u).map(incidentProse) : [];
+}
+
 const live = (e: Incident) => !e.data.draft;
 const byDateDesc = <T extends { data: { pubDate: Date } }>(a: T, b: T) =>
   b.data.pubDate.valueOf() - a.data.pubDate.valueOf();

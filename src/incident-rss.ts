@@ -1,7 +1,7 @@
 import type { RSSFeedItem } from '@astrojs/rss';
 import type { EnIncident } from './en-incidents.ts';
 import { instructionWarning } from './instruction-safety.ts';
-import { incidentProse, plainIncidentProse, type Incident, type SubscriptionPost } from './lib.ts';
+import { incidentParagraphs, plainIncidentProse, type Incident, type SubscriptionPost } from './lib.ts';
 import { rssCategories } from './rss-categories.ts';
 import { displaySourceLinks } from './source-links.ts';
 
@@ -12,6 +12,13 @@ const esc = (t: string) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+
+function proseParagraphs(text: string | undefined, heading?: string): string {
+  return incidentParagraphs(text).map((paragraph, index) => {
+    const label = heading && index === 0 ? `<strong>${esc(heading)}:</strong> ` : '';
+    return `<p>${label}${paragraph}</p>`;
+  }).join('\n');
+}
 
 const sources = (e: Incident) => {
   const links = displaySourceLinks(e.data.links, e.data);
@@ -44,8 +51,8 @@ function ruItemContent(e: Incident): string {
     e.data.hijacked &&
       `<p><strong>Похоже, официальный аккаунт ${esc(e.data.vendor ?? 'вендора')} угнан.</strong><br>` +
         'Не переходите по ссылкам из его постов и никуда не вводите seed.</p>',
-    e.data.description && `<p>${incidentProse(e.data.description)}</p>`,
-    e.data.action && `<p><strong>Что делать:</strong> ${incidentProse(e.data.action)}</p>`,
+    proseParagraphs(e.data.description),
+    proseParagraphs(e.data.action, 'Что делать'),
     sources(e),
     !e.data.unsafeInstruction && e.body?.trim(),
   ]
@@ -60,8 +67,8 @@ function enItemContent(entry: EnIncident): string {
   return [
     d.unsafeInstruction && `<p><strong>${esc(warning.title)}</strong><br>${esc(warning.action)}</p>`,
     d.hijacked && `<p><strong>The official ${esc(d.vendor ?? 'vendor')} account appears to be compromised.</strong><br>Do not follow links from its posts or enter your seed anywhere.</p>`,
-    d.description && `<p>${incidentProse(d.description)}</p>`,
-    d.action && `<p><strong>Actions to take:</strong> ${incidentProse(d.action)}</p>`,
+    proseParagraphs(d.description),
+    proseParagraphs(d.action, 'Actions to take'),
     links.length === 1 && `<p><strong>Source:</strong> <a href="${esc(links[0]!.url)}">${esc(links[0]!.label)}</a></p>`,
     links.length > 1 && `<p><strong>Sources:</strong></p><ul>${links.map((link) => `<li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`).join('')}</ul>`,
   ].filter(Boolean).join('\n');
