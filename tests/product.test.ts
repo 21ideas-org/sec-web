@@ -134,6 +134,49 @@ test('direct subscription aliases work for new slugs independently of reviewed h
   for (const unknown of [undefined, '  ', 'bitciin', 'bitcion']) assert.deepEqual(publicationProductIds('', unknown), []);
 });
 
+test('component names identify product families without new aliases or a reviewed slug', () => {
+  for (const [product, ids] of [
+    ['coinos-server', ['coinos']],
+    ['coinos mint', ['coinos']],
+    ['ledger taproot signing', ['ledger']],
+    ['  (LEDGER)  Taproot signing', ['ledger']],
+    ['Coinos (coinos-server)', ['coinos']],
+    ['Ledger / Liana', ['ledger', 'liana']],
+    ['Bitcoin-Core (bitcoind)', ['bitcoin-core']],
+    ['ESP-Miner firmware', ['bitaxe', 'mining']],
+    ['BTCPay (Docker)', ['btcpay-server']],
+    ['Passport Prime firmware', ['foundation']],
+    ['Bitaxe (ESP-Miner)', ['bitaxe', 'mining']],
+  ] as const) assert.deepEqual(publicationProductIds('', product), ids, product);
+});
+
+test('versioned packages and indexers keep their own subscription, not the embedded brand', () => {
+  for (const [product, id] of [
+    ['electrum-client@0.24.1', 'dependencies'],
+    ['electrum-client v0.24', 'dependencies'],
+    ['bitcoin-core/secp256k1 v0.1.1', 'dependencies'],
+    ['bitcoin-core / secp256k1 v0.1.1', 'dependencies'],
+    ['Blockstream/electrs v0.24', 'chain-indexers'],
+    ['Blockstream / electrs v0.24', 'chain-indexers'],
+    ['Blockstream-electrs v0.24', 'chain-indexers'],
+    ['(Blockstream Esplora)', 'chain-indexers'],
+  ] as const) assert.deepEqual(publicationProductIds('', product), [id], product);
+});
+
+test('word matching respects exact, editorial and package boundaries', () => {
+  assert.deepEqual(publicationProductIds('', 'Blockstream/electrs'), ['chain-indexers']);
+  assert.deepEqual(publicationProductIds('', 'bitcoin-core/secp256k1'), ['dependencies']);
+  assert.deepEqual(publicationProductIds('', 'Blockstream-electrs / Ledger'), ['ledger']);
+  assert.ok(!publicationProductIds('', 'electrum-clientLedger').includes('ledger'));
+  assert.deepEqual(publicationProductIds('bitcoin-knots-2026-10-28-security-alert', 'Bitcoin Core'), []);
+  assert.deepEqual(publicationProductIds('liana-2026-12-14-security-alert', 'ledger taproot signing'), ['ledger', 'liana']);
+  for (const product of ['ElectrumX server', 'LedgerLive', 'Ledger2', 'яLedger', 'Ledgerя',
+    'bolt11', 'mining pools', 'ledger (npm)', '@ledger/bitcoin', 'ledger-wallet@1.2.3',
+    'electrum-client (Rust)', 'bitcoin-core/secp256k1 library', 'Blockstream electrs server']) {
+    assert.deepEqual(publicationProductIds('', product), [], product);
+  }
+});
+
 test('catalogue aliases select one family and reviewed assignments contain valid distinct IDs', () => {
   const ids = Object.keys(catalogue);
   assert.equal(ids.length, 54);

@@ -193,6 +193,7 @@
   "ledger-2026-12-11-security-alert-upd2": ["ledger"],
   "liana-2026-09-15-security-alert": ["liana"],
   "liana-2026-11-03-security-alert": ["liana"],
+  "liana-2026-12-14-security-alert": ["ledger", "liana"],
   "lnbits-2026-11-08-security-alert": ["lnbits"],
   "lnbits-2026-11-08-security-alert-upd": ["lnbits"],
   "lnbits-2026-11-08-security-alert-upd2": ["lnbits"],

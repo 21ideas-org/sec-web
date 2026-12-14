@@ -84,13 +84,23 @@ test('the registry generates exactly the bilingual product feeds with complete o
         date: locale === 'en' && !HISTORICAL.has(id) ? new Date(data.enPublishedAt) : data.pubDate,
       })).sort((a, b) => b.date - a.date || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       const main = (await readFeed(join(dist, prefix, 'rss.xml'))).channel.item;
+      const json = JSON.parse(await text(join(dist, prefix, 'incidents.json')));
       if (locale === 'ru') {
         const expectedIds = posts.map(post => post.id);
-        const json = JSON.parse(await text(join(dist, 'incidents.json')));
         assert.deepEqual(main.map(itemSlug), expectedIds);
         assert.deepEqual(json.items.map(item => item.id), expectedIds);
       }
       const mainItems = new Map(main.map(item => [itemSlug(item), item]));
+      const restored = new Map([
+        ['coinos-2026-12-14-security-alert', ['coinos']],
+        ['coinos-2026-12-14-security-alert-upd', ['coinos']],
+        ['liana-2026-12-14-security-alert', ['ledger', 'liana']],
+      ]);
+      for (const [slug, ids] of restored) {
+        assert.deepEqual(json.items.find(item => item.id === slug)?.productIds, ids, slug);
+        assert.deepEqual(mainItems.get(slug).category.filter(value => value.startsWith('product-id:')),
+          ids.map(id => 'product-id:' + id), slug);
+      }
       const seen = new Set();
       const empty = [];
 
@@ -105,6 +115,9 @@ test('the registry generates exactly the bilingual product feeds with complete o
         if (locale === 'en') assert.doesNotMatch(channel.title + channel.description, /\p{Script=Cyrillic}/u, url);
 
         const items = channel.item;
+        for (const [slug, ids] of restored) {
+          assert.equal(items.filter(item => itemSlug(item) === slug).length, ids.includes(id) ? 1 : 0, url + ' ' + slug);
+        }
         const expected = posts.filter(post => post.productIds.includes(id));
         const bytes = Buffer.byteLength(xml);
         if (bytes > largestFeed.bytes) largestFeed = { url, bytes, count: items.length };
