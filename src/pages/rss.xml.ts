@@ -1,7 +1,6 @@
-import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SITE_NAME } from '../consts.ts';
-import { ruRssItem } from '../incident-rss.ts';
+import { incidentRss, ruRssItem } from '../incident-rss.ts';
 import { ruSubscriptionPosts } from '../lib.ts';
 
 /**
@@ -13,7 +12,7 @@ import { ruSubscriptionPosts } from '../lib.ts';
  */
 export async function GET(context: APIContext) {
   const posts = await ruSubscriptionPosts();
-  return rss({
+  return incidentRss({
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
     site: context.site!,

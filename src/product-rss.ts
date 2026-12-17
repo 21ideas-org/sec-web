@@ -1,5 +1,6 @@
-import rss, { type RSSFeedItem } from '@astrojs/rss';
+import type { RSSFeedItem } from '@astrojs/rss';
 import { SITE_NAME } from './consts.ts';
+import { incidentRss } from './incident-rss.ts';
 import { productRssPath, productSubscriptionIds, productSubscriptionLabel, type ProductSubscriptionId } from './product-subscriptions.ts';
 
 type Locale = 'ru' | 'en';
@@ -38,7 +39,7 @@ export function productRss(site: URL, locale: Locale, { id, items }: ProductRssP
     pubDate: PRODUCT_RSS_LAUNCH,
     link: new URL(productRssPath(id, locale), site).href,
   };
-  return rss({
+  return incidentRss({
     title: `${SITE_NAME} · ${name}`,
     description: locale === 'en' ? `Bitcoin security alerts for ${name}.` : `Оповещения о безопасности Биткоина по теме «${name}».`,
     site: new URL(prefix, site),

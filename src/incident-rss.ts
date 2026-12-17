@@ -1,9 +1,20 @@
-import type { RSSFeedItem } from '@astrojs/rss';
+import { getRssString, type RSSFeedItem, type RSSOptions } from '@astrojs/rss';
 import type { EnIncident } from './en-incidents.ts';
 import { instructionWarning } from './instruction-safety.ts';
 import { incidentParagraphs, plainIncidentProse, type Incident, type SubscriptionPost } from './lib.ts';
 import { rssCategories } from './rss-categories.ts';
 import { displaySourceLinks } from './source-links.ts';
+
+// XML 1.0 Char excludes unpaired surrogates, U+FFFE/U+FFFF and most C0 controls.
+const forbiddenXml = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/gu;
+
+/** Cover the whole serialized feed, including categories and legacy RU bodies. */
+export async function incidentRss(options: RSSOptions) {
+  const xml = await getRssString(options);
+  return new Response(xml.replace(forbiddenXml, '\ufffd'), {
+    headers: { 'Content-Type': 'application/xml' },
+  });
+}
 
 const esc = (t: string) =>
   t
@@ -12,6 +23,11 @@ const esc = (t: string) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+
+// Preserve the target of an already validated URL with a literal control in its path.
+function sourceHref(url: string): string {
+  return esc(url.search(forbiddenXml) < 0 ? url : new URL(url).href);
+}
 
 function proseParagraphs(text: string | undefined, heading?: string): string {
   return incidentParagraphs(text).map((paragraph, index) => {
@@ -25,10 +41,10 @@ const sources = (e: Incident) => {
   if (links.length === 0) return false;
   if (links.length === 1) {
     const [{ label, url }] = links;
-    return `<p><strong>Источник:</strong> <a href="${esc(url)}">${esc(label)}</a></p>`;
+    return `<p><strong>Источник:</strong> <a href="${sourceHref(url)}">${esc(label)}</a></p>`;
   }
   return `<p><strong>Источники:</strong></p><ul>${links
-    .map(({ label, url }) => `<li><a href="${esc(url)}">${esc(label)}</a></li>`)
+    .map(({ label, url }) => `<li><a href="${sourceHref(url)}">${esc(label)}</a></li>`)
     .join('')}</ul>`;
 };
 
@@ -69,8 +85,8 @@ function enItemContent(entry: EnIncident): string {
     d.hijacked && `<p><strong>The official ${esc(d.vendor ?? 'vendor')} account appears to be compromised.</strong><br>Do not follow links from its posts or enter your seed anywhere.</p>`,
     proseParagraphs(d.description),
     proseParagraphs(d.action, 'Actions to take'),
-    links.length === 1 && `<p><strong>Source:</strong> <a href="${esc(links[0]!.url)}">${esc(links[0]!.label)}</a></p>`,
-    links.length > 1 && `<p><strong>Sources:</strong></p><ul>${links.map((link) => `<li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`).join('')}</ul>`,
+    links.length === 1 && `<p><strong>Source:</strong> <a href="${sourceHref(links[0]!.url)}">${esc(links[0]!.label)}</a></p>`,
+    links.length > 1 && `<p><strong>Sources:</strong></p><ul>${links.map((link) => `<li><a href="${sourceHref(link.url)}">${esc(link.label)}</a></li>`).join('')}</ul>`,
   ].filter(Boolean).join('\n');
 }
 
