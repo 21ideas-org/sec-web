@@ -13,12 +13,18 @@ export { dateDay, dateDayEn, dateLong, dateLongEn, dateShort, dateShortEn } from
 const escapeHtml = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Match a complete release label, never a version-like prefix of a hostname.
+const releaseLabel = /^v\d+(?:\.\d+)+(?:-?(?:alpha|beta|pre|rc)(?:[.-]?(?:rc)?\d+)?|\.knots\d{8}|\.?x)?$/i;
+
 /** Incident fields are plain text vetted by the producer. Preserve their spelling
  * and escape each chunk before adding presentation markup; links are separate. */
 function formatDottedNames(text: string, plain: boolean): string {
   const format = (chunk: string): string => {
     const name = /^([([{"'`«“‘*]*)([\p{L}\p{N}_][\p{L}\p{M}\p{N}_-]*(?:\.[\p{L}\p{N}_][\p{L}\p{M}\p{N}_-]*)+)([)\]}"'`»”’,;:!?*.]*)$/u.exec(chunk);
-    if (!name || /^\p{N}+\./u.test(name[2]!) || !/\.[\p{N}_-]*\p{L}/u.test(name[2]!) || /^www\./iu.test(name[2]!)) return plain ? chunk : escapeHtml(chunk);
+    if (!name || releaseLabel.test(name[2]!) || /^\p{N}+\./u.test(name[2]!)
+      || !/\.[\p{N}_-]*\p{L}/u.test(name[2]!) || /^www\./iu.test(name[2]!)) {
+      return plain ? chunk : escapeHtml(chunk);
+    }
     if (plain) return name[1]! + name[2]!.replaceAll('.', '[.]') + name[3]!;
     return escapeHtml(name[1]!) + '<code>' + escapeHtml(name[2]!) + '</code>' + escapeHtml(name[3]!);
   };
