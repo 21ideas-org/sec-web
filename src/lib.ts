@@ -14,7 +14,7 @@ const escapeHtml = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Match a complete release label, never a version-like prefix of a hostname.
-const releaseLabel = /^v\d+(?:\.\d+)+(?:-?(?:alpha|beta|pre|rc)(?:[.-]?(?:rc)?\d+)?|\.knots\d{8}|\.?x)?$/i;
+const releaseLabel = /^v\d+(?:\.x|(?:\.\d+)+(?:-?(?:alpha|beta|pre|rc)(?:[.-]?(?:rc)?\d+)?|\.knots\d{8}|\.?x)?)$/i;
 
 /** Incident fields are plain text vetted by the producer. Preserve their spelling
  * and escape each chunk before adding presentation markup; links are separate. */
