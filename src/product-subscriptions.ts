@@ -63,8 +63,16 @@ const embeddedAlias = new RegExp(`(?<= )(?:${alternatives})(?= )`, 'gu');
 
 /** A reviewed [] is final. Updates have their own slug and may address different subscribers. */
 export function publicationProductIds(slug: string, product?: string): readonly string[] {
+  const reviewed = byPublication.get(slug);
+  if (reviewed !== undefined) return reviewed;
+
+  // The publisher's GHSA malware slug identifies the topic even if a package mimics a wallet.
+  if (/^ghsa-malware-\d{4}-\d{2}-\d{2}-security-alert(?:-upd(?:[2-9]|[1-9]\d+)?)?$/.test(slug)) {
+    return ['dependencies'];
+  }
+
   const key = normalized(product ?? '');
-  const assigned = byPublication.get(slug) ?? byProduct.get(key);
+  const assigned = byProduct.get(key);
   if (assigned !== undefined) return assigned;
 
   const unversioned = words(key.replace(/[@ -]v?\d+(?:\.\d+)*(?:[-+][a-z0-9.-]+)?$/, ''));

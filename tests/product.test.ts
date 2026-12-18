@@ -222,3 +222,13 @@ test('product subscriptions include the reviewed components and myNode OS alias'
     assert.equal(productLabel(raw), label, raw);
   }
 });
+
+test('GHSA malware reports and their updates select dependencies for new package names', () => {
+  for (const [slug, product] of [
+    ['ghsa-malware-2026-12-18-security-alert', 'eth-account-utils'],
+    ['ghsa-malware-2026-12-18-security-alert-upd', 'defi-signer-utils'],
+    ['ghsa-malware-2026-12-18-security-alert-upd8', 'py-solana-wallet'],
+  ]) {
+    assert.deepEqual(publicationProductIds(slug, product), ['dependencies'], slug);
+  }
+});
