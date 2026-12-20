@@ -143,7 +143,7 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
         const feedPath = `${prefix}/rss/${id}.xml`;
         checkFeedActions(row, locale, name, feedPath);
         const { rss } = xmlParser.parse(await text(join(site, 'dist', feedPath)));
-        assert.equal(rss.channel.title, 'Bitcoin Security Watcher · ' + name);
+        assert.equal(rss.channel.title, 'Tower 21 · ' + name);
         assert.equal(rss.channel.language, locale);
       }
     }

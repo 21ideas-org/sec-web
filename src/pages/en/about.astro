@@ -3,15 +3,15 @@ import AlertReliability from '../../components/AlertReliability.astro';
 import Base from '../../layouts/Base.astro';
 import { NOSTR_URL, SITE_NAME, SITE_REPOSITORY_URL } from '../../consts.ts';
 ---
-<Base locale="en" title={`About · ${SITE_NAME}`} description="How Bitcoin Security Watcher selects and publishes security alerts." counterpartUrl="/about/">
+<Base locale="en" title={`About · ${SITE_NAME}`} description="How Tower 21 selects and publishes security alerts." counterpartUrl="/about/">
   <article class="prose" style="padding-top: 32px">
     <h1>About</h1>
-    <p>Bitcoin Security Watcher tracks security issues that could cost bitcoiners money or put them at risk: bugs, vulnerabilities, personal data leaks, compromised software packages and more.</p>
+    <p>Tower 21 tracks security issues that could cost bitcoiners money or put them at risk: bugs, vulnerabilities, personal data leaks, compromised software packages and more.</p>
     <h2>What counts as critical?</h2>
     <p>The project publishes alerts that call for action or awareness today. Audience labels help readers tell whether an alert concerns them.</p>
     <h2>How it works</h2>
     <p>Alerts are published automatically. Code collects and deduplicates source reports, and a language model assesses the signals. Mistakes can reach the public feed. Round-the-clock human review is beyond the resources of this nonprofit project, so it relies on automation to get alerts out promptly.</p>
-    <p><a href="/en/sources">See the projects and channels Bitcoin Security Watcher monitors</a>.</p>
+    <p><a href="/en/sources">See the projects and channels Tower 21 monitors</a>.</p>
     <AlertReliability locale="en" />
 
     <h2>Where to read</h2>

@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   sec_₿ — глобальные стили. Чистый CSS, только переменные и классы.
+   Tower 21 — глобальные стили. Чистый CSS, только переменные и классы.
    Тёмная («табло») — база в :root. Светлая («бюллетень») — переопределение.
    ───────────────────────────────────────────────────────────── */
 
@@ -30,6 +30,7 @@
 }
 
 :root {
+  --brand:   #f1f5fc;
   --bg:      #0b0d12;
   --sur:     #13161f;
   --tx:      #e4e8f0;
@@ -73,46 +74,48 @@
 /* Явный выбор «светлая» и системная светлая при отсутствии выбора. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg:      #eceae5;
-    --sur:     #f7f6f3;
-    --tx:      #14150f;
-    --mut:     #56584c;
-    --dim:     #8d8f82;
-    --bd:      #14150f;
-    --hair:    #c9c7bf;
-    --rail-1:  rgba(20, 21, 15, 0.022);
-    --rail-2:  rgba(20, 21, 15, 0.040);
-    --rail-3:  rgba(20, 21, 15, 0.060);
-    --tick-1:  rgba(20, 21, 15, 0.150);
-    --tick-2:  rgba(20, 21, 15, 0.250);
-    --tick-3:  rgba(20, 21, 15, 0.360);
-    --rowbg:   rgba(20, 21, 15, 0.038);
-    --rowbg-h: rgba(20, 21, 15, 0.075);
-    --sig:     #1b3fa0;
-    --shadow:  #14150f;
+    --brand:   #0d1a2b;
+    --bg:      #e2eaf2;
+    --sur:     #f8fafd;
+    --tx:      #0d1a2b;
+    --mut:     #45576b;
+    --dim:     #738498;
+    --bd:      #0d1a2b;
+    --hair:    #bdcad7;
+    --rail-1:  #0d294407;
+    --rail-2:  #0d29440b;
+    --rail-3:  #0d294410;
+    --tick-1:  #0d294428;
+    --tick-2:  #0d294440;
+    --tick-3:  #0d29445e;
+    --rowbg:   #0d29440b;
+    --rowbg-h: #0d294415;
+    --sig:     #194594;
+    --shadow:  #0d1a2b;
     --crit-bg: #f6dbd5; --crit-fg: #8f2418;
     --warn-bg: #fbeec2; --warn-fg: #8a6a05;
     --ok-bg:   #dde9d7; --ok-fg:   #2a5c33;
   }
 }
 :root[data-theme="light"] {
-  --bg:      #eceae5;
-  --sur:     #f7f6f3;
-  --tx:      #14150f;
-  --mut:     #56584c;
-  --dim:     #8d8f82;
-  --bd:      #14150f;
-  --hair:    #c9c7bf;
-  --rail-1:  rgba(20, 21, 15, 0.022);
-  --rail-2:  rgba(20, 21, 15, 0.040);
-  --rail-3:  rgba(20, 21, 15, 0.060);
-  --tick-1:  rgba(20, 21, 15, 0.150);
-  --tick-2:  rgba(20, 21, 15, 0.250);
-  --tick-3:  rgba(20, 21, 15, 0.360);
-  --rowbg:   rgba(20, 21, 15, 0.038);
-  --rowbg-h: rgba(20, 21, 15, 0.075);
-  --sig:     #1b3fa0;
-  --shadow:  #14150f;
+  --brand:   #0d1a2b;
+  --bg:      #e2eaf2;
+  --sur:     #f8fafd;
+  --tx:      #0d1a2b;
+  --mut:     #45576b;
+  --dim:     #738498;
+  --bd:      #0d1a2b;
+  --hair:    #bdcad7;
+  --rail-1:  #0d294407;
+  --rail-2:  #0d29440b;
+  --rail-3:  #0d294410;
+  --tick-1:  #0d294428;
+  --tick-2:  #0d294440;
+  --tick-3:  #0d29445e;
+  --rowbg:   #0d29440b;
+  --rowbg-h: #0d294415;
+  --sig:     #194594;
+  --shadow:  #0d1a2b;
   --crit-bg: #f6dbd5; --crit-fg: #8f2418;
   --warn-bg: #fbeec2; --warn-fg: #8a6a05;
   --ok-bg:   #dde9d7; --ok-fg:   #2a5c33;
@@ -195,14 +198,33 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
 @media (max-width: 560px) { .shell { padding: 16px 16px 64px; } }
 
 /* ─── Шапка ─── */
-/* Три колонки, крайние по 1fr: средняя оказывается ровно по центру независимо от
-   того, что лежит в крайних. Имя слева, адрес по центру, переключатель справа. */
+/* Equal outer columns keep the wordmark centered independently of the controls. */
 .top {
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
-  font-size: var(--fs-xs); letter-spacing: 0.07em; color: var(--dim);
-  padding-bottom: 11px; border-bottom: 1px solid var(--hair);
+  --mark-size: 46px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+  color: var(--mut); padding-bottom: 15px; border-bottom: 1px solid var(--hair);
 }
-.top .top-controls { justify-self: end; display: flex; align-items: center; gap: 12px; }
+.top .brand-mark, .top .brand-wordmark { display: block; height: auto; color: var(--brand); }
+.top .brand-mark { width: var(--mark-size); margin-inline-start: calc(var(--mark-size) / -32); }
+.top .brand-wordmark { width: calc(var(--mark-size) * 3.08); transform: translateY(0.4px); }
+.top .top-controls {
+  justify-self: end; display: flex; align-items: center; gap: 4px; margin-inline-end: -10px;
+}
+.top .top-controls .tt, .top .top-controls .language-switch {
+  width: 40px; height: 40px; display: grid; place-items: center;
+}
+.top .top-controls svg.icon { width: 20px; height: 20px; }
+@media (pointer: coarse) {
+  .top .top-controls { gap: 0; margin-inline-end: -12px; }
+  .top .top-controls .tt, .top .top-controls .language-switch { width: 44px; height: 44px; }
+}
+@media (max-width: 560px) {
+  .top { --mark-size: 40px; padding-bottom: 11px; }
+}
+@media (max-width: 360px) {
+  .top { --mark-size: 36px; }
+}
+
 .top .tt, .top .lang {
   background: none; border: 0; padding: 0; color: inherit; cursor: pointer;
   display: inline-flex; align-items: center; -webkit-tap-highlight-color: transparent;
@@ -474,6 +496,8 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
 }
 .row:hover { background: var(--rowbg-h); }
 .row .dt { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--mut); }
+/* Long package identifiers must fit narrow alert rows. */
+.row .ti, .row .de { overflow-wrap: anywhere; }
 .row .ti { font-size: var(--fs-base); font-weight: 600; color: var(--tx); line-height: 1.4; }
 .row .ti a { color: inherit; border-bottom: none; }
 .row:hover .ti a { color: var(--sig); }
@@ -580,9 +604,4 @@ pre.code-block {
 pre.code-block code { background: none; padding: 0; font-size: inherit; }
 
 /* ─── Подвал ─── */
-.fshort { display: none; }
-@media (max-width: 560px) {
-  .fname { display: none; }
-  .fshort { display: inline; }
-}
 .foot { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: var(--fs-xs); color: var(--dim); }
