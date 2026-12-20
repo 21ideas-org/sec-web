@@ -1,9 +1,9 @@
-# [Bitcoin Security Watcher](https://tower21.org/en/)
+# [Tower 21](https://tower21.org/en/)
 
 [![Русский](docs/badges/russian.svg)](README.ru.md)
 [![Support](docs/badges/support.svg)](https://tower21.org/en/support/)
 
-Bitcoin Security Watcher is a nonprofit [21ideas](https://21ideas.org/) project that helps Bitcoin users and developers spot wallet bugs, node vulnerabilities, data leaks and compromised software. [Read the latest alerts](https://tower21.org/en/feed/).
+Tower 21 is a nonprofit [21ideas](https://21ideas.org/) project that helps Bitcoin users and developers spot wallet bugs, node vulnerabilities, data leaks and compromised software. [Read the latest alerts](https://tower21.org/en/feed/).
 
 <a name="как-это-работает"></a>
 
@@ -17,7 +17,7 @@ A bot monitors [public sources](https://tower21.org/en/sources/) and removes dup
 
 - **[General RSS feed](https://tower21.org/en/rss.xml).** Add this feed to your reader to follow new alerts and updates. It includes alerts without a product or topic ID.
 - **Products and topics.** Open [Subscribe](https://tower21.org/en/subscribe/), copy the RSS address for the feed you want and paste it into your reader. You can subscribe before the first alert.
-- **Short alerts.** Follow [Telegram](https://t.me/bitcoin_watch) or [Nostr](https://njump.me/npub1lm3f47nzyf0rjp6fsl4qlnkmzed4uj4h2gnf2vhe3l3mrj85vqks6z3c7l) for links to full reports.
+- **Telegram and Nostr.** Follow [Telegram](https://t.me/bitcoin_watch) for short alerts with links to the full reports, or [Tower 21 on Nostr](https://njump.me/npub1wjjg5mhurz8gpl9vsadll4p2wgyvvdstq24uz7apnnfuz4tj9gjsf230v6) for English alerts.
 - **Project news.** Changes to the site and subscriptions appear on the [updates page](https://tower21.org/en/updates/) and in a [separate RSS feed](https://tower21.org/en/updates/rss.xml).
 
 A topic can cover several products. For example, alerts about [Bitaxe](https://tower21.org/en/subscribe/#bitaxe) also appear in [Mining and Pools](https://tower21.org/en/subscribe/#mining). Following both can give you duplicates. A missing or incorrect tag can keep an alert out of a product feed. The main feed works independently of those tags.
