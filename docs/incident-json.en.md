@@ -100,7 +100,7 @@ Ignore unknown fields so clients can accept additions to JSON v2. Render strings
 
 Required arrays are present even when empty. The feed omits optional fields with no value and contains no `null` values. Facts apply to the individual publication. Later updates appear as separate items.
 
-When republishing, credit Bitcoin Security Watcher, link to the alert (`url`) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and note any changes, including translations.
+When republishing, credit Tower 21 (formerly Bitcoin Security Watcher) and preserve any attribution in the original. Link to the alert (`url`) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and note any changes, including translations.
 
 ## Product and topic IDs
 

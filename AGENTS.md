@@ -130,6 +130,9 @@ Issue обязан содержать применимые решения websit
   затем `npm run check` и `npm run build`.
 - `.github/workflows/*`, Pages settings, custom domain и DNS — deployment boundary;
   workflow files правятся только отдельным явно разрешённым issue.
+- `sec.21ideas.org` обслуживает HTTPS-зеркало. При переадресации страниц старый
+  хост продолжает отдавать RSS и JSON напрямую с HTTP 200. Порядок переключения
+  страниц описан в [#592](https://github.com/21ideas-org/sec-watcher-bot/issues/592).
 - Existing `src/content/**/*.md` URLs/frontmatter не переписывать массово.
 - Donation addresses намеренно публичны; они живут только в `src/consts.ts` и
   показываются только на `/support` и `/en/support`. Не дублировать их в alert content.
