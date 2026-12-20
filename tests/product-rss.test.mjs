@@ -110,7 +110,7 @@ test('the registry generates exactly the bilingual product feeds with complete o
         const url = `${ORIGIN}/${prefix}rss/${id}.xml`;
         const name = locale === 'en' ? EN_TOPIC_NAMES[id] ?? catalogue[id].name : catalogue[id].name;
         assert.equal(channel.language, locale, url);
-        assert.equal(channel.title, 'Bitcoin Security Watcher · ' + name, url);
+        assert.equal(channel.title, 'Tower 21 · ' + name, url);
         assert.ok(channel.description.includes(name), url);
         if (locale === 'en') assert.doesNotMatch(channel.title + channel.description, /\p{Script=Cyrillic}/u, url);
 

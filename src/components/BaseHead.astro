@@ -32,10 +32,10 @@ const canonical = new URL(canonicalPath ?? Astro.url.pathname, SITE_URL);
 // Одна статичная карточка на локаль. Legacy /og/{critical,unpatched,patched,default}.png
 // остаются в public только ради старых превью и кодом больше не выбираются.
 const og = new URL(image ?? `/og/${locale}.png`, SITE_URL);
-// Alt повторяет <desc> утверждённых scripts/og/<locale>.svg: в EN-превью нет кириллицы.
+// Alt из утверждённого комплекта Tower 21. В EN-превью нет кириллицы.
 const ogAlt = locale === 'ru'
-  ? 'Карточка Bitcoin Security Watcher: проект, следящий за критическими анонсами в Биткоине.'
-  : 'Bitcoin Security Watcher Open Graph card: Critical Bitcoin Alerts.';
+  ? 'Tower 21 — Критические оповещения экосистемы Биткоина'
+  : 'Tower 21 — Bitcoin Security Alerts';
 const counterpartLocale = locale === 'ru' ? 'en' : 'ru';
 ---
 <meta charset="utf-8" />
@@ -54,6 +54,7 @@ const counterpartLocale = locale === 'ru' ? 'en' : 'ru';
 }
 <link rel="sitemap" href="/sitemap-index.xml" />
 
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

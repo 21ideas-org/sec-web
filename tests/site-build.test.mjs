@@ -68,8 +68,8 @@ const RU_OG = 'https://sec.21ideas.org/og/ru.png';
 const EN_OG = 'https://sec.21ideas.org/og/en.png';
 const LEGACY_OG = ['critical', 'unpatched', 'patched', 'default'];
 const OG_ALT = {
-  [RU_OG]: 'Карточка Bitcoin Security Watcher: проект, следящий за критическими анонсами в Биткоине.',
-  [EN_OG]: 'Bitcoin Security Watcher Open Graph card: Critical Bitcoin Alerts.',
+  [RU_OG]: 'Tower 21 — Критические оповещения экосистемы Биткоина',
+  [EN_OG]: 'Tower 21 — Bitcoin Security Alerts',
 };
 // Все og:* и twitter:* meta страницы как [key, content].
 const shareMeta = (page) => [...page.matchAll(/<meta (?:property|name)="((?:og|twitter):[^"]*)" content="([^"]*)"/g)]
@@ -87,9 +87,9 @@ const assertLocaleOg = (page, expected, name) => {
   assert.equal(metaValue(page, 'twitter:image'), expected, name);
   assert.equal(metaValue(page, 'twitter:card'), 'summary_large_image', name);
   for (const legacy of LEGACY_OG) assert.ok(!page.includes(`/og/${legacy}.png`), `${name} references ${legacy}.png`);
+  assert.equal(metaValue(page, 'og:site_name'), 'Tower 21', name);
   if (expected === EN_OG) {
     assert.ok(!page.includes('/og/ru.png'), `${name} references the Russian card`);
-    assert.equal(metaValue(page, 'og:site_name'), 'Bitcoin Security Watcher', name);
     for (const [key, content] of shareMeta(page)) {
       assert.doesNotMatch(content, /\p{Script=Cyrillic}/u, `${name} ${key} contains Cyrillic`);
     }
@@ -312,7 +312,7 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     assert.doesNotMatch(fallback, /(?:href|src)="(?!https?:\/\/|\/|#)/);
     assertLocaleOg(fallback, EN_OG, 'shared 404');
     assert.match(fallback, /<html lang="en">/);
-    assert.match(fallback, /<title>Page unavailable · Bitcoin Security Watcher<\/title>/);
+    assert.match(fallback, /<title>Page unavailable · Tower 21<\/title>/);
     assert.match(fallback, /rel="canonical" href="https:\/\/sec\.21ideas\.org\/404\.html"/);
     assert.match(fallback, /property="og:url" content="https:\/\/sec\.21ideas\.org\/404\.html"/);
     assert.match(fallback, /English incident feed/);
@@ -1169,7 +1169,7 @@ test('English and Russian collections isolate equal basenames and emit only real
       `rel="alternate" hreflang="ru" href="https://sec.21ideas.org/incidents/${EN_V1_FIXTURE_ID}/"`,
     ));
     assert.ok(ruRoute.includes('rel="alternate" type="application/rss+xml"'));
-    assert.ok(enRoute.includes('rel="alternate" type="application/rss+xml" title="Bitcoin Security Watcher" href="https://sec.21ideas.org/en/rss.xml"'));
+    assert.ok(enRoute.includes('rel="alternate" type="application/rss+xml" title="Tower 21" href="https://sec.21ideas.org/en/rss.xml"'));
     // Same basename and the same status facts; each locale still shows only its own card.
     assertLocaleOg(ruRoute, RU_OG, 'RU paired route');
     assertLocaleOg(enRoute, EN_OG, 'EN paired route');
