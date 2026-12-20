@@ -89,6 +89,9 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
           assert.deepEqual(addresses, [route, mainPath], suffix);
           assert.equal(querySelectorAll(page, 'button[data-rss-copy]').length, 2, suffix);
         }
+        const home = querySelector(page, 'header a.brand-home');
+        assert.equal(home?.attributes.href, localeLinks[0], suffix);
+        assert.ok(home.attributes['aria-label'] && querySelector(home, 'svg.brand-mark'));
         const links = querySelectorAll(page, 'nav[data-primary-nav] a');
         assert.deepEqual(links.map(link => link.attributes.href), localeLinks);
         if (suffix === '/subscribe/') {

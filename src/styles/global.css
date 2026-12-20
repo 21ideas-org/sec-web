@@ -124,7 +124,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body { margin: 0; padding: 0; }
-body {
+body, .mast:not([data-compact]) .mast-bar {
   background-color: var(--bg);
   /* ⚠️ Фон — ШКАЛА ВРЕМЕНИ, а не клетка. Тики по верхней и нижней кромке ОКНА:
      короткий — шаг разлиновки (16px), средний — каждый пятый, длинный — каждый
@@ -155,6 +155,8 @@ body {
     0 100%, 0 100%, 0 100%,
     0 0, 0 0, 0 0;
   background-attachment: fixed;
+}
+body {
   color: var(--tx);
   font-family: var(--font);
   font-size: var(--fs-base);
@@ -166,7 +168,7 @@ body {
 /* На телефоне тики короче: шапка начинается на 16px от края, и длинный тик в 26px
    влезал бы в неё. */
 @media (max-width: 560px) {
-  body {
+  body, .mast:not([data-compact]) .mast-bar {
     background-size:
       100% 17px, 100% 11px, 100% 6px,
       100% 17px, 100% 11px, 100% 6px,
@@ -194,17 +196,39 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-.shell { max-width: var(--maxw); margin: 0 auto; padding: 32px 32px 96px; }
-@media (max-width: 560px) { .shell { padding: 16px 16px 64px; } }
+.shell, .mast-inner { max-width: var(--maxw); margin: 0 auto; padding-inline: 32px; }
+.shell { padding-bottom: 96px; }
+@media (max-width: 560px) {
+  .shell, .mast-inner { padding-inline: 16px; }
+  .shell { padding-bottom: 64px; }
+}
 
 /* ─── Шапка ─── */
+/* Keep the expanded footprint in flow so collapsing never moves the article. */
+.mast { --head-space: 32px; --top-height: 62px; --bar-height: 56px; }
+.mast-inner { padding-top: var(--head-space); transition: max-width .2s, padding-top .2s; }
+.mast[data-sticky] {
+  position: sticky; top: 0; z-index: 30; pointer-events: none;
+  height: calc(var(--head-space) + var(--top-height) + 1lh + 16px);
+}
+.mast-bar { pointer-events: auto; }
+html:has(.mast[data-sticky]) { scroll-padding-top: 68px; }
+.top .brand-home { position: relative; justify-self: start; border: 0; }
+.top .brand-home::after {
+  content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 44px; height: 44px;
+}
+@media (max-width: 560px) {
+  .mast { --head-space: 16px; --top-height: 56px; --bar-height: 48px; }
+}
 /* Equal outer columns keep the wordmark centered independently of the controls. */
 .top {
   --mark-size: 46px;
+  height: var(--top-height); transition: height .2s, padding .2s;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
   color: var(--mut); padding-bottom: 15px; border-bottom: 1px solid var(--hair);
 }
-.top .brand-mark, .top .brand-wordmark { display: block; height: auto; color: var(--brand); }
+.top .brand-mark, .top .brand-wordmark { display: block; height: auto; color: var(--brand); transition: width .2s; }
 .top .brand-mark { width: var(--mark-size); margin-inline-start: calc(var(--mark-size) / -32); }
 .top .brand-wordmark { width: calc(var(--mark-size) * 3.08); transform: translateY(0.4px); }
 .top .top-controls {
@@ -247,7 +271,7 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
 :root[data-theme="light"] .top .tt .icon-sun { display: none; }
 :root[data-theme="light"] .top .tt .icon-moon { display: block; }
 /* Однострочная навигация прокручивается нативно. Поля сохраняют рамку фокуса. */
-.nav-frame { position: relative; margin-inline: -4px; }
+.nav-frame { position: relative; margin-inline: -4px; transition: margin .2s; }
 .nav {
   position: relative;
   display: flex;
@@ -296,6 +320,31 @@ a:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
   background: linear-gradient(to left, var(--bg), transparent);
 }
 @media (max-width: 560px) { .nav { gap: 14px; } }
+
+/* Compact layout keeps one set of links, controls and keyboard focus. */
+.mast[data-compact] .mast-bar { background: var(--bg); box-shadow: 0 1px var(--hair); }
+.mast[data-compact] .mast-inner { max-width: 860px; padding-top: 0; }
+.mast[data-compact] .top {
+  --mark-size: 28px;
+  height: var(--bar-height); grid-template-columns: 36px auto 1fr; padding: 0; border: 0;
+}
+.mast[data-compact] .top-controls svg.icon { width: 18px; height: 18px; }
+.mast[data-compact] .nav-frame { margin: calc(-1 * var(--bar-height)) 90px 0 140px; }
+.mast[data-compact] .nav { height: var(--bar-height); padding-block: 4px; align-items: center; }
+.mast[data-compact] .nav a { display: flex; align-items: center; min-height: 40px; }
+.mast[data-compact] .nav a[aria-current="page"] { position: relative; box-shadow: none; }
+.mast[data-compact] .nav a[aria-current="page"]::after {
+  content: ""; position: absolute; inset: auto 0 4px; height: 2px; background: var(--sig);
+}
+@media (max-width: 815px) {
+  .mast[data-compact] .brand-wordmark { width: 0; }
+  .mast[data-compact] .nav-frame { margin-inline: 40px 84px; }
+  .mast[data-compact] .nav { gap: 14px; }
+}
+@media (max-width: 560px) {
+  .mast[data-compact] .top { --mark-size: 25px; }
+  .mast[data-compact] .nav-frame { margin-inline: 34px 80px; }
+}
 
 /* ─── Панель: непрозрачна, поэтому клетка под ней обрывается, и жёсткая тень
        читается как высота. Панелей на странице единицы — парение означает
