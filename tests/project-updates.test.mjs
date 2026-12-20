@@ -9,7 +9,7 @@ import { parse } from 'ultrahtml';
 import { querySelector } from 'ultrahtml/selector';
 import { buildSite, copySite, text, withTemporaryDirectory } from './helpers/site.mjs';
 
-const origin = 'https://sec.21ideas.org';
+const origin = 'https://tower21.org';
 const publishedAt = '2026-12-12T23:55:00.000Z';
 const now = Date.parse('2026-12-13T00:00:00.000Z');
 const locales = {
@@ -116,7 +116,7 @@ async function checkPage(site, locale, path, counterpart, paired) {
 
 function checkIdentity(item, permalink, pubDate) {
   assert.equal(item.link, permalink);
-  assert.deepEqual(item.guid, { '#text': permalink, '@_isPermaLink': 'true' });
+  assert.deepEqual(item.guid, { '#text': permalink.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
   assert.equal(item.pubDate, new Date(pubDate).toUTCString());
 }
 
@@ -224,7 +224,7 @@ test('project news replaces only its own intro and preserves existing incident o
     assert.equal(escaped.title, 'Title < & > " in metadata');
     assert.equal(escaped.description, 'Summary &amp; &lt;script&gt; in metadata');
     assert.equal(parser.parse(`<summary>${escaped.description}</summary>`).summary, 'Summary & <script> in metadata');
-    assert.match(escaped['content:encoded'], /href="https:\/\/sec\.21ideas\.org\/subscribe\/\?a=1&amp;b=2"/);
+    assert.match(escaped['content:encoded'], /href="https:\/\/tower21\.org\/subscribe\/\?a=1&amp;b=2"/);
     assert.ok(escaped['content:encoded'].includes(`href="${origin}/updates/${collisionId}/#update-content"`));
     assert.match(escaped['content:encoded'], /<code>&lt;unsafe&gt;<\/code>/);
     const unpaired = await checkPage(site, 'ru', `/updates/${collisionId}/`, '/en/updates/', false);

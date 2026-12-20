@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://sec.21ideas.org',
+  site: 'https://tower21.org',
   base: '/',
   // Tests symlink the locked node_modules tree into isolated site copies. Keep the
   // content store site-local so one fixture build cannot leak entries into another.

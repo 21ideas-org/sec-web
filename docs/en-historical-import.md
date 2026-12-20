@@ -79,13 +79,13 @@ slugs. The main English RSS and JSON feeds exclude exactly these imported IDs.
 The pages, chronological feed, audience filters, counters, locale pairing and
 thread history continue to use all English content. A future alert or a new
 update to an imported root remains eligible for both subscriptions, using its
-own frozen `enPublishedAt` and stable permalink. RSS uses that permalink as
-the GUID.
+own frozen `enPublishedAt` and stable permalink. RSS uses the same path at the legacy `https://sec.21ideas.org` origin for
+the GUID. The public link uses `https://tower21.org`.
 
 English product feeds at `/en/rss/<id>.xml` include matching imported artifacts
 in their full publication history. These items use the original `pubDate`.
 Other English items use their frozen `enPublishedAt`. Each item uses the English
-incident permalink as its GUID.
+incident path at the legacy origin as its GUID.
 
 Malformed catalog metadata stops the build. Every imported file must conform
 to the strict producer schema. Only the catalog controls historical exclusions.

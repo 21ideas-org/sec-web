@@ -1,4 +1,4 @@
-import rss from '@astrojs/rss';
+import { incidentRss } from './incident-rss.ts';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { SITE_NAME, SITE_URL } from './consts.ts';
 import { projectUpdateHtml } from './project-update-markdown.ts';
@@ -100,7 +100,7 @@ export async function projectUpdatesRss(locale: ProjectUpdateLocale) {
       content: projectUpdateHtml(text, site),
     });
   }
-  return rss({
+  return incidentRss({
     title: copy.rssTitle,
     description: rssDescription(copy.description),
     site,

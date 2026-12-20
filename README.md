@@ -1,13 +1,13 @@
-# [Bitcoin Security Watcher](https://sec.21ideas.org/en/)
+# [Bitcoin Security Watcher](https://tower21.org/en/)
 
 [![Русский](docs/badges/russian.svg)](README.ru.md)
-[![Support](docs/badges/support.svg)](https://sec.21ideas.org/en/support/)
+[![Support](docs/badges/support.svg)](https://tower21.org/en/support/)
 
-Bitcoin Security Watcher is a nonprofit [21ideas](https://21ideas.org/) project that helps Bitcoin users and developers spot wallet bugs, node vulnerabilities, data leaks and compromised software. [Read the latest alerts](https://sec.21ideas.org/en/feed/).
+Bitcoin Security Watcher is a nonprofit [21ideas](https://21ideas.org/) project that helps Bitcoin users and developers spot wallet bugs, node vulnerabilities, data leaks and compromised software. [Read the latest alerts](https://tower21.org/en/feed/).
 
 <a name="как-это-работает"></a>
 
-A bot monitors [public sources](https://sec.21ideas.org/en/sources/) and removes duplicates. A language model selects reports that need attention and drafts alerts for automatic publication. It can miss or misclassify a threat. Delivery can be late or fail. [How the project works](https://sec.21ideas.org/en/about/)
+A bot monitors [public sources](https://tower21.org/en/sources/) and removes duplicates. A language model selects reports that need attention and drafts alerts for automatic publication. It can miss or misclassify a threat. Delivery can be late or fail. [How the project works](https://tower21.org/en/about/)
 
 <a name="где-читать"></a>
 
@@ -15,16 +15,16 @@ A bot monitors [public sources](https://sec.21ideas.org/en/sources/) and removes
 
 ## Subscribe
 
-- **[General RSS feed](https://sec.21ideas.org/en/rss.xml).** Add this feed to your reader to follow new alerts and updates. It includes alerts without a product or topic ID.
-- **Products and topics.** Open [Subscribe](https://sec.21ideas.org/en/subscribe/), copy the RSS address for the feed you want and paste it into your reader. You can subscribe before the first alert.
+- **[General RSS feed](https://tower21.org/en/rss.xml).** Add this feed to your reader to follow new alerts and updates. It includes alerts without a product or topic ID.
+- **Products and topics.** Open [Subscribe](https://tower21.org/en/subscribe/), copy the RSS address for the feed you want and paste it into your reader. You can subscribe before the first alert.
 - **Short alerts.** Follow [Telegram](https://t.me/bitcoin_watch) or [Nostr](https://njump.me/npub1lm3f47nzyf0rjp6fsl4qlnkmzed4uj4h2gnf2vhe3l3mrj85vqks6z3c7l) for links to full reports.
-- **Project news.** Changes to the site and subscriptions appear on the [updates page](https://sec.21ideas.org/en/updates/) and in a [separate RSS feed](https://sec.21ideas.org/en/updates/rss.xml).
+- **Project news.** Changes to the site and subscriptions appear on the [updates page](https://tower21.org/en/updates/) and in a [separate RSS feed](https://tower21.org/en/updates/rss.xml).
 
-A topic can cover several products. For example, alerts about [Bitaxe](https://sec.21ideas.org/en/subscribe/#bitaxe) also appear in [Mining and Pools](https://sec.21ideas.org/en/subscribe/#mining). Following both can give you duplicates. A missing or incorrect tag can keep an alert out of a product feed. The main feed works independently of those tags.
+A topic can cover several products. For example, alerts about [Bitaxe](https://tower21.org/en/subscribe/#bitaxe) also appear in [Mining and Pools](https://tower21.org/en/subscribe/#mining). Following both can give you duplicates. A missing or incorrect tag can keep an alert out of a product feed. The main feed works independently of those tags.
 
 ## Use alerts in an app
 
-The [JSON feed](https://sec.21ideas.org/en/incidents.json) lets your app display alert descriptions and recommended actions when available. It lists the same alerts and updates in the same order as the main RSS feed. Each publication has its own `productIds` array, which can contain several IDs or be empty. See the [field reference](docs/incident-json.en.md).
+The [JSON feed](https://tower21.org/en/incidents.json) lets your app display alert descriptions and recommended actions when available. It lists the same alerts and updates in the same order as the main RSS feed. Each publication has its own `productIds` array, which can contain several IDs or be empty. See the [field reference](docs/incident-json.en.md).
 
 The main feeds include the full publication history except for [imported reports](docs/en-historical-import.md). Those remain available in the site archive and relevant product feeds. New updates to them appear in the main feeds as usual.
 
@@ -36,7 +36,7 @@ The main feeds include the full publication history except for [imported reports
 <summary>List Ledger alerts with curl and jq</summary>
 
 ```sh
-feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/en/incidents.json) &&
+feed=$(curl -fsSL --max-time 30 https://tower21.org/en/incidents.json) &&
   printf '%s\n' "$feed" | jq -Rsr '
     fromjson
     | if .version == 2 and (.items | type) == "array" then .items[]
@@ -52,7 +52,7 @@ feed=$(curl -fsSL --max-time 30 https://sec.21ideas.org/en/incidents.json) &&
 
 Replace `ledger` with another [subscription ID](src/data/product-subscriptions.json). Check the exit status. Zero with no rows means no matches. The example checks the download, the feed version and the `items` and `productIds` arrays.
 
-The [December 12, 2026 update about Ledger and Liana](https://sec.21ideas.org/en/incidents/liana-2026-12-12-security-alert-upd/) has `"productIds":["ledger"]` in JSON and the category `product-id:ledger` in the main RSS feed and the [Ledger feed](https://sec.21ideas.org/en/rss/ledger.xml). To remove duplicates, match the JSON `url` with the RSS `guid` or `link`.
+The [December 12, 2026 update about Ledger and Liana](https://tower21.org/en/incidents/liana-2026-12-12-security-alert-upd/) has `"productIds":["ledger"]` in JSON and the category `product-id:ledger` in the main RSS feed and the [Ledger feed](https://tower21.org/en/rss/ledger.xml). To remove duplicates, match the JSON `url` with the RSS `link`. RSS GUIDs keep the legacy `sec.21ideas.org` namespace so existing readers recognize entries.
 
 </details>
 

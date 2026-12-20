@@ -62,7 +62,7 @@ test('incident RSS preserves versions, inert text and valid XML in both locales'
       const description = marker + ' <tag> & ' + versions + ' ' + plainNames;
       const html = marker + ' &lt;tag&gt; &amp; ' + versions + ' ' + htmlNames;
       const entry = json.items.find(item => item.id === 'versions');
-      const url = 'https://sec.21ideas.org/' + prefix + 'incidents/versions/';
+      const url = 'https://tower21.org/' + prefix + 'incidents/versions/';
       for (const path of ['rss.xml', 'rss/ledger.xml']) {
         const xml = await text(join(dist, path));
         const items = parser.parse(xml).rss.channel.item;
@@ -73,7 +73,7 @@ test('incident RSS preserves versions, inert text and valid XML in both locales'
           assert.doesNotMatch(xml + page, /PRIVATE_REASON|internal-key/);
           assert.doesNotMatch(JSON.stringify(json), /PRIVATE_REASON/);
           assert.equal(item.link, url);
-          assert.deepEqual(item.guid, { '#text': url, '@_isPermaLink': 'true' });
+          assert.deepEqual(item.guid, { '#text': url.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
           assert.equal(item.pubDate, new Date(entry.enPublishedAt ?? entry.pubDate).toUTCString());
           assert.ok(item.category.includes('product-id:ledger'));
           assert.ok(item.category.includes('vendor:Publisher'));

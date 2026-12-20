@@ -2,18 +2,18 @@
 
 [Русский](incident-json.md)
 
-The [JSON feed](https://sec.21ideas.org/en/incidents.json) includes the alert text and recommended actions when available. Filter by product or topic with `productIds`. Your app can show just the title and a link, or include `description` and `action` without fetching the article or parsing RSS.
+The [JSON feed](https://tower21.org/en/incidents.json) includes the alert text and recommended actions when available. Filter by product or topic with `productIds`. Your app can show just the title and a link, or include `description` and `action` without fetching the article or parsing RSS.
 
 **Keep warnings visible even in a compact view.** When `unsafeInstruction` or `hijacked` is true, `description` and `action` contain a warning and protective advice in place of the original text. Show both before the title. The article at `url` provides the full context. Missing flags do not establish safety.
 
 ## Track new alerts
 
-The [Bisq update](https://sec.21ideas.org/en/incidents/bisq-2026-11-20-security-alert-upd/) has two product IDs. Here are the relevant fields from that post.
+The [Bisq update](https://tower21.org/en/incidents/bisq-2026-11-20-security-alert-upd/) has two product IDs. Here are the relevant fields from that post.
 
 ```json
 {
   "id": "bisq-2026-11-20-security-alert-upd",
-  "url": "https://sec.21ideas.org/en/incidents/bisq-2026-11-20-security-alert-upd/",
+  "url": "https://tower21.org/en/incidents/bisq-2026-11-20-security-alert-upd/",
   "productIds": [
     "bisq",
     "dependencies"
@@ -28,7 +28,7 @@ Save the code as `check.mjs` and run `node check.mjs` in a dedicated directory w
 ```js
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
-const url = 'https://sec.21ideas.org/en/incidents.json';
+const url = 'https://tower21.org/en/incidents.json';
 const showDetails = true;
 const wanted = new Set(['bisq', 'dependencies', 'ledger', 'mynode']);
 const file = '.bsw-en.json';
@@ -76,7 +76,7 @@ Each update has its own `id` and `url`. Use `id` to detect duplicates within the
 
 ## Which alerts are included?
 
-The JSON feed lists the same alerts and updates as the [main RSS feed](https://sec.21ideas.org/en/rss.xml), newest first by `enPublishedAt`. It excludes [imported reports](en-historical-import.md) by exact `id`. New updates to those reports still appear as separate entries.
+The JSON feed lists the same alerts and updates as the [main RSS feed](https://tower21.org/en/rss.xml), newest first by `enPublishedAt`. It excludes [imported reports](en-historical-import.md) by exact `id`. New updates to those reports still appear as separate entries.
 
 ## JSON format
 
@@ -104,4 +104,4 @@ When republishing, credit Bitcoin Security Watcher, link to the alert (`url`) an
 
 ## Product and topic IDs
 
-The [subscription catalogue](https://sec.21ideas.org/en/subscribe/) lists all valid `productIds`. For programmatic access, use the keys in the [JSON registry](../src/data/product-subscriptions.json).
+The [subscription catalogue](https://tower21.org/en/subscribe/) lists all valid `productIds`. For programmatic access, use the keys in the [JSON registry](../src/data/product-subscriptions.json).
