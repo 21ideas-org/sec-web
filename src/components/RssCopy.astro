@@ -5,40 +5,23 @@ interface Props {
   locale: 'ru' | 'en';
   name: string;
   path: string;
-  icon?: boolean;
 }
 
-const { locale, name, path, icon = false } = Astro.props;
+const { locale, name, path } = Astro.props;
 const en = locale === 'en';
 const url = new URL(path, SITE_URL).href;
 const openLabel = en ? 'Open RSS' : 'Открыть RSS';
 const copyLabel = en ? 'Copy RSS URL' : 'Копировать RSS-адрес';
 const addressLabel = en ? 'RSS URL' : 'Адрес RSS';
 const manualLabel = en ? 'Copy the URL manually' : 'Скопируйте адрес вручную';
-const controlClasses = ['rss-control', icon ? 'rss-control--icon' : 'subscribe-btn'];
-const rssPaths = 'M4 19a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M4 4a16 16 0 0 1 16 16 M4 11a9 9 0 0 1 9 9';
 ---
 
 <span class="rss-copy" data-rss-control>
-  <a class:list={controlClasses} data-rss-link href={path} aria-label={`${openLabel} — ${name}`}>
-    {icon ? (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d={rssPaths} />
-      </svg>
-    ) : 'rss'}
-  </a>
-  <button class:list={controlClasses} type="button" data-rss-copy aria-label={`${copyLabel} — ${name}`}
+  <a class="rss-control subscribe-btn" data-rss-link href={path} aria-label={`${openLabel} — ${name}`}>rss</a>
+  <button class="rss-control subscribe-btn" type="button" data-rss-copy aria-label={`${copyLabel} — ${name}`}
     title={copyLabel} hidden>
-    <span class="rss-default">
-      {icon ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d={rssPaths} />
-        </svg>
-      ) : 'rss'}
-    </span>
-    {/* Tabler RSS and Check icons, MIT license: docs/licenses/tabler-icons.txt */}
+    <span class="rss-default">rss</span>
+    {/* Tabler Check icon, MIT license: docs/licenses/tabler-icons.txt */}
     <svg class="rss-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M5 12l5 5l10 -10" />
@@ -74,15 +57,6 @@ const rssPaths = 'M4 19a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M4 4a16 16 0 0 1 16 16 M4 1
   }
   .rss-control[hidden] { display: none; }
   .rss-control.subscribe-btn { min-width: 48px; }
-  .rss-control--icon {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 4px;
-    color: var(--sig);
-  }
-  .rss-control--icon:hover { color: var(--tx); }
   .rss-control:focus-visible, textarea:focus-visible {
     outline: 2px solid var(--sig);
     outline-offset: 2px;
@@ -123,8 +97,5 @@ const rssPaths = 'M4 19a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M4 4a16 16 0 0 1 16 16 M4 1
   }
   @media (max-width: 600px), (pointer: coarse) {
     .rss-control.subscribe-btn { min-height: 44px; }
-  }
-  @media (pointer: coarse) {
-    .rss-control--icon { width: 44px; height: 44px; }
   }
 </style>

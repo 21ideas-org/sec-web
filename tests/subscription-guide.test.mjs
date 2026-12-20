@@ -81,13 +81,20 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
         : ['/', '/feed', '/subscribe/', '/support', '/about'];
       for (const suffix of ['/', '/feed/', '/subscribe/', '/updates/', '/about/']) {
         const page = parse(await text(join(site, 'dist', prefix + suffix, 'index.html')));
-        const footer = querySelector(page, 'footer a[data-rss-link]');
-        assert.equal(footer.attributes.href, mainPath, suffix);
+        const footer = querySelector(page, 'footer');
+        const footerHome = querySelector(footer, `a[href="${prefix}/"]`);
+        assert.equal(footerHome?.children[0].value, 'Tower 21', suffix);
+        const attribution = locale === 'en' ? 'https://21ideas.org/en/' : 'https://21ideas.org';
+        assert.equal(querySelector(footer, `a[href="${attribution}"]`)?.children[0].value, '21ideas', suffix);
+        const subscribe = querySelector(footer, `a[href="${path}"]`);
+        assert.match(subscribe?.attributes['aria-label'] ?? '', /RSS/, suffix);
+        assert.ok(querySelector(subscribe, 'svg'), suffix);
+        assert.equal(querySelectorAll(footer, '[data-rss-control]').length, 0, suffix);
         if (suffix === '/' || suffix === '/feed/' || suffix === '/updates/') {
           const route = suffix === '/updates/' ? prefix + '/updates/rss.xml' : mainPath;
           const addresses = querySelectorAll(page, 'a[data-rss-link]').map(link => link.attributes.href);
-          assert.deepEqual(addresses, [route, mainPath], suffix);
-          assert.equal(querySelectorAll(page, 'button[data-rss-copy]').length, 2, suffix);
+          assert.deepEqual(addresses, [route], suffix);
+          assert.equal(querySelectorAll(page, 'button[data-rss-copy]').length, 1, suffix);
         }
         const home = querySelector(page, 'header a.brand-home');
         assert.equal(home?.attributes.href, localeLinks[0], suffix);
