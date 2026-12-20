@@ -95,8 +95,8 @@ const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.st
   if (mast) {
     // Separate thresholds keep small scroll reversals from toggling the header.
     const syncHeader = () => {
-      if (window.scrollY > 65) mast.toggleAttribute('data-compact', true);
-      else if (window.scrollY < 18) mast.removeAttribute('data-compact');
+      if (window.scrollY > 16) mast.toggleAttribute('data-compact', true);
+      else if (window.scrollY < 4) mast.removeAttribute('data-compact');
     };
     mast.dataset.sticky = '';
     syncHeader();
