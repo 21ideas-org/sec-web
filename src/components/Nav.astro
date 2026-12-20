@@ -15,7 +15,11 @@ const otherLanguage = locale === 'en'
   : { lang: 'en', label: 'Switch to English', title: 'English' };
 const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.startsWith(p)) ? 'page' : undefined);
 ---
+<header class="mast">
+<div class="mast-bar">
+<div class="mast-inner">
 <div class="top">
+  <a class="brand-home" href={`${prefix}/`} aria-label={locale === 'en' ? 'Tower 21 home' : 'Tower 21 — на главную'}>
   <svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
     <g fill="currentColor" transform="translate(0 2)">
       <path d="M4 36 76 6 124 36 112 40 112 55 118 57 118 67 76 53 10 68 10 58 16 56.64 16 39Z"/>
@@ -23,6 +27,7 @@ const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.st
       <path d="M25.88 71.32 62.5 63 69 69 69 86.63 39.34 105.5 68 105.5 68 117 14 117 16.99 105.5 56 80.68 56 76 35.45 80.67 34.16 85.6 21.41 88.5Z M76 67.19 82.46 62.15 95.89 66.63 106 105.5 114.5 105.5 117.5 117 83.5 117 83.5 105.5 92 105.5 85.35 75.28 76 81Z"/>
     </g>
   </svg>
+  </a>
   <svg class="brand-wordmark" viewBox="141.7 252.4 657.1 103.7" role="img" aria-label={SITE_NAME} focusable="false">
     <g fill="currentColor" transform="translate(136.2667662592 354) scale(1.2291320293 -1.1406717697)">
       <path transform="translate(0 0)" d="M27,0L27,70.8L4.8,70.8L4.8,87.6L67.2,87.6L67.2,70.8L45,70.8L45,0L27,0Z"/>
@@ -81,8 +86,24 @@ const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.st
     {locale === 'en' && <a href="/en/sources" aria-current={here('/en/sources')}>Sources</a>}
   </nav>
 </div>
+</div>
+</div>
+</header>
 
 <script>
+  const mast = document.querySelector<HTMLElement>('.mast');
+  if (mast) {
+    // Separate thresholds keep small scroll reversals from toggling the header.
+    const syncHeader = () => {
+      if (window.scrollY > 16) mast.toggleAttribute('data-compact', true);
+      else if (window.scrollY < 4) mast.removeAttribute('data-compact');
+    };
+    mast.dataset.sticky = '';
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    window.addEventListener('pageshow', syncHeader);
+  }
+
   const nav = document.querySelector<HTMLElement>('[data-primary-nav]');
   const navFrame = nav?.parentElement;
   if (nav && navFrame) {
@@ -91,37 +112,37 @@ const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.st
       navFrame.toggleAttribute('data-hidden-start', nav.scrollLeft > 1);
       navFrame.toggleAttribute('data-hidden-end', nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 1);
     };
-    const revealKeyboardFocus = () => {
-      const link = nav.querySelector<HTMLAnchorElement>('a:focus-visible');
+    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    const revealLink = (link: HTMLElement | null) => {
       if (!link) return;
       const viewport = nav.getBoundingClientRect();
-      const focused = link.getBoundingClientRect();
+      const bounds = link.getBoundingClientRect();
       const focusInset = 4;
-      if (focused.left < viewport.left + focusInset) {
-        nav.scrollLeft -= viewport.left + focusInset - focused.left;
-      } else if (focused.right > viewport.right - focusInset) {
-        nav.scrollLeft += focused.right - viewport.right + focusInset;
+      if (bounds.left < viewport.left + focusInset) {
+        nav.scrollLeft -= viewport.left + focusInset - bounds.left;
+      } else if (bounds.right > viewport.right - focusInset) {
+        nav.scrollLeft += bounds.right - viewport.right + focusInset;
       }
     };
+    // ResizeObserver also runs when reduced motion skips every transition.
     const updateLayout = () => {
-      revealKeyboardFocus();
+      revealLink(nav.querySelector<HTMLElement>('a:focus-visible') ?? active);
       syncEdges();
     };
-    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
     const centerActive = () => {
       if (active) nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
       syncEdges();
     };
     centerActive();
     const initialScroll = nav.scrollLeft;
-    nav.addEventListener('focusin', updateLayout);
+    nav.addEventListener('focusin', () => revealLink(nav.querySelector('a:focus')));
     nav.addEventListener('scroll', syncEdges, { passive: true });
     if (typeof ResizeObserver === 'function') new ResizeObserver(updateLayout).observe(nav);
     else window.addEventListener('resize', updateLayout);
     // Font swaps can change link widths without resizing the scroller.
     void document.fonts?.ready.then(() => {
       if (nav.scrollLeft === initialScroll && !nav.matches(':focus-within')) centerActive();
-      else updateLayout();
+      else if (nav.matches(':focus-within')) updateLayout();
     });
   }
 
