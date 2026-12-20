@@ -30,7 +30,7 @@ export function productRssPaths<T extends ProductPost>(
 export function productRss(site: URL, locale: Locale, { id, items }: ProductRssProps) {
   const name = productSubscriptionLabel(id, locale);
   const prefix = locale === 'en' ? '/en/' : '/';
-  // An absolute self link also supplies the stable GUID, with no HTML page dependency.
+  // The introduction links to its own feed, independently of any HTML page.
   const intro: RSSFeedItem = {
     title: locale === 'en' ? `About the ${name} feed` : `О ленте «${name}»`,
     description: locale === 'en'

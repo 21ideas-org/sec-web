@@ -10,7 +10,7 @@ import catalogue from '../src/data/product-subscriptions.json' with { type: 'jso
 import { productSubscriptionLabel } from '../src/product-subscriptions.ts';
 import { buildSite, copySite, rssItemFor, text, withTemporaryDirectory } from './helpers/site.mjs';
 
-const origin = 'https://sec.21ideas.org';
+const origin = 'https://tower21.org';
 const xmlParser = new XMLParser();
 
 function checkFeedActions(container, locale, name, path) {
@@ -172,7 +172,7 @@ test('the published Ledger and Liana example has the same product ID in each loc
       for (const xml of [item, product.item]) {
         const parsed = xmlParser.parse(xml).item;
         assert.equal(parsed.link, canonical);
-        assert.equal(parsed.guid, canonical);
+        assert.equal(parsed.guid, canonical.replace('https://tower21.org', 'https://sec.21ideas.org'));
         assert.deepEqual([parsed.category].flat().filter(category => category.startsWith('product-id:')), ['product-id:ledger']);
       }
     }

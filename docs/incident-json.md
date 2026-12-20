@@ -2,18 +2,18 @@
 
 [English](incident-json.en.md)
 
-[JSON-лента](https://sec.21ideas.org/incidents.json) содержит текст оповещений и рекомендации, когда они есть. Выбирайте продукты и темы по полю `productIds`. Приложение может показать только заголовок и ссылку или добавить `description` и `action`. Для этого не нужно загружать страницу оповещения или разбирать RSS.
+[JSON-лента](https://tower21.org/incidents.json) содержит текст оповещений и рекомендации, когда они есть. Выбирайте продукты и темы по полю `productIds`. Приложение может показать только заголовок и ссылку или добавить `description` и `action`. Для этого не нужно загружать страницу оповещения или разбирать RSS.
 
 **Сохраняйте предупреждения даже в кратком виде.** Если `unsafeInstruction` или `hijacked` имеет значение `true`, в `description` и `action` вместо исходного текста приходят предупреждение и совет, как избежать опасности. Покажите оба поля перед заголовком. Подробности доступны по ссылке `url`. Отсутствие флагов не гарантирует безопасность.
 
 ## Как получать новые оповещения
 
-У [обновления Bisq](https://sec.21ideas.org/incidents/bisq-2026-11-20-security-alert-upd/) сразу две метки. Вот несколько полей этой записи.
+У [обновления Bisq](https://tower21.org/incidents/bisq-2026-11-20-security-alert-upd/) сразу две метки. Вот несколько полей этой записи.
 
 ```json
 {
   "id": "bisq-2026-11-20-security-alert-upd",
-  "url": "https://sec.21ideas.org/incidents/bisq-2026-11-20-security-alert-upd/",
+  "url": "https://tower21.org/incidents/bisq-2026-11-20-security-alert-upd/",
   "productIds": [
     "bisq",
     "dependencies"
@@ -28,7 +28,7 @@
 ```js
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
-const url = 'https://sec.21ideas.org/incidents.json';
+const url = 'https://tower21.org/incidents.json';
 const showDetails = true;
 const wanted = new Set(['bisq', 'dependencies', 'ledger', 'mynode']);
 const file = '.bsw-ru.json';
@@ -76,7 +76,7 @@ renameSync(file + '.tmp', file);
 
 ## Какие оповещения входят в ленту
 
-Как и в [общую RSS-ленту](https://sec.21ideas.org/rss.xml), в JSON попадают все оповещения и обновления, у которых есть страницы на сайте. Черновики и внешняя хроника исключены. Публикации отсортированы по убыванию `pubDate`, при совпадении времени — по возрастанию `id`.
+Как и в [общую RSS-ленту](https://tower21.org/rss.xml), в JSON попадают все оповещения и обновления, у которых есть страницы на сайте. Черновики и внешняя хроника исключены. Публикации отсортированы по убыванию `pubDate`, при совпадении времени — по возрастанию `id`.
 
 ## Формат JSON
 
@@ -104,4 +104,4 @@ renameSync(file + '.tmp', file);
 
 ## ID продуктов и тем
 
-Все значения `productIds` есть в [каталоге подписок](https://sec.21ideas.org/subscribe/). Для программного доступа используйте ключи [реестра в формате JSON](../src/data/product-subscriptions.json).
+Все значения `productIds` есть в [каталоге подписок](https://tower21.org/subscribe/). Для программного доступа используйте ключи [реестра в формате JSON](../src/data/product-subscriptions.json).

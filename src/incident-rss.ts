@@ -1,4 +1,5 @@
-import { getRssString, type RSSFeedItem, type RSSOptions } from '@astrojs/rss';
+import { getRssString, type RSSFeedItem } from '@astrojs/rss';
+import { preserveRssGuids, type SiteRssOptions } from './rss-identity.ts';
 import type { EnIncident } from './en-incidents.ts';
 import { instructionWarning } from './instruction-safety.ts';
 import { incidentParagraphs, plainIncidentProse, type Incident, type SubscriptionPost } from './lib.ts';
@@ -9,8 +10,8 @@ import { displaySourceLinks } from './source-links.ts';
 const forbiddenXml = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/gu;
 
 /** Cover the whole serialized feed, including categories and legacy RU bodies. */
-export async function incidentRss(options: RSSOptions) {
-  const xml = await getRssString(options);
+export async function incidentRss(options: SiteRssOptions) {
+  const xml = await getRssString(preserveRssGuids(options));
   return new Response(xml.replace(forbiddenXml, '\ufffd'), {
     headers: { 'Content-Type': 'application/xml' },
   });

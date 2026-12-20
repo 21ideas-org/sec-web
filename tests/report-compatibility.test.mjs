@@ -24,7 +24,7 @@ const hashes = {
     [update]: '00e6f731ef9261616d370c2e09e2d437428ac70afe51deb2f2a629546544d2a2',
   },
 };
-const origin = 'https://sec.21ideas.org';
+const origin = 'https://tower21.org';
 const prefix = locale => locale === 'en' ? '/en' : '';
 const path = (locale, id) => prefix(locale) + '/incidents/' + id + '/';
 const privateFields = /PRIVATE_|unselected\.invalid|linkRefs|instructionEvidence|primarySourceUrl|leaseOwner|\breason\b/;
@@ -125,7 +125,7 @@ function checkItem(item, entry, locale) {
   const { title, description, action, url, pubDate, enPublishedAt, product, vendor, productIds } = entry;
   const label = labels[locale];
   assert.equal(item.link, url);
-  assert.deepEqual(item.guid, { '#text': url, '@_isPermaLink': 'true' });
+  assert.deepEqual(item.guid, { '#text': url.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
   assert.equal(item.pubDate, new Date(enPublishedAt ?? pubDate).toUTCString());
   assert.equal(item.title, title);
   assert.equal(item.description, description);
@@ -157,7 +157,7 @@ async function checkFeeds(site, locale, entries) {
     else {
       const intro = origin + prefix(locale) + '/rss/' + id + '.xml';
       assert.deepEqual(feed.map(item => item.link), [intro]);
-      assert.deepEqual(feed[0].guid, { '#text': intro, '@_isPermaLink': 'true' });
+      assert.deepEqual(feed[0].guid, { '#text': intro.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
       assert.equal(feed[0]['content:encoded'], undefined);
     }
   }

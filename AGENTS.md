@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`sec-web` — публичный статический сайт `sec.21ideas.org`. Канонические публикации
+`sec-web` — публичный статический сайт `tower21.org`. Канонические публикации
 об инцидентах автоматически создаёт
 [`sec-watcher-bot`](https://github.com/21ideas-org/sec-watcher-bot): immutable Markdown
 пишется create-only запросом в `sec-web/main`, а парное Telegram-уведомление ссылается
@@ -35,11 +35,13 @@ Issue обязан содержать применимые решения websit
   `enPublishedAt >= pubDate`; private evidence и неизвестные поля останавливают build.
   Artifact frontmatter-only: непустое Markdown body также останавливает build, а не
   публикуется и не отбрасывается молча. Общие EN RSS и JSON читают готовые EN artifacts
-  по frozen `enPublishedAt`. Общая RSS сохраняет стабильный permalink/GUID.
+  по frozen `enPublishedAt`. Во всех RSS публичный `link` использует `tower21.org`,
+  а GUID сохраняет прежний origin `https://sec.21ideas.org` и прежний путь.
+  Правило применяется и к новым элементам, чтобы GUID не зависели от даты сборки.
   Точные slug ручного импорта из
   `src/data/en-historical-import.json` исключены из этих двух лент. Страницы остаются
   доступны. HTML-лента, счётчики и история треда охватывают весь корпус. Продуктовые EN RSS включают импорт
-  с исходным `pubDate` и сохраняют permalink/GUID английской страницы.
+  с исходным `pubDate` и сохраняют путь английской страницы и тот же GUID.
   Новые updates к импортированному root не наследуют исключение. Происхождение и
   ручная Tangem identity — в `docs/en-historical-import.md`; producer schema не менять.
   `hreflang` выводится только когда реально существуют оба locale artifacts с
@@ -117,7 +119,7 @@ Issue обязан содержать применимые решения websit
   общий English-only `src/pages/404.astro` (`/404.html`) для всех missing paths, включая
   `/en/incidents/<slug>/`; отдельного `/en/404` и RU/client-side locale fallback нет.
 - Live и `--dry-run` одинаково пишут канонический public incident content в
-  `sec-web/main` для `https://sec.21ideas.org`. Runtime mode меняет только парный
+  `sec-web/main`. Runtime mode меняет только парный
   Telegram target (`channel` или `dry_channel`) и не выбирает другой website, staging
   или mode-specific content. PAT, live seed/state, Pages/DNS/settings и deploy — human
   rollout, не agent implementation.

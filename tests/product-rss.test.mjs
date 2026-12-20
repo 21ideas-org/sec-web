@@ -9,7 +9,7 @@ import catalogue from '../src/data/product-subscriptions.json' with { type: 'jso
 import { publicationProductIds } from '../src/product-subscriptions.ts';
 import { buildSite, copySite, corpus, REPOSITORY, text, withTemporaryDirectory } from './helpers/site.mjs';
 
-const ORIGIN = 'https://sec.21ideas.org';
+const ORIGIN = 'https://tower21.org';
 const LAUNCH_DATE = new Date('2026-12-12T00:00:00.000Z');
 const EN_TOPIC_NAMES = {
   'chain-indexers': 'Block Explorers and Indexers',
@@ -46,7 +46,7 @@ function verifyIntro(items, locale, name, url) {
     title: locale === 'ru' ? `О ленте «${name}»` : `About the ${name} feed`,
     description: INTRO_DESCRIPTIONS[locale],
     link: url,
-    guid: { '#text': url, '@_isPermaLink': 'true' },
+    guid: { '#text': url.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' },
     pubDate: LAUNCH_DATE.toUTCString(),
   }], url);
 }
@@ -135,7 +135,7 @@ test('the registry generates exactly the bilingual product feeds with complete o
           const permalink = `${ORIGIN}/${prefix}incidents/${post.id}/`;
           seen.add(post.id);
           assert.equal(item.link, permalink);
-          assert.deepEqual(item.guid, { '#text': permalink, '@_isPermaLink': 'true' });
+          assert.deepEqual(item.guid, { '#text': permalink.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
           assert.equal(existsSync(join(dist, prefix, 'incidents', post.id, 'index.html')), true, permalink);
           assert.equal(item.pubDate, post.date.toUTCString(), permalink);
           assert.deepEqual(item.category.filter(category => category.startsWith('product-id:')),
@@ -203,7 +203,7 @@ test('the first real publication replaces the stable product intro even with an 
       const permalink = `${ORIGIN}/${prefixFor(locale)}incidents/${slug}/`;
       assert.equal(channel.item.length, 1);
       assert.equal(channel.item[0].link, permalink);
-      assert.deepEqual(channel.item[0].guid, { '#text': permalink, '@_isPermaLink': 'true' });
+      assert.deepEqual(channel.item[0].guid, { '#text': permalink.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
       assert.equal(channel.item[0].pubDate, date.toUTCString());
     }
   });
