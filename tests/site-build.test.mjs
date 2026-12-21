@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'ultrahtml';
 import { querySelector } from 'ultrahtml/selector';
+import { SUPPORT_LN_ADDRESS, SUPPORT_ONCHAIN } from '../src/consts.ts';
 import { sourceTotals } from '../src/source-totals.ts';
 import { displayUrgency } from '../src/status.ts';
 import { displayAudience } from '../src/audience.ts';
@@ -63,7 +64,7 @@ const EN_V1_FIXTURE_ID = 'fixture-2026-09-05-en-contract-v1';
 const RU_EN_V1_SHA256 = 'ceb973f94ba52cebd20b323e95d919e7f45e6a6afe7ac6a41b5195a22a745beb';
 const EN_V1_SHA256 = '19a7306f50bdd9d62d6fa37f523bf69b7db3325658fdfe3114cc9dfe996f742b';
 /** Бейдж известной аудитории — всегда ссылка в отфильтрованную ленту. */
-const audienceLink = (id, label) => `<a class="aud aud-link" href="/feed?audience=${id}">${label}</a>`;
+const audienceLink = (id, label) => `<a class="aud aud-link" href="/ru/feed/?audience=${id}">${label}</a>`;
 const legacyBadge = (label) => `<span class="aud aud-badge">${label}</span>`;
 /** Одна статичная OG-карточка на локаль; статусные карточки кодом не выбираются. */
 const RU_OG = 'https://tower21.org/og/ru.png';
@@ -275,11 +276,14 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     const emptyFeed = await text(join(site, 'dist/en/feed/index.html'));
     const emptyHome = await text(join(site, 'dist/en/index.html'));
     const emptyRss = await text(join(site, 'dist/en/rss.xml'));
+    const ruFeed = await text(join(site, 'dist/ru/feed/index.html'));
+    assert.match(ruFeed, /<html lang="ru">/);
+    assert.match(ruFeed, /rel="canonical" href="https:\/\/tower21\.org\/ru\/feed\/"/);
     assert.match(emptyFeed, /No English alerts yet/);
     assert.match(emptyHome, /No English alerts yet/);
     assert.doesNotMatch(emptyFeed, /Russian feed/);
     assert.doesNotMatch(emptyHome, /Russian feed/);
-    assert.match(emptyFeed, /data-language-switch[^>]*href="\/feed\/"/);
+    assert.match(emptyFeed, /data-language-switch[^>]*href="\/ru\/feed\/"/);
     for (const [route, locale, canonical, otherLocale, counterpart] of [
       ['', 'en', '/', 'ru', '/ru/'],
       ['en/', 'en', '/', 'ru', '/ru/'],
@@ -309,28 +313,48 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     assert.doesNotMatch(emptyFeed, /\/en\/incidents\/aqua-/);
     assert.equal(existsSync(join(site, 'dist/en/incidents/blink-2026-09-19-security-alert/index.html')), false);
     assert.match(emptyFeed, /rel="canonical" href="https:\/\/tower21\.org\/en\/feed\/"/);
-    assert.match(emptyFeed, /hreflang="ru" href="https:\/\/tower21\.org\/feed\/"/);
+    assert.match(emptyFeed, /hreflang="ru" href="https:\/\/tower21\.org\/ru\/feed\/"/);
     assert.match(emptyFeed, /href="https:\/\/tower21\.org\/en\/rss\.xml"/);
     const distFiles = await readdir(join(site, 'dist'));
     const sitemaps = await Promise.all(distFiles.filter(name => /^sitemap-\d+\.xml$/.test(name))
       .map(name => text(join(site, 'dist', name))));
     const locations = new Set(sitemaps.flatMap(xml => Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])));
-    for (const route of ['/', '/ru/', '/en/feed/', '/en/about/', '/en/sources/', '/en/support/']) {
+    for (const route of ['/', '/ru/', '/en/feed/', '/en/about/', '/en/sources/', '/en/support/',
+      '/ru/feed/', '/ru/about/', '/ru/sources/', '/ru/support/', '/ru/subscribe/', '/ru/updates/']) {
       assert.ok(locations.has(`https://tower21.org${route}`), route);
     }
     assert.ok(!locations.has('https://tower21.org/en/'));
     for (const route of ['about', 'sources', 'support']) {
       const page = await text(join(site, `dist/en/${route}/index.html`));
       assert.match(page, /<html lang="en">/);
-      assert.ok(page.includes(`data-language-switch href="/${route}/"`));
-      const russian = await text(join(site, `dist/${route}/index.html`));
+      assert.ok(page.includes(`data-language-switch href="/ru/${route}/"`));
+      const russian = await text(join(site, `dist/ru/${route}/index.html`));
       assert.ok(russian.includes(`data-language-switch href="/en/${route}/"`));
       assert.ok(page.includes(`https://tower21.org/en/${route}/`));
+    }
+    for (const route of ['feed', 'about', 'sources', 'support', 'subscribe', 'updates']) {
+      const legacy = await text(join(site, `dist/${route}/index.html`));
+      const canonical = await text(join(site, `dist/ru/${route}/index.html`));
+      assert.equal(legacy, canonical, route);
+      assert.match(legacy, /<html lang="ru">/);
+      assert.ok(legacy.includes(`rel="canonical" href="https://tower21.org/ru/${route}/"`));
+      assert.ok(legacy.includes(`property="og:url" content="https://tower21.org/ru/${route}/"`));
+      assert.ok(!locations.has(`https://tower21.org/${route}/`));
     }
     // Pages serves the root 404.html for every missing path, /en/incidents/<slug>/ included:
     // it is the only fallback artifact, and nothing builds a separate /en/404.
     const artifacts = await readdir(join(site, 'dist'), { recursive: true });
     assert.deepEqual(artifacts.filter((path) => /(^|\/)404(\.html|\/|$)/.test(path)), ['404.html']);
+    const supportPages = artifacts.filter(path => path.endsWith('.html')).sort();
+    for (const path of supportPages) {
+      const html = await text(join(site, 'dist', path));
+      const supportPage = ['support/index.html', 'ru/support/index.html', 'en/support/index.html'].includes(path);
+      for (const address of [SUPPORT_LN_ADDRESS, SUPPORT_ONCHAIN]) {
+        assert.equal(html.includes(address), supportPage, path);
+      }
+    }
+    assert.match(await text(join(site, 'dist/ru/support/index.html')), /tower21\.org\/ru\/support\//);
+    assert.equal(existsSync(join(site, 'dist/ru/incidents/unknown-tower21-alert/index.html')), false);
     assert.ok(![...locations].some(url => new URL(url).pathname.startsWith('/404')));
     assert.equal(existsSync(join(site, 'dist/en/incidents/fixture-missing-en/index.html')), false);
     const fallback = await text(join(site, 'dist/404.html'));
@@ -373,9 +397,13 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     const feed = await text(join(site, 'dist/en/feed/index.html'));
     const rss = await text(join(site, 'dist/en/rss.xml'));
     assert.match(enPage, /hreflang="ru"/);
-    assert.ok(enPage.includes(`data-language-switch href="/incidents/${EN_V1_FIXTURE_ID}/"`));
+    assert.ok(enPage.includes(`data-language-switch href="/ru/incidents/${EN_V1_FIXTURE_ID}/"`));
+    const sitemapAfterPair = await text(join(site, 'dist/sitemap-0.xml'));
+    assert.ok(sitemapAfterPair.includes(`<loc>https://tower21.org/ru/incidents/${EN_V1_FIXTURE_ID}/</loc>`));
+    assert.ok(sitemapAfterPair.includes(`<loc>https://tower21.org/en/incidents/${EN_V1_FIXTURE_ID}/</loc>`));
+    assert.ok(!sitemapAfterPair.includes(`<loc>https://tower21.org/incidents/${EN_V1_FIXTURE_ID}/</loc>`));
     assert.ok(ruPage.includes(`data-language-switch href="/en/incidents/${EN_V1_FIXTURE_ID}/"`));
-    assert.match(hijackPage, /data-language-switch[^>]*href="\/feed"/);
+    assert.match(hijackPage, /data-language-switch[^>]*href="\/ru\/feed\/"/);
     assert.match(enPage, /Actions to take/);
     assert.match(enPage, /<strong>Source:<\/strong>/);
     assert.doesNotMatch(enPage, /Что делать|Источник:/);
@@ -698,7 +726,7 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
     assert.equal(unknownPage.split(audienceLink('developers', 'Разработчики')).length - 1, 1, 'developers alias was not deduplicated');
     assert.ok(unknownPage.includes(legacyBadge(unknownAudience)), 'unknown audience was not escaped');
     // Неизвестное значение остаётся нейтральным бейджем: ссылки в фильтр у него нет.
-    assert.ok(!unknownPage.includes(`href="/feed?audience=${unknownAudience}"`));
+    assert.ok(!unknownPage.includes(`href="/ru/feed/?audience=${unknownAudience}"`));
     assert.ok(index.includes(audienceLink('holders', 'Ходлеры')));
     assert.ok(index.includes(audienceLink('developers', 'Разработчики')));
     assert.ok(index.includes(legacyBadge(unknownAudience)));
@@ -733,7 +761,7 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
     ]) {
       assert.ok(feed.includes(`<input type="checkbox" value="${audienceId}" data-audience-option>`), audienceId);
       assert.ok(feed.includes(`<span>${label}</span>`), label);
-      assert.ok(feed.includes(`href="/feed?audience=${audienceId}"`), `${audienceId} has no feed link`);
+      assert.ok(feed.includes(`href="/ru/feed/?audience=${audienceId}"`), `${audienceId} has no feed link`);
     }
     assert.ok(feed.includes('>Выбрать</button>'));
     assert.ok(feed.includes('Выберите хотя бы одну аудиторию'));
@@ -743,7 +771,7 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
       assert.match(feed, new RegExp(`${marker}[^>]*hidden`), marker);
     }
     assert.ok(feed.includes('id="archive"'), 'chronicles are missing from the unfiltered feed');
-    assert.ok(feed.includes('href="/feed#archive"'), 'a filtered view cannot reach the chronicles');
+    assert.ok(feed.includes('href="/ru/feed/#archive"'), 'a filtered view cannot reach the chronicles');
     // Without JavaScript the page keeps the full feed and says filtering is unavailable.
     const noscript = feed.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
     assert.ok(noscript, 'the feed has no no-JavaScript notice');
@@ -822,7 +850,7 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
       assert.ok(item.includes(`<guid isPermaLink="true">${canonical.replace('https://tower21.org', 'https://sec.21ideas.org')}</guid>`));
       assert.ok(item.includes('<pubDate>Sat, 05 Sep 2026 23:59:59 GMT</pubDate>'));
       assert.ok(page.includes('5 сентября 2026'));
-      assert.ok(page.includes(`content="${canonical}"`));
+      assert.ok(page.includes(`content="https://tower21.org/ru/incidents/${id}/"`));
       assertLocaleOg(page, RU_OG, name);
       for (const output of [page, rssContent(item)]) {
         assert.ok(output.includes(data.description));
@@ -1053,7 +1081,7 @@ links: [{label: Source, url: "https://source.example/advice"}]
     const own = entries.filter(({ data }) => !data.external && !data.draft);
     const recentRoots = own.filter(({ data }) => !data.parent && data.pubDate.valueOf() >= Date.now() - 365 * 864e5);
     for (const { id } of own) {
-      assert.ok(feed.includes(`href="/incidents/${id}/"`), `${id} missing from full Russian feed`);
+      assert.ok(feed.includes(`href="/ru/incidents/${id}/"`), `${id} missing from full Russian feed`);
       assert.ok(existsSync(join(site, 'dist/incidents', id, 'index.html')), `${id} missing its page`);
     }
     assert.ok(index.includes(`<span>за год<b>${recentRoots.length}</b></span>`));
@@ -1067,7 +1095,7 @@ links: [{label: Source, url: "https://source.example/advice"}]
       const page = await text(join(site, `dist/incidents/${id}/index.html`));
       const { canonical, item } = rssItemFor(rss, id);
       const row = rowFor(feed, `/incidents/${id}/`);
-      assert.ok(page.includes(`content="${canonical}"`));
+      assert.ok(page.includes(`content="https://tower21.org/ru/incidents/${id}/"`));
       assertLocaleOg(page, RU_OG, id);
       assert.ok(page.includes(`${Number(date.slice(-2))} сентября 2034`));
       assert.ok(item.includes(`<guid isPermaLink="true">${canonical.replace('https://tower21.org', 'https://sec.21ideas.org')}</guid>`));
@@ -1089,7 +1117,7 @@ links: [{label: Source, url: "https://source.example/advice"}]
         assert.ok(output.includes('Follow this publication'));
         assert.doesNotMatch(output, /status-note|Статус угрозы|Срочность действий/);
       }
-      if (parent) assert.ok(page.includes(`Апдейт инцидента: <a href="/incidents/mixed-${parent}/"`));
+      if (parent) assert.ok(page.includes(`Апдейт инцидента: <a href="/ru/incidents/mixed-${parent}/"`));
       const members = cases.filter(([member, , memberParent]) => (parent ?? name) === (memberParent ?? member));
       const history = page.match(/<div class="thread">[\s\S]*?<\/div>/)?.[0];
       assert.ok(history);
@@ -1189,7 +1217,7 @@ test('English and Russian collections isolate equal basenames and emit only real
     assert.ok(!rss.includes('Coldcard advisory update'));
     assert.ok(enRoute.includes(`rel="canonical" href="https://tower21.org/en/incidents/${EN_V1_FIXTURE_ID}/"`));
     assert.ok(ruRoute.includes(
-      `rel="alternate" hreflang="ru" href="https://tower21.org/incidents/${EN_V1_FIXTURE_ID}/"`,
+      `rel="alternate" hreflang="ru" href="https://tower21.org/ru/incidents/${EN_V1_FIXTURE_ID}/"`,
     ));
     assert.ok(ruRoute.includes(
       `rel="alternate" hreflang="en" href="https://tower21.org/en/incidents/${EN_V1_FIXTURE_ID}/"`,
@@ -1198,7 +1226,7 @@ test('English and Russian collections isolate equal basenames and emit only real
       `rel="alternate" hreflang="en" href="https://tower21.org/en/incidents/${EN_V1_FIXTURE_ID}/"`,
     ));
     assert.ok(enRoute.includes(
-      `rel="alternate" hreflang="ru" href="https://tower21.org/incidents/${EN_V1_FIXTURE_ID}/"`,
+      `rel="alternate" hreflang="ru" href="https://tower21.org/ru/incidents/${EN_V1_FIXTURE_ID}/"`,
     ));
     assert.ok(ruRoute.includes('rel="alternate" type="application/rss+xml"'));
     assert.ok(enRoute.includes('rel="alternate" type="application/rss+xml" title="Tower 21" href="https://tower21.org/en/rss.xml"'));
@@ -1308,7 +1336,7 @@ sourceUrl: "https://example.com/history"
     for (const id of ['fixture-en-thread-update-1', 'fixture-en-thread-update-2']) {
       const page = await text(join(site, 'dist/en/incidents', id, 'index.html'));
       assert.ok(page.includes('Update to incident'));
-      assert.ok(page.includes(`href="/incidents/${root}/"`));
+      assert.ok(page.includes(`href="/ru/incidents/${root}/"`));
       assert.ok(page.includes('Russian incident history'));
       assert.ok(page.includes(`data-incident-root="${root}"`));
       assert.ok(page.includes('data-incident-date="2035-12-31T23:59:59.000Z"'));
@@ -1316,10 +1344,10 @@ sourceUrl: "https://example.com/history"
     const trueOrphan = await text(join(site, 'dist/en/incidents/fixture-en-true-orphan/index.html'));
     assert.ok(trueOrphan.includes('Update to incident.'));
     assertLocaleOg(trueOrphan, EN_OG, 'EN true orphan');
-    assert.ok(!trueOrphan.includes('href="/incidents/fixture-missing-in-both-locales/"'));
+    assert.ok(!trueOrphan.includes('href="/ru/incidents/fixture-missing-in-both-locales/"'));
     const externalRootUpdate = await text(join(site, 'dist/en/incidents/fixture-en-external-root-update/index.html'));
     assert.ok(externalRootUpdate.includes('Update to incident.'));
-    assert.ok(!externalRootUpdate.includes('href="/incidents/fixture-external-root/"'));
+    assert.ok(!externalRootUpdate.includes('href="/ru/incidents/fixture-external-root/"'));
     assert.ok(externalRootUpdate.includes('data-incident-date="2035-12-30T00:00:00.000Z"'));
 
     await writeFile(join(enDirectory, `${root}.md`), enArtifact({
@@ -1521,7 +1549,7 @@ test('historical English translations stay visible without becoming new RSS or J
     for (const slug of NOVEMBER_EN_IMPORT_IDS) {
       const enPage = await text(join(site, `dist/en/incidents/${slug}/index.html`));
       const ruPage = await text(join(site, `dist/incidents/${slug}/index.html`));
-      assert.ok(enPage.includes(`rel="alternate" hreflang="ru" href="https://tower21.org/incidents/${slug}/"`), slug);
+      assert.ok(enPage.includes(`rel="alternate" hreflang="ru" href="https://tower21.org/ru/incidents/${slug}/"`), slug);
       assert.ok(ruPage.includes(`rel="alternate" hreflang="en" href="https://tower21.org/en/incidents/${slug}/"`), slug);
       const { data } = english.find(({ id }) => id === slug);
       for (const { url } of data.links) assert.ok(enPage.includes(`href="${url}"`), slug);
@@ -1682,7 +1710,8 @@ async function checkInstructionSurfaces({ omitWarningActions }) {
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
     for (const locale of ['ru', 'en']) {
       const prefix = locale === 'en' ? 'en/' : '';
-      const feed = await text(join(site, `dist/${prefix}feed/index.html`));
+      const htmlPrefix = locale === 'en' ? 'en/' : 'ru/';
+      const feed = await text(join(site, `dist/${htmlPrefix}feed/index.html`));
       const rss = await text(join(site, `dist/${prefix}rss.xml`));
       const json = JSON.parse(await text(join(site, 'dist', prefix, 'incidents.json')));
       const productRss = await text(join(site, `dist/${prefix}rss/bitcoin-core.xml`));
@@ -1692,11 +1721,11 @@ async function checkInstructionSurfaces({ omitWarningActions }) {
       assert.ok(card.includes('--accent: var(--dim)'));
       for (const { name, data } of instructionCases) {
         const id = `fixture-instruction-v1-${name}`;
-        const page = await text(join(site, `dist/${prefix}incidents/${id}/index.html`));
+        const page = await text(join(site, `dist/${htmlPrefix}incidents/${id}/index.html`));
         const { item, canonical } = rssItemFor(rss, id, locale);
         assert.equal(rssItemFor(productRss, id, locale).item, item);
         const content = rssContent(item);
-        const row = rowFor(feed, `/${prefix}incidents/${id}/`);
+        const row = rowFor(feed, `/${htmlPrefix}incidents/${id}/`);
         const dangerous = data.unsafeInstruction === true;
         const entry = json.items.find(post => post.id === id);
         assert.equal(entry.title, locale === 'en' ? 'English ' + data.title : data.title);
@@ -1746,12 +1775,14 @@ async function checkInstructionSurfaces({ omitWarningActions }) {
         }
         assert.deepEqual(rowAudiences(row), ['holders', 'developers']);
         assert.ok(item.includes(`<category>${locale === 'en' ? 'Hodlers' : 'Ходлеры'}</category>`));
-        assert.ok(page.includes(`rel="canonical" href="${canonical}"`));
+        assert.equal(entry.url, canonical);
+        const htmlCanonical = `https://tower21.org/${htmlPrefix}incidents/${id}/`;
+        assert.ok(page.includes(`rel="canonical" href="${htmlCanonical}"`));
         assert.ok(page.includes(`hreflang="${locale === 'en' ? 'ru' : 'en'}"`));
         assert.ok(page.includes(`content="${data.pubDate}"`));
         assert.ok(item.includes(`<pubDate>${new Date(data.pubDate.replace('00:00:00', locale === 'en' ? '00:05:00' : '00:00:00')).toUTCString()}</pubDate>`));
-        if (name === 'dangerous-update') assert.ok(page.includes(`href="/${prefix}incidents/fixture-instruction-v1-dangerous-root/"`));
-        if (name === 'dangerous-orphan') assert.ok(!page.includes(`href="/${prefix}incidents/fixture-instruction-v1-missing-root/"`));
+        if (name === 'dangerous-update') assert.ok(page.includes(`href="/${htmlPrefix}incidents/fixture-instruction-v1-dangerous-root/"`));
+        if (name === 'dangerous-orphan') assert.ok(!page.includes(`href="/${htmlPrefix}incidents/fixture-instruction-v1-missing-root/"`));
         if (name === 'confirmed-compromise') assert.ok(content.includes('The vendor confirmed the account compromise.'));
       }
     }
@@ -1862,7 +1893,7 @@ test('the Russian and English source catalogs link to the same monitored sources
     assert.match(russian, /<html lang="ru">/);
     assert.match(english, /<html lang="en">/);
     assert.ok(russian.includes('hreflang="en" href="https://tower21.org/en/sources/"'));
-    assert.ok(english.includes('hreflang="ru" href="https://tower21.org/sources/"'));
+    assert.ok(english.includes('hreflang="ru" href="https://tower21.org/ru/sources/"'));
     assert.ok(russian.includes('Манифесты прошивок'));
     assert.ok(english.includes('Firmware manifests'));
     const { updatedAt, sources } = registry;

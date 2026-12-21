@@ -28,7 +28,7 @@ const post = (...audience: string[]) => ({ id: audience.join('+') || 'none', aud
 
 test('the query key and reset target are the shareable contract', () => {
   assert.equal(AUDIENCE_QUERY_KEY, 'audience');
-  for (const id of AUDIENCE_IDS) assert.equal(audienceHref(id), `/feed?audience=${id}`);
+  for (const id of AUDIENCE_IDS) assert.equal(audienceHref(id), `/ru/feed/?audience=${id}`);
 });
 
 test('recognized values deduplicate and serialize in canonical order', () => {

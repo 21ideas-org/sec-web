@@ -8,7 +8,7 @@ interface Props { entry: Incident; }
 const { entry } = Astro.props;
 const d = entry.data;
 const date = dateShort(d.pubDate);
-const href = d.external ? d.sourceUrl : `/incidents/${entry.id}/`;
+const href = d.external ? d.sourceUrl : `/ru/incidents/${entry.id}/`;
 const urgency = displayUrgency(d);
 // Только собственные публикации участвуют в фильтре: хроника — соседний раздел,
 // и её значения не должны попадать в результат фильтрации.

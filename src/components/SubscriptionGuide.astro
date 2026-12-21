@@ -5,13 +5,14 @@ import FeedActions from './FeedActions.astro';
 import ToggleLabel from './ToggleLabel.astro';
 import catalogue from '../data/product-subscriptions.json';
 import { subscriptionCoverage } from '../data/subscription-coverage.ts';
+import { projectUpdatesPage } from '../project-updates.ts';
 import { productRssPath, productSubscriptionIds, productSubscriptionLabel } from '../product-subscriptions.ts';
 
 interface Props { locale: 'ru' | 'en' }
 const { locale } = Astro.props;
 const en = locale === 'en';
 const alternateLocale = en ? 'ru' : 'en';
-const counterpartUrl = en ? '/subscribe/' : '/en/subscribe/';
+const counterpartUrl = en ? '/ru/subscribe/' : '/en/subscribe/';
 const title = en ? 'Subscribe to alerts' : 'Подписка на оповещения';
 const description = en
   ? 'Subscribe to Tower 21 alerts via the main RSS feed or choose individual products and topics.'
@@ -19,7 +20,7 @@ const description = en
 const mainFeed = en ? 'Main feed' : 'Общая лента';
 const rssPath = en ? '/en/rss.xml' : '/rss.xml';
 const prefix = en ? '/en' : '';
-const updatesPath = prefix + '/updates/';
+const { index: updatesPath, rssUrl: updatesRssPath } = projectUpdatesPage(locale);
 const updatesTitle = en ? 'Project updates' : 'Новости проекта';
 const jsonPath = prefix + '/incidents.json';
 const jsonDocs = en
@@ -42,7 +43,7 @@ const feeds = productSubscriptionIds.map(id => ({
 ---
 
 <Base {title} {description} {locale} rssUrl={rssPath}
-  canonicalPath={en ? '/en/subscribe/' : '/subscribe/'}
+  canonicalPath={en ? '/en/subscribe/' : '/ru/subscribe/'}
   {counterpartUrl} {languageAnchors}
 >
   <main class="subscriptions">
@@ -63,7 +64,7 @@ const feeds = productSubscriptionIds.map(id => ({
         <p>{en
           ? <>I share news about the site and subscriptions on the <a href={updatesPath}>updates page</a>. It has its own RSS feed.</>
           : <>Об изменениях на сайте и в подписках я пишу на <a href={updatesPath}>странице обновлений</a>. У неё есть своя RSS-лента.</>}</p>
-        <FeedActions name={updatesTitle} path={updatesPath + 'rss.xml'} {locale} />
+        <FeedActions name={updatesTitle} path={updatesRssPath} {locale} />
       </section>
     </div>
 

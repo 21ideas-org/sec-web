@@ -1,0 +1,9 @@
+---
+import RuIncidentPage from '../../../components/RuIncidentPage.astro';
+import { ruIncidentPaths } from '../../../ru-incident-paths.ts';
+
+export function getStaticPaths() {
+  return ruIncidentPaths();
+}
+---
+<RuIncidentPage {...Astro.props} />

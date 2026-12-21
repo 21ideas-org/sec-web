@@ -20,7 +20,7 @@ export async function getStaticPaths() {
       group,
       hasRussianHistory: russianPages.some((candidate) => candidate.id === group.rootSlug),
       counterpartUrl: russianPages.some((candidate) => candidate.id === entry.id)
-        ? `/incidents/${entry.id}/`
+        ? `/ru/incidents/${entry.id}/`
         : undefined,
     },
   })));
@@ -33,7 +33,7 @@ const root = group.posts.find((post) => post.id === group.rootSlug);
 const historyUrl = group.hasEnglishRoot
   ? `/en/incidents/${group.rootSlug}/`
   : hasRussianHistory
-    ? `/incidents/${group.rootSlug}/`
+    ? `/ru/incidents/${group.rootSlug}/`
     : undefined;
 const historyLabel = group.hasEnglishRoot
   ? (root?.data.title ?? 'Incident history')

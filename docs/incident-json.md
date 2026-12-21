@@ -8,7 +8,7 @@
 
 ## Как получать новые оповещения
 
-У [обновления Bisq](https://tower21.org/incidents/bisq-2026-11-20-security-alert-upd/) сразу две метки. Вот несколько полей этой записи.
+У [обновления Bisq](https://tower21.org/ru/incidents/bisq-2026-11-20-security-alert-upd/) сразу две метки. Вот несколько полей этой записи.
 
 ```json
 {
@@ -104,4 +104,4 @@ renameSync(file + '.tmp', file);
 
 ## ID продуктов и тем
 
-Все значения `productIds` есть в [каталоге подписок](https://tower21.org/subscribe/). Для программного доступа используйте ключи [реестра в формате JSON](../src/data/product-subscriptions.json).
+Все значения `productIds` есть в [каталоге подписок](https://tower21.org/ru/subscribe/). Для программного доступа используйте ключи [реестра в формате JSON](../src/data/product-subscriptions.json).

@@ -37,16 +37,16 @@ const latestUrgency = latest ? displayUrgency(latest.data) : [];
       <section class="sec">
         {/* Тот же .sec-h, что у «Ранее» и «Хроник», и так же ведёт туда, куда
             указывает, — на сам инцидент. Ранг один, значит и вид, и поведение одни. */}
-        <div class="sec-h"><h2><a href={`/incidents/${latest.id}/`}>Последний инцидент</a></h2></div>
+        <div class="sec-h"><h2><a href={`/ru/incidents/${latest.id}/`}>Последний инцидент</a></h2></div>
         <article class="card panel" style={`--accent: ${urgencyAccent(latestUrgency)}`}>
           <div class="tags">
             <Urgency tags={latestUrgency} />
             <Audience values={latest.data.audience} />
             <span class="aud when">{latestDate}</span>
           </div>
-          <h2><a href={`/incidents/${latest.id}/`} set:html={incidentProse(latest.data.title)} /></h2>
+          <h2><a href={`/ru/incidents/${latest.id}/`} set:html={incidentProse(latest.data.title)} /></h2>
           <p set:html={incidentProse(latest.data.description)} />
-          <a class="go" href={`/incidents/${latest.id}/`}>Подробности</a>
+          <a class="go" href={`/ru/incidents/${latest.id}/`}>Подробности</a>
         </article>
       </section>
     )
@@ -61,7 +61,7 @@ const latestUrgency = latest ? displayUrgency(latest.data) : [];
     rest.length > 0 && (
       <section class="sec">
         {/* Как и у хроник: заголовок ведёт в ленту, отдельной ссылки справа нет. */}
-        <div class="sec-h"><h2><a href="/feed">Ранее</a></h2></div>
+        <div class="sec-h"><h2><a href="/ru/feed/">Ранее</a></h2></div>
         <div class="rows">{rest.map((e) => <Row entry={e} />)}</div>
       </section>
     )
@@ -72,7 +72,7 @@ const latestUrgency = latest ? displayUrgency(latest.data) : [];
       <section class="sec">
         {/* Заголовок — ссылка на ту же секцию в ленте: на главной хроника обрезана
             восемью строками, и «показать остальные» здесь единственное, что нужно. */}
-        <div class="sec-h"><h2><a href="/feed#archive">Хроники</a></h2></div>
+        <div class="sec-h"><h2><a href="/ru/feed/#archive">Хроники</a></h2></div>
         <div class="rows arch">{hist.map((e) => <Row entry={e} />)}</div>
       </section>
     )

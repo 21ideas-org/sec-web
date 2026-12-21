@@ -15,7 +15,8 @@ const now = Date.parse('2026-12-13T00:00:00.000Z');
 const locales = {
   ru: {
     prefix: '',
-    index: '/updates/',
+    index: '/ru/updates/',
+    feedIndex: '/updates/',
     other: '/en/updates/',
     empty: 'Новостей пока нет',
     intro: 'О ленте новостей проекта',
@@ -25,7 +26,8 @@ const locales = {
   en: {
     prefix: '/en',
     index: '/en/updates/',
-    other: '/updates/',
+    feedIndex: '/en/updates/',
+    other: '/ru/updates/',
     empty: 'No project updates yet',
     intro: 'About this project feed',
     introText: 'Follow this feed for new subscriptions, changes to feed URLs and other project news. Add it to your RSS reader to receive updates.',
@@ -54,7 +56,7 @@ function article({ title, summary, pubDate = publishedAt, draft, extra = '' }, b
 }
 
 function directory(site, locale) {
-  return join(site, 'src/content' + locales[locale].index);
+  return join(site, 'src/content' + locales[locale].feedIndex);
 }
 
 async function writeArticle(site, locale, slug, value) {
@@ -83,29 +85,30 @@ function output(site, route) {
 }
 
 async function readFeed(site, locale) {
-  const { index, title } = locales[locale];
-  const xml = await output(site, index + 'rss.xml');
+  const { feedIndex, title } = locales[locale];
+  const xml = await output(site, feedIndex + 'rss.xml');
   const { channel } = parser.parse(xml).rss;
   assert.equal(channel.language, locale);
-  assert.equal(channel.link, origin + index);
+  assert.equal(channel.link, origin + feedIndex);
   assert.ok(channel.title.startsWith(title));
   return { xml, items: channel.item };
 }
 
 async function checkPage(site, locale, path, counterpart, paired) {
-  const { index, title } = locales[locale];
+  const { feedIndex, title } = locales[locale];
   const html = await output(site, path);
+  if (locale === 'ru') assert.equal(await output(site, path.slice('/ru'.length)), html);
   const opposite = locale === 'ru' ? 'en' : 'ru';
   assert.ok(html.includes(`<html lang="${locale}">`));
   assert.ok(html.includes(`rel="canonical" href="${origin + path}"`));
   assert.ok(html.includes(`rel="alternate" type="application/rss+xml" title="${title}`));
-  assert.match(html, new RegExp(`<link rel="alternate" type="application/rss\\+xml"[^>]*href="${origin + index}rss\\.xml"`));
-  assert.match(html, new RegExp(`<a [^>]*href="${index}rss\\.xml"`));
+  assert.match(html, new RegExp(`<link rel="alternate" type="application/rss\\+xml"[^>]*href="${origin + feedIndex}rss\\.xml"`));
+  assert.match(html, new RegExp(`<a [^>]*href="${feedIndex}rss\\.xml"`));
   const content = querySelector(parse(html), 'main');
   const rss = querySelector(content, 'a[data-rss-link]');
-  assert.ok(rss, index);
-  assert.equal(rss.attributes.href, index + 'rss.xml');
-  assert.equal(querySelector(content, '[data-rss-manual] textarea').children[0].value, origin + index + 'rss.xml');
+  assert.ok(rss, feedIndex);
+  assert.equal(rss.attributes.href, feedIndex + 'rss.xml');
+  assert.equal(querySelector(content, '[data-rss-manual] textarea').children[0].value, origin + feedIndex + 'rss.xml');
   assert.ok('hidden' in querySelector(content, 'button[data-rss-copy]').attributes);
   assert.ok(html.includes(`data-language-switch href="${counterpart}"`));
   assert.equal(html.includes(`hreflang="${locale}" href="${origin + path}"`), paired);
@@ -124,7 +127,7 @@ async function incidentSnapshot(site) {
   const dist = join(site, 'dist');
   const incidentPaths = /^(en\/)?(?:incidents\/.*\.html|incidents\.json|rss\.xml|index\.html|feed\/index\.html)$/;
   const paths = (await readdir(dist, { recursive: true }))
-    .filter(path => path === 'ru/index.html' || incidentPaths.test(path))
+    .filter(path => incidentPaths.test(path.replace(/^ru\//, '')))
     .sort();
   const hash = createHash('sha256');
   for (const path of paths) hash.update(path + '\0' + await text(join(dist, path)) + '\0');
@@ -141,7 +144,7 @@ test('project news replaces only its own intro and preserves existing incident o
     build(site);
     const baseline = await incidentSnapshot(site);
     const originalFeeds = {};
-    for (const [locale, { index, other, intro, introText, empty }] of Object.entries(locales)) {
+    for (const [locale, { index, feedIndex, other, intro, introText, empty }] of Object.entries(locales)) {
       const html = await checkPage(site, locale, index, other, true);
       assert.ok(html.includes(empty));
       const { xml, items } = await readFeed(site, locale);
@@ -149,7 +152,7 @@ test('project news replaces only its own intro and preserves existing incident o
       assert.equal(items[0].title, intro);
       assert.equal(items[0].description, introText);
       assert.equal(items[0]['content:encoded'].trim(), `<p>${introText}</p>`);
-      checkIdentity(items[0], origin + index, '2026-12-12T00:00:00.000Z');
+      checkIdentity(items[0], origin + feedIndex, '2026-12-12T00:00:00.000Z');
       assert.equal(existsSync(join(site, 'dist' + index, 'product-rss', 'index.html')), false);
       originalFeeds[locale] = xml;
     }
@@ -162,9 +165,9 @@ test('project news replaces only its own intro and preserves existing incident o
     checkIdentity(firstRu.items[0], origin + '/updates/product-rss/', publishedAt);
     assert.equal((await readFeed(site, 'en')).xml, originalFeeds.en);
     assert.equal(existsSync(join(site, 'dist/en/updates/product-rss/index.html')), false);
-    await checkPage(site, 'ru', '/updates/product-rss/', '/en/updates/', false);
-    const ruIndex = await checkPage(site, 'ru', '/updates/', '/en/updates/', true);
-    assert.ok(ruIndex.includes('href="/updates/product-rss/"'));
+    await checkPage(site, 'ru', '/ru/updates/product-rss/', '/en/updates/', false);
+    const ruIndex = await checkPage(site, 'ru', '/ru/updates/', '/en/updates/', true);
+    assert.ok(ruIndex.includes('href="/ru/updates/product-rss/"'));
     assert.ok(!ruIndex.includes(locales.ru.empty));
 
     await writeArticle(site, 'en', 'product-rss', drafts.en);
@@ -195,19 +198,21 @@ test('project news replaces only its own intro and preserves existing incident o
     assert.deepEqual(await incidentSnapshot(site), baseline);
 
     const publishedFeeds = {};
-    for (const [locale, { index, other, intro, prefix }] of Object.entries(locales)) {
+    for (const [locale, { index, feedIndex, other, intro, prefix }] of Object.entries(locales)) {
       const indexHtml = await checkPage(site, locale, index, other, true);
       assert.ok(indexHtml.includes(`href="${index}product-rss/"`));
       const html = await checkPage(site, locale, index + 'product-rss/', other + 'product-rss/', true);
       assert.ok(html.includes(`datetime="${publishedAt}"`));
       assert.match(html, locale === 'ru' ? />12 декабря 2026</ : />12 December 2026</);
-      assert.ok(html.includes(`href="${origin + prefix}/subscribe/"`));
+      const subscribePath = (locale === 'ru' ? '/ru' : prefix) + '/subscribe/';
+      assert.ok(html.includes(`href="${origin + subscribePath}"`));
       const { xml, items } = await readFeed(site, locale);
-      const first = items.find(item => item.link === origin + index + 'product-rss/');
-      checkIdentity(first, origin + index + 'product-rss/', publishedAt);
+      const first = items.find(item => item.link === origin + feedIndex + 'product-rss/');
+      checkIdentity(first, origin + feedIndex + 'product-rss/', publishedAt);
       const body = drafts[locale].split(/^---$/m)[2].trim();
       for (const [, href] of body.matchAll(/\]\((https:\/\/[^\s)]+)\)/g)) {
-        assert.ok(html.includes(`href="${href}"`), href);
+        const articleHref = href === origin + '/subscribe/' ? origin + '/ru/subscribe/' : href;
+        assert.ok(html.includes(`href="${articleHref}"`), articleHref);
         assert.ok(first['content:encoded'].includes(`href="${href}"`), href);
       }
       assert.equal(first['content:encoded'].match(/<p>/g)?.length, body.split(/\n\s*\n/).length);
@@ -229,7 +234,9 @@ test('project news replaces only its own intro and preserves existing incident o
     assert.match(escaped['content:encoded'], /href="https:\/\/tower21\.org\/subscribe\/\?a=1&amp;b=2"/);
     assert.ok(escaped['content:encoded'].includes(`href="${origin}/updates/${collisionId}/#update-content"`));
     assert.match(escaped['content:encoded'], /<code>&lt;unsafe&gt;<\/code>/);
-    const unpaired = await checkPage(site, 'ru', `/updates/${collisionId}/`, '/en/updates/', false);
+    const unpaired = await checkPage(site, 'ru', `/ru/updates/${collisionId}/`, '/en/updates/', false);
+    assert.ok(unpaired.includes(`href="${origin}/ru/subscribe/?a=1&amp;b=2"`));
+    assert.ok(unpaired.includes(`href="${origin}/ru/updates/${collisionId}/#update-content"`));
     assert.ok(unpaired.includes('<code class="update-flag">-onlynet</code>'));
     assert.ok(unpaired.includes('<code class="update-flag">-onlynet=onion</code>'));
     assert.ok(unpaired.includes(`<code>${codeUrl}</code>`));

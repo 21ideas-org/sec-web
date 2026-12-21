@@ -27,8 +27,9 @@ Issue обязан содержать применимые решения websit
 - RU reader загружает только `src/content/incidents/` и `src/content/archive/`; EN v1
   берёт статьи только из `src/content/en/incidents/`; для общих ID подписок использует поле
   `product` опубликованной русской пары. Одинаковый basename в локалях обязан
-  давать независимые collection IDs и routes `/incidents/<slug>/` и
-  `/en/incidents/<slug>/` без утечки контента между ними.
+  давать независимые collection IDs и canonical `/ru/incidents/<slug>/` и
+  `/en/incidents/<slug>/` без утечки контента между ними. Старый
+  `/incidents/<slug>/` отдаёт тот же русский HTML напрямую с HTTP 200.
 - Ручные EN-хроники — отдельная strict collection `enArchive` из `src/content/en/archive/`:
   только external source references, без своих страниц, RSS, audience или счётчика.
 - EN v1 artifact — строгий immutable frontmatter contract с обязательным
@@ -99,7 +100,7 @@ Issue обязан содержать применимые решения websit
   Audience, identity, thread links и source provenance независимы от status facts.
 - Единственная нормализация audience — `src/audience.ts` (`normalizeAudience`), единственная
   логика фильтра — `src/audience-filter.ts`; браузерный скрипт импортирует их, а не заводит
-  свой словарь. Состояние фильтра живёт в URL (`/feed?audience=<id>` для RU,
+  свой словарь. Состояние фильтра живёт в URL (`/ru/feed/?audience=<id>` для RU,
   `/en/feed?audience=<id>` для EN, повторяющийся ключ,
   OR-совпадение, все четыре ID = лента без фильтра, нераспознанное значение = явное
   invalid-состояние со сбросом). Фильтрация клиентская, поверх уже отрендеренных строк:
@@ -135,7 +136,8 @@ Issue обязан содержать применимые решения websit
   страниц описан в [#592](https://github.com/21ideas-org/sec-watcher-bot/issues/592).
 - Existing `src/content/**/*.md` URLs/frontmatter не переписывать массово.
 - Donation addresses намеренно публичны; они живут только в `src/consts.ts` и
-  показываются только на `/support` и `/en/support`. Не дублировать их в alert content.
+  показываются только на `/ru/support/`, совместимом `/support/` и `/en/support/`.
+  Не дублировать их в alert content.
 - EN incident pages/content/RSS items создаются только из `enIncidents`; RU metadata
   разрешена для chronology, history, locale pairing и расчёта общих `productIds` по полю `product`, без переноса RU prose.
   EN chronology использует общий `pubDate`. Дата RSS зависит от политики импорта выше.
@@ -148,6 +150,9 @@ Issue обязан содержать применимые решения websit
   отдельно от префиксов глубоких страниц и URL подписок. Ссылки каналов в общих
   и продуктовых RSS ведут на главную своего языка, ссылки и GUID записей
   сохраняют отдельный контракт.
+- Русские глубокие HTML-страницы имеют canonical под `/ru/`. Прежние HTML-пути
+  рендерят тот же контент с новым canonical, без редиректа и без записи в sitemap.
+  Адреса RSS/JSON и пути к записям в их выдаче сохраняют историческую форму.
 
 - Missing/unknown status не создаёт публичных claims; без известных фактов card neutral.
   Audience отображается независимо по собственному контракту.

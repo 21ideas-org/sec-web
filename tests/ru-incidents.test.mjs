@@ -53,7 +53,7 @@ test('RU orphan counters follow routable roots before and after a missing parent
 
     buildAtFixedTime(site);
     const index = await text(join(site, 'dist/ru/index.html'));
-    assert.ok(index.includes('href="/incidents/counter-latest-update/"'));
+    assert.ok(index.includes('href="/ru/incidents/counter-latest-update/"'));
     assert.ok(index.includes('data-since="2026-11-13T00:00:00.000Z"'), 'the newest visible orphan anchors the counter, not the later update or ineligible parents');
     assert.match(index, /за год<b>6<\/b>/, 'normal thread + four independent orphans + exact year boundary');
     assert.match(index, /всего<b>9<\/b>/, 'published post count still includes updates');
@@ -67,7 +67,7 @@ test('RU orphan counters follow routable roots before and after a missing parent
     ]) {
       const page = await text(join(site, 'dist/incidents', id, 'index.html'));
       assert.ok(!page.includes('class="up-of"'), `${id} remains standalone`);
-      assert.ok(!page.includes(`href="/incidents/${parent}/"`), `${id} has no broken parent link`);
+      assert.ok(!page.includes(`href="/ru/incidents/${parent}/"`), `${id} has no broken parent link`);
       rssItemFor(rss, id);
     }
     for (const id of ['counter-draft-root', 'counter-external-root']) {
@@ -84,10 +84,10 @@ test('RU orphan counters follow routable roots before and after a missing parent
     for (const id of ['counter-missing-child', 'counter-missing-sibling']) {
       const page = await text(join(site, 'dist/incidents', id, 'index.html'));
       assert.ok(page.includes('class="up-of"'));
-      assert.ok(page.includes('href="/incidents/counter-missing-root/"'));
+      assert.ok(page.includes('href="/ru/incidents/counter-missing-root/"'));
       assert.ok(page.includes(`<span class="self">${id}</span>`));
       const other = id === 'counter-missing-child' ? 'counter-missing-sibling' : 'counter-missing-child';
-      assert.ok(page.includes(`href="/incidents/${other}/"`));
+      assert.ok(page.includes(`href="/ru/incidents/${other}/"`));
     }
   });
 });
@@ -142,8 +142,10 @@ test('RU subscriptions include more than 50 posts in deterministic order with fu
     await put('rss-tie-Z', tieDate);
     await checkFeed([...recent, ...filler, 'rss-tie-Z', 'rss-tie-a']);
     const root = await text(join(site, 'dist/incidents/rss-tie-a/index.html'));
-    assert.ok(root.includes('href="/incidents/rss-update/"'));
-    assert.ok((await text(join(site, 'dist/feed/index.html'))).includes('href="/incidents/rss-tie-a/"'));
+    assert.equal(await text(join(site, 'dist/ru/incidents/rss-tie-a/index.html')), root);
+    assert.ok(root.includes('rel="canonical" href="https://tower21.org/ru/incidents/rss-tie-a/"'));
+    assert.ok(root.includes('href="/ru/incidents/rss-update/"'));
+    assert.ok((await text(join(site, 'dist/feed/index.html'))).includes('href="/ru/incidents/rss-tie-a/"'));
     assert.match(await text(join(site, 'dist/ru/index.html')), /всего<b>51<\/b>/);
   });
 });

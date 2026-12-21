@@ -21,7 +21,7 @@ const { posts, current } = Astro.props;
             <span class="dt">{dateDay(e.data.pubDate)}</span>
             {e.id === current
               ? <span class="self" set:html={incidentProse(e.data.title)} />
-              : <a href={`/incidents/${e.id}/`} set:html={incidentProse(e.data.title)} />}
+              : <a href={`/ru/incidents/${e.id}/`} set:html={incidentProse(e.data.title)} />}
           </li>
         ))}
       </ol>

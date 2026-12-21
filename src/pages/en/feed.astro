@@ -9,7 +9,7 @@ import { SITE_NAME } from '../../consts.ts';
 const posts = await allEnIncidents();
 const history = await allEnArchive();
 ---
-<Base locale="en" title={`Incidents · ${SITE_NAME}`} description="English Bitcoin security alerts and incident updates." counterpartUrl="/feed/">
+<Base locale="en" title={`Incidents · ${SITE_NAME}`} description="English Bitcoin security alerts and incident updates." counterpartUrl="/ru/feed/">
   <section class="sec">
     <div class="sec-h"><h1>Incidents</h1><AudienceFilter locale="en" /><RssCopy locale="en" name="Main alert feed" path="/en/rss.xml" /></div>
     <noscript><p class="note" data-audience-nojs>Audience filtering requires JavaScript. All English alerts are shown.</p></noscript>

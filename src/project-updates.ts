@@ -6,7 +6,8 @@ import { projectUpdateHtml } from './project-update-markdown.ts';
 const editorial = {
   ru: {
     collection: 'projectUpdates',
-    index: '/updates/',
+    index: '/ru/updates/',
+    feedIndex: '/updates/',
     title: 'Новости проекта',
     description: 'Новые подписки, изменения лент и другие новости Tower 21.',
     empty: 'Новостей пока нет.',
@@ -20,6 +21,7 @@ const editorial = {
   en: {
     collection: 'enProjectUpdates',
     index: '/en/updates/',
+    feedIndex: '/en/updates/',
     title: 'Project updates',
     description: 'New subscriptions, feed changes and other Tower 21 news.',
     empty: 'No project updates yet.',
@@ -44,7 +46,7 @@ export function projectUpdatesPage(locale: ProjectUpdateLocale) {
   return {
     ...copy,
     otherIndex: editorial[locale === 'ru' ? 'en' : 'ru'].index,
-    rssUrl: copy.index + 'rss.xml',
+    rssUrl: copy.feedIndex + 'rss.xml',
     rssTitle: `${copy.title} · ${SITE_NAME}`,
   };
 }
@@ -78,7 +80,7 @@ function rssDescription(text: string): string {
 
 export async function projectUpdatesRss(locale: ProjectUpdateLocale) {
   const copy = projectUpdatesPage(locale);
-  const site = new URL(copy.index, SITE_URL);
+  const site = new URL(copy.feedIndex, SITE_URL);
   const entries = await publishedProjectUpdates(locale);
   const items = entries.map((entry) => {
     const link = new URL(entry.id + '/', site);

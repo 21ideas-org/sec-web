@@ -3,7 +3,7 @@ import { EN_TELEGRAM_URL, HOME_PATH, NOSTR_URL, SITE_NAME, SITE_REPOSITORY_URL, 
 interface Props { locale?: 'ru' | 'en'; }
 const { locale = 'ru' } = Astro.props;
 const en = locale === 'en';
-const prefix = en ? '/en' : '';
+const prefix = en ? '/en' : '/ru';
 const rssLabel = en ? 'Choose an RSS feed' : 'Выбрать RSS-ленту';
 const supportLabel = en ? 'Support the project' : 'Поддержать проект';
 ---
