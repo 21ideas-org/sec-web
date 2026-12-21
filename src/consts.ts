@@ -10,7 +10,7 @@ export const EN_TELEGRAM_URL = 'https://t.me/bitcoin_watch';
 export const SITE_REPOSITORY_URL = 'https://github.com/21ideas-org/sec-web';
 export const NOSTR_URL = 'https://njump.me/npub1wjjg5mhurz8gpl9vsadll4p2wgyvvdstq24uz7apnnfuz4tj9gjsf230v6';
 
-// Поддержка. Реквизиты живут ТОЛЬКО здесь и показываются ТОЛЬКО на /support.
+// Поддержка. Реквизиты живут ТОЛЬКО здесь и показываются ТОЛЬКО на страницах поддержки.
 // В оповещении стоит ссылка на страницу, а не адрес: пост вида «🚨 срочно
 // обновитесь» с платёжным реквизитом рядом — структурно тот же паттерн, от
 // которого канал защищает, и подмену адреса в таком посте читатель не заметит.

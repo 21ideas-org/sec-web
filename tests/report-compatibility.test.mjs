@@ -27,6 +27,7 @@ const hashes = {
 const origin = 'https://tower21.org';
 const prefix = locale => locale === 'en' ? '/en' : '';
 const path = (locale, id) => prefix(locale) + '/incidents/' + id + '/';
+const htmlPath = (locale, id) => (locale === 'ru' ? '/ru' : '') + path(locale, id);
 const privateFields = /PRIVATE_|unselected\.invalid|linkRefs|instructionEvidence|primarySourceUrl|leaseOwner|\breason\b/;
 const parser = new XMLParser({
   ignoreAttributes: false, trimValues: false, parseTagValue: false,
@@ -75,16 +76,20 @@ const texts = (node, selector) => all(node, selector).map(visible);
 const links = (node, selector) => all(node, selector).map(a => ({ label: visible(a), url: unescape(a.attributes.href) }));
 
 async function checkPage(site, locale, entry, { paired = false, thread = [] } = {}) {
-  const { id, url, title, description, action, pubDate, parent } = entry;
-  const raw = await text(join(site, 'dist', path(locale, id), 'index.html'));
+  const { id, title, description, action, pubDate, parent } = entry;
+  const canonical = htmlPath(locale, id);
+  const raw = await text(join(site, 'dist', canonical, 'index.html'));
+  if (locale === 'ru') {
+    assert.equal(await text(join(site, 'dist', path(locale, id), 'index.html')), raw);
+  }
   checkPublic(raw, locale);
   assert.ok(!raw.includes(entry.incidentKey));
   const page = parse(raw);
   assert.equal(one(page, 'html').attributes.lang, locale);
-  assert.equal(one(page, 'link[rel=canonical]').attributes.href, url);
+  assert.equal(one(page, 'link[rel=canonical]').attributes.href, origin + canonical);
   assert.equal(one(page, 'meta[property="article:published_time"]').attributes.content, pubDate);
   const alternates = all(page, 'link[hreflang]').map(({ attributes: a }) => [a.hreflang, a.href]);
-  assert.deepEqual(alternates.sort(), paired ? ['en', 'ru'].map(lang => [lang, origin + path(lang, id)]) : []);
+  assert.deepEqual(alternates.sort(), paired ? ['en', 'ru'].map(lang => [lang, origin + htmlPath(lang, id)]) : []);
   const date = new Date(pubDate).toLocaleDateString(locale === 'en' ? 'en-GB' : 'ru-RU',
     { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' }).replace(/\s*г\.$/, '');
   const article = one(page, 'article');
@@ -104,12 +109,12 @@ async function checkPage(site, locale, entry, { paired = false, thread = [] } = 
   }
   const localRoot = thread.find(post => post.id === parent);
   assert.deepEqual(links(article, '.up-of a'), parent ? [{
-    url: path(localRoot ? locale : 'ru', parent), label: localRoot?.title ?? 'Russian incident history',
+    url: htmlPath(localRoot ? locale : 'ru', parent), label: localRoot?.title ?? 'Russian incident history',
   }] : []);
   const titles = all(article, '.thread li').map(li => visible(one(li, 'a') ?? one(li, '.self')));
   assert.deepEqual(titles, thread.map(post => post.title));
   assert.deepEqual(links(article, '.thread a'),
-    thread.filter(post => post.id !== id).map(post => ({ label: post.title, url: path(locale, post.id) })));
+    thread.filter(post => post.id !== id).map(post => ({ label: post.title, url: htmlPath(locale, post.id) })));
 }
 
 async function rss(file, locale) {
@@ -171,6 +176,7 @@ test('full reports survive a late counterpart in either locale and a late Englis
     build(site);
     for (const [locale, entry, missing] of [['ru', ruRoot, update], ['en', enUpdate, root]]) {
       assert.equal(existsSync(join(site, 'dist', path(locale, missing), 'index.html')), false);
+      if (locale === 'ru') assert.equal(existsSync(join(site, 'dist', htmlPath(locale, missing), 'index.html')), false);
       await checkPage(site, locale, entry);
       await checkFeeds(site, locale, [entry]);
     }

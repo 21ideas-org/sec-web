@@ -3,13 +3,16 @@ import { HOME_PATH, SITE_NAME } from '../consts.ts';
 interface Props {
   locale?: 'ru' | 'en';
   counterpartUrl?: string;
+  canonicalPath?: string;
   languageFallbackUrl?: string;
   languageAnchors?: readonly string[];
 }
-const { locale = 'ru', counterpartUrl, languageFallbackUrl, languageAnchors = [] } = Astro.props;
-const languageUrl = counterpartUrl ?? languageFallbackUrl ?? (locale === 'en' ? '/feed' : '/en/feed');
-const path = Astro.url.pathname;
-const prefix = locale === 'en' ? '/en' : '';
+const { locale = 'ru', canonicalPath, counterpartUrl, languageFallbackUrl, languageAnchors = [] } = Astro.props;
+const languageUrl = counterpartUrl ?? languageFallbackUrl ?? (locale === 'en' ? '/ru/feed/' : '/en/feed');
+const path = canonicalPath ?? Astro.url.pathname;
+const pages = locale === 'en'
+  ? { feed: '/en/feed', subscribe: '/en/subscribe/', support: '/en/support', about: '/en/about' }
+  : { feed: '/ru/feed/', subscribe: '/ru/subscribe/', support: '/ru/support/', about: '/ru/about/' };
 const home = HOME_PATH[locale];
 const route = path.endsWith('/') ? path : path + '/';
 const isHome = route === home || (locale === 'en' && route === '/en/');
@@ -82,10 +85,10 @@ const here = (p: string) => (path.startsWith(p) ? 'page' : undefined);
 <div class="nav-frame">
   <nav class="nav" data-primary-nav aria-label={locale === 'en' ? 'Primary navigation' : 'Основная навигация'}>
     <a href={home} aria-current={isHome ? 'page' : undefined}>{locale === 'en' ? 'Overview' : 'Сводка'}</a>
-    <a href={`${prefix}/feed`} aria-current={here(`${prefix}/feed`)}>{locale === 'en' ? 'Incidents' : 'Инциденты'}</a>
-    <a href={`${prefix}/subscribe/`} aria-current={here(`${prefix}/subscribe`)}>{locale === 'en' ? 'Subscribe' : 'Подписаться'}</a>
-    <a href={`${prefix}/support`} aria-current={here(`${prefix}/support`)}>{locale === 'en' ? 'Support' : 'Поддержать'}</a>
-    <a href={`${prefix}/about`} aria-current={here(`${prefix}/about`)}>{locale === 'en' ? 'About' : 'О проекте'}</a>
+    <a href={pages.feed} aria-current={here(pages.feed)}>{locale === 'en' ? 'Incidents' : 'Инциденты'}</a>
+    <a href={pages.subscribe} aria-current={here(pages.subscribe.slice(0, -1))}>{locale === 'en' ? 'Subscribe' : 'Подписаться'}</a>
+    <a href={pages.support} aria-current={here(pages.support)}>{locale === 'en' ? 'Support' : 'Поддержать'}</a>
+    <a href={pages.about} aria-current={here(pages.about)}>{locale === 'en' ? 'About' : 'О проекте'}</a>
     {locale === 'en' && <a href="/en/sources" aria-current={here('/en/sources')}>Sources</a>}
   </nav>
 </div>

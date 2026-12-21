@@ -38,7 +38,7 @@ const languageFallbackStyle = [
     )}
   </head>
   <body>
-    <Nav locale={locale} counterpartUrl={props.counterpartUrl} languageFallbackUrl={props.languageFallbackUrl} languageAnchors={anchors} />
+    <Nav locale={locale} canonicalPath={props.canonicalPath} counterpartUrl={props.counterpartUrl} languageFallbackUrl={props.languageFallbackUrl} languageAnchors={anchors} />
     <div class="shell">
       <slot />
       <Footer locale={locale} />

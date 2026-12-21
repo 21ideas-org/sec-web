@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const counterpartUrl = locale === 'en' ? '/sources/' : '/en/sources/';
+const counterpartUrl = locale === 'en' ? '/ru/sources/' : '/en/sources/';
 const copy = {
   ru: {
     title: 'На радаре Tower 21',
@@ -71,7 +71,7 @@ const linkLabel = (link: { label: string; labelEn?: string }) =>
   locale === 'en' ? link.labelEn ?? link.label : link.label;
 ---
 
-<Base locale={locale} title={copy.title} description={copy.description} counterpartUrl={counterpartUrl}>
+<Base locale={locale} title={copy.title} description={copy.description} canonicalPath={locale === 'ru' ? '/ru/sources/' : undefined} counterpartUrl={counterpartUrl}>
   <header class="sources-intro prose">
     <h1>{copy.heading}</h1>
     <p>{copy.intro}</p>

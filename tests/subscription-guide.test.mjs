@@ -52,9 +52,10 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
 
     for (const locale of ['ru', 'en']) {
       const prefix = locale === 'en' ? '/en' : '';
-      const path = prefix + '/subscribe/';
+      const htmlPrefix = locale === 'en' ? '/en' : '/ru';
+      const path = htmlPrefix + '/subscribe/';
       const alternateLocale = locale === 'en' ? 'ru' : 'en';
-      const alternate = locale === 'en' ? '/subscribe/' : '/en/subscribe/';
+      const alternate = locale === 'en' ? '/ru/subscribe/' : '/en/subscribe/';
       const html = parse(await text(join(site, 'dist', path, 'index.html')));
       assert.equal(querySelector(html, 'html').attributes.lang, locale);
       assert.equal(querySelector(html, 'link[rel=canonical]').attributes.href, origin + path);
@@ -78,9 +79,9 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
 
       const localeLinks = locale === 'en'
         ? ['/', '/en/feed', '/en/subscribe/', '/en/support', '/en/about', '/en/sources']
-        : ['/ru/', '/feed', '/subscribe/', '/support', '/about'];
+        : ['/ru/', '/ru/feed/', '/ru/subscribe/', '/ru/support/', '/ru/about/'];
       for (const suffix of ['/', '/feed/', '/subscribe/', '/updates/', '/about/']) {
-        const route = suffix === '/' ? localeLinks[0] : prefix + suffix;
+        const route = suffix === '/' ? localeLinks[0] : htmlPrefix + suffix;
         const page = parse(await text(join(site, 'dist', route, 'index.html')));
         const footer = querySelector(page, 'footer');
         const footerHome = querySelector(footer, `a[href="${localeLinks[0]}"]`);
@@ -107,15 +108,15 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
         }
       }
 
-      const updatesPath = prefix + '/updates/';
+      const updatesPath = htmlPrefix + '/updates/';
       const updates = querySelector(html, '#project-news');
       assert.equal(querySelectorAll(updates, 'h2 a').length, 0);
       assert.equal(querySelector(updates, 'p a').attributes.href, updatesPath);
-      checkFeedActions(updates, locale, locale === 'en' ? 'Project updates' : 'Новости проекта', updatesPath + 'rss.xml');
+      checkFeedActions(updates, locale, locale === 'en' ? 'Project updates' : 'Новости проекта', prefix + '/updates/rss.xml');
       assert.equal(querySelectorAll(updates, 'textarea').length, 1);
       assert.ok(querySelector(html, 'details#alert-reliability summary'));
       assert.equal(querySelector(html, '#alert-reliability a').attributes.href, '#main-rss');
-      const about = parse(await text(join(site, 'dist', prefix + '/about/index.html')));
+      const about = parse(await text(join(site, 'dist', htmlPrefix + '/about/index.html')));
       assert.equal(querySelector(about, '#alert-reliability a').attributes.href, path + '#alert-reliability');
       const licenses = querySelectorAll(about, '.note a').map(link => link.attributes.href);
       assert.ok(licenses.includes('https://github.com/21ideas-org/sec-web/blob/main/LICENSE'));

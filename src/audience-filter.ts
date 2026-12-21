@@ -14,7 +14,7 @@ import {
  * stop selecting the posts that carry that badge.
  */
 export const AUDIENCE_QUERY_KEY = 'audience';
-export const FEED_PATH = '/feed';
+export const FEED_PATH = '/ru/feed/';
 
 /** An empty draft cannot be confirmed; the applied selection stays untouched. */
 export const EMPTY_DRAFT_MESSAGE = 'Выберите хотя бы одну аудиторию';

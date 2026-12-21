@@ -45,6 +45,12 @@ export function projectUpdateHtml(
           if (image && url.origin !== permalink.origin) {
             throw new Error('Use local site assets for article images.');
           }
+          // Keep RSS links and the base for relative assets stable. Local HTML
+          // links in the article can point to the canonical Russian pages.
+          if (!image && output === 'article' && url.origin === permalink.origin
+            && /^\/(?:about|feed|sources|subscribe|support|updates(?:\/[a-z0-9-]+)?|incidents\/[a-z0-9-]+)\/?$/.test(url.pathname)) {
+            url.pathname = '/ru' + url.pathname.replace(/\/?$/, '/');
+          }
           context.setProperty(node, key, url.href);
         },
       },
