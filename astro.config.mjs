@@ -10,7 +10,7 @@ export default defineConfig({
   cacheDir: './.astro-cache/',
   // Parallel fixture builds must also own the Vite dependency cache.
   vite: { cacheDir: './.astro-cache/vite' },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !/^\/en\/?$/.test(new URL(page).pathname) })],
   // Не добавлять rehype-плагины и подсветку в critical path: approved target пишет
   // content create-only из sec-watcher-bot, а короткая сборка сужает окно custom 404.
 });

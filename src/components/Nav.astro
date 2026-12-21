@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME } from '../consts.ts';
+import { HOME_PATH, SITE_NAME } from '../consts.ts';
 interface Props {
   locale?: 'ru' | 'en';
   counterpartUrl?: string;
@@ -10,16 +10,19 @@ const { locale = 'ru', counterpartUrl, languageFallbackUrl, languageAnchors = []
 const languageUrl = counterpartUrl ?? languageFallbackUrl ?? (locale === 'en' ? '/feed' : '/en/feed');
 const path = Astro.url.pathname;
 const prefix = locale === 'en' ? '/en' : '';
+const home = HOME_PATH[locale];
+const route = path.endsWith('/') ? path : path + '/';
+const isHome = route === home || (locale === 'en' && route === '/en/');
 const otherLanguage = locale === 'en'
   ? { lang: 'ru', label: 'Switch to Russian', title: 'Русский' }
   : { lang: 'en', label: 'Switch to English', title: 'English' };
-const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.startsWith(p)) ? 'page' : undefined);
+const here = (p: string) => (path.startsWith(p) ? 'page' : undefined);
 ---
 <header class="mast">
 <div class="mast-bar">
 <div class="mast-inner">
 <div class="top">
-  <a class="brand-home" href={`${prefix}/`} aria-label={locale === 'en' ? 'Tower 21 home' : 'Tower 21 — на главную'}>
+  <a class="brand-home" href={home} aria-label={locale === 'en' ? 'Tower 21 home' : 'Tower 21 — на главную'}>
   <svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
     <g fill="currentColor" transform="translate(0 2)">
       <path d="M4 36 76 6 124 36 112 40 112 55 118 57 118 67 76 53 10 68 10 58 16 56.64 16 39Z"/>
@@ -78,7 +81,7 @@ const here = (p: string) => (path === p || (p !== '/' && p !== '/en/' && path.st
 </div>
 <div class="nav-frame">
   <nav class="nav" data-primary-nav aria-label={locale === 'en' ? 'Primary navigation' : 'Основная навигация'}>
-    <a href={`${prefix}/`} aria-current={here(`${prefix}/`)}>{locale === 'en' ? 'Overview' : 'Сводка'}</a>
+    <a href={home} aria-current={isHome ? 'page' : undefined}>{locale === 'en' ? 'Overview' : 'Сводка'}</a>
     <a href={`${prefix}/feed`} aria-current={here(`${prefix}/feed`)}>{locale === 'en' ? 'Incidents' : 'Инциденты'}</a>
     <a href={`${prefix}/subscribe/`} aria-current={here(`${prefix}/subscribe`)}>{locale === 'en' ? 'Subscribe' : 'Подписаться'}</a>
     <a href={`${prefix}/support`} aria-current={here(`${prefix}/support`)}>{locale === 'en' ? 'Support' : 'Поддержать'}</a>
