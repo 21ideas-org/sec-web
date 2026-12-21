@@ -140,7 +140,10 @@ test('the registry generates exactly the bilingual product feeds with complete o
           seen.add(post.id);
           assert.equal(item.link, permalink);
           assert.deepEqual(item.guid, { '#text': `https://sec.21ideas.org/${prefix}incidents/${post.id}/`, '@_isPermaLink': 'true' });
-          assert.equal(existsSync(join(dist, prefix, 'incidents', post.id, 'index.html')), true, permalink);
+          assert.ok(existsSync(join(dist, new URL(item.link).pathname, 'index.html')), permalink);
+          if (locale === 'ru') {
+            assert.ok(existsSync(join(dist, 'incidents', post.id, 'index.html')), `Legacy page for ${permalink}`);
+          }
           assert.equal(item.pubDate, post.date.toUTCString(), permalink);
           assert.deepEqual(item.category.filter(category => category.startsWith('product-id:')),
             post.productIds.map(productId => 'product-id:' + productId), permalink);
