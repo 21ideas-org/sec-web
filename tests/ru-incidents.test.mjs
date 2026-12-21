@@ -52,7 +52,7 @@ test('RU orphan counters follow routable roots before and after a missing parent
     await writeIncident(site, 'counter-year-boundary', '2025-11-15T12:00:00.000Z');
 
     buildAtFixedTime(site);
-    const index = await text(join(site, 'dist/index.html'));
+    const index = await text(join(site, 'dist/ru/index.html'));
     assert.ok(index.includes('href="/incidents/counter-latest-update/"'));
     assert.ok(index.includes('data-since="2026-11-13T00:00:00.000Z"'), 'the newest visible orphan anchors the counter, not the later update or ineligible parents');
     assert.match(index, /за год<b>6<\/b>/, 'normal thread + four independent orphans + exact year boundary');
@@ -77,7 +77,7 @@ test('RU orphan counters follow routable roots before and after a missing parent
 
     await writeIncident(site, 'counter-missing-root', '2026-11-02T00:00:00.000Z');
     buildAtFixedTime(site);
-    const resolved = await text(join(site, 'dist/index.html'));
+    const resolved = await text(join(site, 'dist/ru/index.html'));
     assert.ok(resolved.includes('data-since="2026-11-11T00:00:00.000Z"'), 'the remaining draft-parent orphan is now the newest incident');
     assert.match(resolved, /за год<b>5<\/b>/, 'the two former orphans now count once at their root date');
     assert.match(resolved, /всего<b>10<\/b>/);
@@ -98,7 +98,7 @@ test('empty RU incident data has no counter anchor and zero statistics', async (
     await copySite(site);
     await emptyRussianContent(site);
     buildAtFixedTime(site);
-    const index = await text(join(site, 'dist/index.html'));
+    const index = await text(join(site, 'dist/ru/index.html'));
     assert.ok(!index.includes('data-since='));
     assert.match(index, /за год<b>0<\/b>/);
     assert.match(index, /всего<b>0<\/b>/);
@@ -144,6 +144,6 @@ test('RU subscriptions include more than 50 posts in deterministic order with fu
     const root = await text(join(site, 'dist/incidents/rss-tie-a/index.html'));
     assert.ok(root.includes('href="/incidents/rss-update/"'));
     assert.ok((await text(join(site, 'dist/feed/index.html'))).includes('href="/incidents/rss-tie-a/"'));
-    assert.match(await text(join(site, 'dist/index.html')), /всего<b>51<\/b>/);
+    assert.match(await text(join(site, 'dist/ru/index.html')), /всего<b>51<\/b>/);
   });
 });

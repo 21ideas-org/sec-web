@@ -77,12 +77,13 @@ test('both guides offer one RSS action per feed with a no-script link and a hidd
         : /меню браузера.*Добавить ленту.*обновите ленту/i);
 
       const localeLinks = locale === 'en'
-        ? ['/en/', '/en/feed', '/en/subscribe/', '/en/support', '/en/about', '/en/sources']
-        : ['/', '/feed', '/subscribe/', '/support', '/about'];
+        ? ['/', '/en/feed', '/en/subscribe/', '/en/support', '/en/about', '/en/sources']
+        : ['/ru/', '/feed', '/subscribe/', '/support', '/about'];
       for (const suffix of ['/', '/feed/', '/subscribe/', '/updates/', '/about/']) {
-        const page = parse(await text(join(site, 'dist', prefix + suffix, 'index.html')));
+        const route = suffix === '/' ? localeLinks[0] : prefix + suffix;
+        const page = parse(await text(join(site, 'dist', route, 'index.html')));
         const footer = querySelector(page, 'footer');
-        const footerHome = querySelector(footer, `a[href="${prefix}/"]`);
+        const footerHome = querySelector(footer, `a[href="${localeLinks[0]}"]`);
         assert.equal(footerHome?.children[0].value, 'Tower 21', suffix);
         const attribution = locale === 'en' ? 'https://21ideas.org/en/' : 'https://21ideas.org';
         assert.equal(querySelector(footer, `a[href="${attribution}"]`)?.children[0].value, '21ideas', suffix);

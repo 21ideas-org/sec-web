@@ -3,6 +3,7 @@
 export const SITE_NAME = 'Tower 21';
 export const SITE_DESCRIPTION = 'Критические оповещения экосистемы Биткоина';
 export const SITE_URL = 'https://tower21.org';
+export const HOME_PATH = { en: '/', ru: '/ru/' } as const;
 
 export const TELEGRAM_URL = 'https://t.me/bitcoin21sec';
 export const EN_TELEGRAM_URL = 'https://t.me/bitcoin_watch';

@@ -4,6 +4,8 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { parse } from 'ultrahtml';
+import { querySelector } from 'ultrahtml/selector';
 import { sourceTotals } from '../src/source-totals.ts';
 import { displayUrgency } from '../src/status.ts';
 import { displayAudience } from '../src/audience.ts';
@@ -272,15 +274,35 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
     const emptyFeed = await text(join(site, 'dist/en/feed/index.html'));
     const emptyHome = await text(join(site, 'dist/en/index.html'));
-    const ruHome = await text(join(site, 'dist/index.html'));
     const emptyRss = await text(join(site, 'dist/en/rss.xml'));
     assert.match(emptyFeed, /No English alerts yet/);
     assert.match(emptyHome, /No English alerts yet/);
     assert.doesNotMatch(emptyFeed, /Russian feed/);
     assert.doesNotMatch(emptyHome, /Russian feed/);
     assert.match(emptyFeed, /data-language-switch[^>]*href="\/feed\/"/);
-    assert.match(emptyHome, /data-language-switch[^>]*href="\/"[^>]*aria-label="Switch to Russian"/);
-    assert.match(ruHome, /data-language-switch[^>]*href="\/en\/"[^>]*aria-label="Switch to English"/);
+    for (const [route, locale, canonical, otherLocale, counterpart] of [
+      ['', 'en', '/', 'ru', '/ru/'],
+      ['en/', 'en', '/', 'ru', '/ru/'],
+      ['ru/', 'ru', '/ru/', 'en', '/'],
+    ]) {
+      const html = await text(join(site, `dist/${route}index.html`));
+      const page = parse(html);
+      const attr = (selector, name) => querySelector(page, selector)?.attributes[name];
+      assert.equal(attr('html', 'lang'), locale, route);
+      assert.equal(attr('link[rel="canonical"]', 'href'), `https://tower21.org${canonical}`);
+      assert.equal(attr('meta[property="og:url"]', 'content'), `https://tower21.org${canonical}`);
+      assert.equal(attr(`link[hreflang="${locale}"]`, 'href'), `https://tower21.org${canonical}`);
+      assert.equal(attr(`link[hreflang="${otherLocale}"]`, 'href'), `https://tower21.org${counterpart}`);
+      assert.equal(attr('header .brand-home', 'href'), canonical);
+      assert.equal(attr('footer .footer-home', 'href'), canonical);
+      assert.equal(attr('nav [aria-current="page"]', 'href'), canonical);
+      assert.equal(attr('[data-language-switch]', 'href'), counterpart);
+      assert.equal(attr('[data-language-switch]', 'aria-label'), locale === 'en' ? 'Switch to Russian' : 'Switch to English');
+      assert.equal(attr('link[type="application/rss+xml"]', 'href'),
+        locale === 'en' ? 'https://tower21.org/en/rss.xml' : 'https://tower21.org/rss.xml');
+      assert.match(html, locale === 'en' ? /No English alerts yet/ : /Последний инцидент/);
+      assert.doesNotMatch(html, locale === 'en' ? /Последний инцидент/ : /No English alerts yet/);
+    }
     assert.match(emptyHome, /<svg class="icon icon-world"[^>]*stroke-width="2"/);
     assert.doesNotMatch(emptyHome.match(/<nav class="nav">([\s\S]*?)<\/nav>/)?.[1] ?? '', /Русский|English/);
     assert.doesNotMatch(emptyRss, /<item>/);
@@ -289,10 +311,14 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     assert.match(emptyFeed, /rel="canonical" href="https:\/\/tower21\.org\/en\/feed\/"/);
     assert.match(emptyFeed, /hreflang="ru" href="https:\/\/tower21\.org\/feed\/"/);
     assert.match(emptyFeed, /href="https:\/\/tower21\.org\/en\/rss\.xml"/);
-    const sitemap = await text(join(site, 'dist/sitemap-0.xml'));
-    for (const route of ['/en/', '/en/feed/', '/en/about/', '/en/sources/', '/en/support/']) {
-      assert.ok(sitemap.includes(`https://tower21.org${route}`), route);
+    const distFiles = await readdir(join(site, 'dist'));
+    const sitemaps = await Promise.all(distFiles.filter(name => /^sitemap-\d+\.xml$/.test(name))
+      .map(name => text(join(site, 'dist', name))));
+    const locations = new Set(sitemaps.flatMap(xml => Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])));
+    for (const route of ['/', '/ru/', '/en/feed/', '/en/about/', '/en/sources/', '/en/support/']) {
+      assert.ok(locations.has(`https://tower21.org${route}`), route);
     }
+    assert.ok(!locations.has('https://tower21.org/en/'));
     for (const route of ['about', 'sources', 'support']) {
       const page = await text(join(site, `dist/en/${route}/index.html`));
       assert.match(page, /<html lang="en">/);
@@ -305,7 +331,7 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     // it is the only fallback artifact, and nothing builds a separate /en/404.
     const artifacts = await readdir(join(site, 'dist'), { recursive: true });
     assert.deepEqual(artifacts.filter((path) => /(^|\/)404(\.html|\/|$)/.test(path)), ['404.html']);
-    assert.ok(!sitemap.includes('/404'));
+    assert.ok(![...locations].some(url => new URL(url).pathname.startsWith('/404')));
     assert.equal(existsSync(join(site, 'dist/en/incidents/fixture-missing-en/index.html')), false);
     const fallback = await text(join(site, 'dist/404.html'));
     // Served under nested missing URLs, so every local link and asset must be root-absolute.
@@ -336,6 +362,12 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
     assert.match(`${build.stdout}\n${build.stderr}`, /Conflicting patch status tags: both patch claims omitted/);
     const enPage = await text(join(site, 'dist/en/incidents', EN_V1_FIXTURE_ID, 'index.html'));
+    for (const path of ['dist/index.html', 'dist/en/index.html']) {
+      const home = await text(join(site, path));
+      assert.match(home, /Latest alert/);
+      assert.ok(home.includes(`href="/en/incidents/${EN_V1_FIXTURE_ID}/"`));
+      assert.doesNotMatch(home, /No English alerts yet/);
+    }
     const hijackPage = await text(join(site, 'dist/en/incidents', hijackId, 'index.html'));
     const ruPage = await text(join(site, 'dist/incidents', EN_V1_FIXTURE_ID, 'index.html'));
     const feed = await text(join(site, 'dist/en/feed/index.html'));
@@ -353,7 +385,7 @@ test('English routes stay honest with an empty corpus and a paired artifact', as
     assert.match(ruPage, /hreflang="en"/);
     assert.match(feed, /\/en\/feed\?audience=holders/);
     assert.match(rss, /<language>en<\/language>/);
-    assert.match(rss, /<channel>.*<link>https:\/\/tower21\.org\/en\/<\/link>/s);
+    assert.match(rss, /<\/description><link>https:\/\/tower21\.org\/<\/link><language>en<\/language>/);
     assert.match(rss, /<category>Hodlers<\/category>/);
     assert.ok(rssItemFor(rss, hijackId, 'en').item.includes('<category>All — legacy category</category>'));
     assert.match(rss, /&lt;strong&gt;Actions to take:&lt;\/strong&gt;/);
@@ -620,7 +652,7 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
     const legacyAudiencePage = await text(join(site, 'dist/incidents', LEGACY_AUDIENCE_FIXTURE_ID, 'index.html'));
     const emptyAudiencePage = await text(join(site, 'dist/incidents', EMPTY_AUDIENCE_FIXTURE_ID, 'index.html'));
     const missingAudiencePage = await text(join(site, 'dist/incidents', MISSING_AUDIENCE_FIXTURE_ID, 'index.html'));
-    const index = await text(join(site, 'dist/index.html'));
+    const index = await text(join(site, 'dist/ru/index.html'));
     assert.ok(!index.includes('без патча'));
     assert.ok(!index.includes('Без патча'));
 
@@ -940,7 +972,7 @@ links: [{label: Source, url: "https://source.example/advice"}]
     assert.match(build.stdout + build.stderr, /Conflicting patch status tags: both patch claims omitted/);
     const feed = await text(join(site, 'dist/feed/index.html'));
     const rss = await text(join(site, 'dist/rss.xml'));
-    const index = await text(join(site, 'dist/index.html'));
+    const index = await text(join(site, 'dist/ru/index.html'));
     const card = index.match(/<article class="card panel"[\s\S]*?<\/article>/)?.[0];
     assert.ok(card);
     for (const output of [index, feed, rss]) assert.ok(!output.includes('Synthetic draft'));
@@ -1011,7 +1043,7 @@ links: [{label: Source, url: "https://source.example/advice"}]
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
     const feed = await text(join(site, 'dist/feed/index.html'));
     const rss = await text(join(site, 'dist/rss.xml'));
-    const index = await text(join(site, 'dist/index.html'));
+    const index = await text(join(site, 'dist/ru/index.html'));
     const card = index.match(/<article class="card panel"[\s\S]*?<\/article>/)?.[0];
     assert.ok(card?.includes('Mixed new-empty'));
     assert.ok(card.includes('--accent: var(--dim)'));
@@ -1191,7 +1223,7 @@ test('English and Russian collections isolate equal basenames and emit only real
     assert.deepEqual(enRoutes, []);
     const ruOnly = await text(join(site, 'dist/incidents/blink-2026-09-19-security-alert/index.html'));
     assert.ok(!ruOnly.includes('hreflang="en"'));
-    for (const route of ['index.html', 'feed/index.html', 'about/index.html', 'sources/index.html', 'support/index.html']) {
+    for (const route of ['ru/index.html', 'feed/index.html', 'about/index.html', 'sources/index.html', 'support/index.html']) {
       assertLocaleOg(await text(join(site, 'dist', route)), RU_OG, route);
     }
     // The shared host-level 404 is English-only.
@@ -1654,7 +1686,7 @@ async function checkInstructionSurfaces({ omitWarningActions }) {
       const rss = await text(join(site, `dist/${prefix}rss.xml`));
       const json = JSON.parse(await text(join(site, 'dist', prefix, 'incidents.json')));
       const productRss = await text(join(site, `dist/${prefix}rss/bitcoin-core.xml`));
-      const home = await text(join(site, `dist/${prefix}index.html`));
+      const home = await text(join(site, 'dist', locale === 'en' ? 'index.html' : 'ru/index.html'));
       const card = home.match(/<article class="card panel"[\s\S]*?<\/article>/)?.[0];
       assert.ok(card?.includes('fixture-instruction-v1-dangerous-orphan'));
       assert.ok(card.includes('--accent: var(--dim)'));

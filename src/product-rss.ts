@@ -1,5 +1,5 @@
 import type { RSSFeedItem } from '@astrojs/rss';
-import { SITE_NAME } from './consts.ts';
+import { HOME_PATH, SITE_NAME } from './consts.ts';
 import { incidentRss } from './incident-rss.ts';
 import { productRssPath, productSubscriptionIds, productSubscriptionLabel, type ProductSubscriptionId } from './product-subscriptions.ts';
 
@@ -29,7 +29,6 @@ export function productRssPaths<T extends ProductPost>(
 
 export function productRss(site: URL, locale: Locale, { id, items }: ProductRssProps) {
   const name = productSubscriptionLabel(id, locale);
-  const prefix = locale === 'en' ? '/en/' : '/';
   // The introduction links to its own feed, independently of any HTML page.
   const intro: RSSFeedItem = {
     title: locale === 'en' ? `About the ${name} feed` : `О ленте «${name}»`,
@@ -42,7 +41,7 @@ export function productRss(site: URL, locale: Locale, { id, items }: ProductRssP
   return incidentRss({
     title: `${SITE_NAME} · ${name}`,
     description: locale === 'en' ? `Bitcoin security alerts for ${name}.` : `Оповещения о безопасности Биткоина по теме «${name}».`,
-    site: new URL(prefix, site),
+    site: new URL(HOME_PATH[locale], site),
     items: items.length ? items : [intro],
     customData: `<language>${locale}</language>`,
   });

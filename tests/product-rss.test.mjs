@@ -83,7 +83,10 @@ test('the registry generates exactly the bilingual product feeds with complete o
         productIds: publicationProductIds(id, (russianBySlug.get(id) ?? data).product),
         date: locale === 'en' && !HISTORICAL.has(id) ? new Date(data.enPublishedAt) : data.pubDate,
       })).sort((a, b) => b.date - a.date || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-      const main = (await readFeed(join(dist, prefix, 'rss.xml'))).channel.item;
+      const home = locale === 'en' ? ORIGIN + '/' : ORIGIN + '/ru/';
+      const { channel: mainChannel } = await readFeed(join(dist, prefix, 'rss.xml'));
+      assert.equal(mainChannel.link, home);
+      const main = mainChannel.item;
       const json = JSON.parse(await text(join(dist, prefix, 'incidents.json')));
       if (locale === 'ru') {
         const expectedIds = posts.map(post => post.id);
@@ -109,6 +112,7 @@ test('the registry generates exactly the bilingual product feeds with complete o
         const { xml, channel } = await readFeed(path);
         const url = `${ORIGIN}/${prefix}rss/${id}.xml`;
         const name = locale === 'en' ? EN_TOPIC_NAMES[id] ?? catalogue[id].name : catalogue[id].name;
+        assert.equal(channel.link, home, url);
         assert.equal(channel.language, locale, url);
         assert.equal(channel.title, 'Tower 21 · ' + name, url);
         assert.ok(channel.description.includes(name), url);

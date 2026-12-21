@@ -1,4 +1,4 @@
-# [Tower 21](https://tower21.org/en/)
+# [Tower 21](https://tower21.org/)
 
 [![Русский](docs/badges/russian.svg)](README.ru.md)
 [![Support](docs/badges/support.svg)](https://tower21.org/en/support/)
