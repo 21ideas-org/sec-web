@@ -26,3 +26,20 @@ test('only a canonical site link can generate a legacy RSS GUID', () => {
     link: '/en/', customData: '<guid>replacement</guid>',
   }] }), /no custom item metadata/);
 });
+
+test('canonical Russian pages keep their unprefixed GUIDs and feed endpoints keep theirs', async () => {
+  const suffix = '?one=%2F&two=%26#history';
+  const cases = [
+    ['/ru/incidents/example/' + suffix, '/incidents/example/' + suffix],
+    ['/ru/updates/example/', '/updates/example/'],
+    ['/ru/updates/', '/updates/'],
+    ['/rss/bitcoin-core.xml', '/rss/bitcoin-core.xml'],
+  ];
+  const feed = parser.parse(await getRssString(preserveRssGuids({
+    ...options, items: cases.map(([link]) => ({ link })),
+  })));
+  assert.deepEqual(feed.rss.channel.item.map(item => [item.link, item.guid]), cases.map(([link, guid]) => [
+    'https://tower21.org' + link,
+    { '#text': 'https://sec.21ideas.org' + guid, '@_isPermaLink': 'true' },
+  ]));
+});

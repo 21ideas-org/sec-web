@@ -24,7 +24,7 @@ async function itemsMatchingRss(site, locale) {
   const rss = await subscriptionItems(site, locale);
   assert.deepEqual(document.items.map(item => item.url), rss.map(item => item.link));
   for (const [i, item] of document.items.entries()) {
-    assert.equal(item.url, 'https://tower21.org/' + prefix + 'incidents/' + item.id + '/');
+    assert.equal(item.url, 'https://tower21.org/' + (prefix || 'ru/') + 'incidents/' + item.id + '/');
     assert.deepEqual((rss[i].category ?? []).filter(value => value.startsWith('product-id:')),
       item.productIds.map(id => 'product-id:' + id));
     assert.ok(!Object.hasOwn(item, 'productId'));
@@ -86,12 +86,12 @@ test('built incident JSON publishes the locale subscriptions and only public fac
     assert.deepEqual(russian.find(item => item.id === 'late'), {
       description: report.description.replace('node-bs58.js', 'node-bs58[.]js'),
       action: report.action.replace('node-bs58.js', 'node-bs58[.]js'),
-      ...expected, url: 'https://tower21.org/incidents/late/', parent: 'missing-root', statusTags: ['exploitation_confirmed'],
+      ...expected, url: 'https://tower21.org/ru/incidents/late/', parent: 'missing-root', statusTags: ['exploitation_confirmed'],
     });
     assert.deepEqual(englishItems[0], {
       ...expected, description: '', url: 'https://tower21.org/en/incidents/late/', enPublishedAt, parent: imported, statusTags: ['patch_available'], incidentKey: 'fixture|late',
     });
-    assert.deepEqual(russian.find(item => item.id === 'minimal'), { id: 'minimal', url: 'https://tower21.org/incidents/minimal/', title: 'Minimal', description: '', pubDate, audience: [], links: [], statusTags: [], productIds: [] });
+    assert.deepEqual(russian.find(item => item.id === 'minimal'), { id: 'minimal', url: 'https://tower21.org/ru/incidents/minimal/', title: 'Minimal', description: '', pubDate, audience: [], links: [], statusTags: [], productIds: [] });
     for (const marker of ['unsafeInstruction', 'hijacked']) {
       const item = russian.find(entry => entry.id === marker.toLowerCase());
       assert.equal(item[marker], true);

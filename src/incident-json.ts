@@ -39,7 +39,7 @@ function publicProse(data: Incident['data'] | EnIncident['data'], locale: 'ru' |
 
 function publicItem(entry: SubscriptionPost<Incident | EnIncident>, site: URL, locale: 'ru' | 'en') {
   const { data, id } = entry;
-  const prefix = locale === 'en' ? '/en' : '';
+  const prefix = locale === 'en' ? '/en' : '/ru';
   return {
     id,
     url: new URL(prefix + '/incidents/' + id + '/', site).href,

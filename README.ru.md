@@ -44,7 +44,7 @@ feed=$(curl -fsSL --max-time 30 https://tower21.org/incidents.json) &&
 
 Вместо `ledger` можно указать другой [ID подписки](src/data/product-subscriptions.json). Проверьте код завершения команды. Если он равен нулю и строк нет, подходящих публикаций нет. Команда проверяет загрузку, версию ленты и наличие массивов `items` и `productIds`.
 
-Например, [обновление о Ledger и Liana от 12 декабря 2026 года](https://tower21.org/ru/incidents/liana-2026-12-12-security-alert-upd/) получило `"productIds":["ledger"]` в JSON и категорию `product-id:ledger` в общей RSS и [ленте Ledger](https://tower21.org/rss/ledger.xml). Чтобы убрать дубли, сравнивайте `url` из JSON с `link` из RSS. GUID сохраняют прежний домен `sec.21ideas.org`, чтобы ридеры узнавали уже полученные записи.
+Например, [обновление о Ledger и Liana от 12 декабря 2026 года](https://tower21.org/ru/incidents/liana-2026-12-12-security-alert-upd/) получило `"productIds":["ledger"]` в JSON и категорию `product-id:ledger` в общей RSS и [ленте Ledger](https://tower21.org/rss/ledger.xml). Чтобы убрать дубли, сравнивайте `url` из JSON с `link` из RSS. Ссылки на русские публикации ведут на `/ru/incidents/…`. GUID сохраняют прежний домен `sec.21ideas.org` и путь `/incidents/…`, чтобы ридеры узнавали уже полученные записи.
 
 </details>
 

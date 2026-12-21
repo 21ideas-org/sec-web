@@ -184,7 +184,7 @@ test('the published Ledger and Liana example has the same product ID in each loc
       for (const xml of [item, product.item]) {
         const parsed = xmlParser.parse(xml).item;
         assert.equal(parsed.link, canonical);
-        assert.equal(parsed.guid, canonical.replace('https://tower21.org', 'https://sec.21ideas.org'));
+        assert.equal(parsed.guid, `https://sec.21ideas.org/${prefix}incidents/${exampleId}/`);
         assert.deepEqual([parsed.category].flat().filter(category => category.startsWith('product-id:')), ['product-id:ledger']);
       }
     }

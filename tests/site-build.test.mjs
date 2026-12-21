@@ -659,7 +659,7 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
     let rssPosition = -1;
     for (const id of BACKFILL_NEWEST_FIRST) {
       const nextFeedPosition = feed.indexOf(`/incidents/${id}/`);
-      const nextRssPosition = rss.indexOf(`/incidents/${id}/`);
+      const nextRssPosition = rss.indexOf(`<link>https://tower21.org/ru/incidents/${id}/</link>`);
       assert.ok(nextFeedPosition > feedPosition, `${id} is missing or out of order in feed`);
       assert.ok(nextRssPosition > rssPosition, `${id} is missing or out of order in RSS`);
       feedPosition = nextFeedPosition;
@@ -846,8 +846,8 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
     }
     for (const { name, id, data, tags, labels } of newProducers) {
       const page = await text(join(site, 'dist/incidents', id, 'index.html'));
-      const { canonical, item } = rssItemFor(rss, id);
-      assert.ok(item.includes(`<guid isPermaLink="true">${canonical.replace('https://tower21.org', 'https://sec.21ideas.org')}</guid>`));
+      const { item } = rssItemFor(rss, id);
+      assert.ok(item.includes(`<guid isPermaLink="true">https://sec.21ideas.org/incidents/${id}/</guid>`));
       assert.ok(item.includes('<pubDate>Sat, 05 Sep 2026 23:59:59 GMT</pubDate>'));
       assert.ok(page.includes('5 сентября 2026'));
       assert.ok(page.includes(`content="https://tower21.org/ru/incidents/${id}/"`));
@@ -895,14 +895,14 @@ test('isolated generated fixtures preserve routes, archive behavior, status rend
 
     assert.ok(rootPage.includes(`/incidents/${UPDATE_FIXTURE_ID}/`));
     assert.ok(updatePage.includes(`/incidents/${ROOT_FIXTURE_ID}/`));
-    assert.ok(rss.includes(`/incidents/${ROOT_FIXTURE_ID}/`));
+    assert.ok(rss.includes(`<link>https://tower21.org/ru/incidents/${ROOT_FIXTURE_ID}/</link>`));
     assert.ok(rss.includes('Эксплуатация подтверждена'));
     assert.ok(rss.includes('Патч есть'));
     assert.ok(rss.includes('официальный аккаунт Fixture Vendor угнан'));
     assert.ok(!rss.includes('https://untrusted.example/'));
     const { canonical, item: updateRssItem } = rssItemFor(rss, UPDATE_FIXTURE_ID);
     assert.ok(updateRssItem.includes(`<link>${canonical}</link>`));
-    assert.ok(updateRssItem.includes(`<guid isPermaLink="true">${canonical.replace('https://tower21.org', 'https://sec.21ideas.org')}</guid>`));
+    assert.ok(updateRssItem.includes(`<guid isPermaLink="true">https://sec.21ideas.org/incidents/${UPDATE_FIXTURE_ID}/</guid>`));
     const updateRssContent = rssContent(updateRssItem);
     const rssActionPosition = updateRssContent.indexOf('<strong>Что делать:</strong>');
     const rssSourcesPosition = updateRssContent.indexOf('<strong>Источники:</strong>');
@@ -1093,12 +1093,12 @@ links: [{label: Source, url: "https://source.example/advice"}]
     for (const [name, date, parent, , labels] of cases) {
       const id = `mixed-${name}`;
       const page = await text(join(site, `dist/incidents/${id}/index.html`));
-      const { canonical, item } = rssItemFor(rss, id);
+      const { item } = rssItemFor(rss, id);
       const row = rowFor(feed, `/incidents/${id}/`);
       assert.ok(page.includes(`content="https://tower21.org/ru/incidents/${id}/"`));
       assertLocaleOg(page, RU_OG, id);
       assert.ok(page.includes(`${Number(date.slice(-2))} сентября 2034`));
-      assert.ok(item.includes(`<guid isPermaLink="true">${canonical.replace('https://tower21.org', 'https://sec.21ideas.org')}</guid>`));
+      assert.ok(item.includes(`<guid isPermaLink="true">https://sec.21ideas.org/incidents/${id}/</guid>`));
       assert.ok(item.includes(`<pubDate>${new Date(`${date}T23:59:59.000Z`).toUTCString()}</pubDate>`));
       for (const label of ['Эксплуатация подтверждена', 'Патча нет', 'Патч есть']) {
         for (const output of [page, row]) {
@@ -2045,7 +2045,7 @@ test('RSS categories identify reviewed products and keep literal audience values
       assert.equal(items.length, 3);
       for (const item of items) {
         const id = item.link.split('/').at(-2);
-        assert.equal(item.guid, item.link.replace('https://tower21.org', 'https://sec.21ideas.org'));
+        assert.equal(item.guid, `https://sec.21ideas.org/${locale === 'en' ? 'en/' : ''}incidents/${id}/`);
         const expected = [
           ...(locale === 'ru' ? ['Патч есть', 'Ходлеры'] : ['Patch available', 'Hodlers']),
           'audience:product-id:bitcoin-core', 'audience:  VeNdOr:source', 'audience:Product:a', '<ops & dev>',
