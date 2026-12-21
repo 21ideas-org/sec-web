@@ -123,7 +123,9 @@ function checkIdentity(item, permalink, pubDate) {
 async function incidentSnapshot(site) {
   const dist = join(site, 'dist');
   const incidentPaths = /^(en\/)?(?:incidents\/.*\.html|incidents\.json|rss\.xml|index\.html|feed\/index\.html)$/;
-  const paths = (await readdir(dist, { recursive: true })).filter(path => incidentPaths.test(path)).sort();
+  const paths = (await readdir(dist, { recursive: true }))
+    .filter(path => path === 'ru/index.html' || incidentPaths.test(path))
+    .sort();
   const hash = createHash('sha256');
   for (const path of paths) hash.update(path + '\0' + await text(join(dist, path)) + '\0');
   return { paths, sha256: hash.digest('hex') };
