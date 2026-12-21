@@ -50,7 +50,7 @@ async function install(site, locale, id) {
   assert.equal(data.product, 'Bitaxe');
   assert.equal(Boolean(data.action), id === update);
   return {
-    id, url: origin + path(locale, id), title: data.title, description: data.description,
+    id, url: origin + htmlPath(locale, id), title: data.title, description: data.description,
     ...(data.action && { action: data.action }), pubDate: data.pubDate.toISOString(),
     ...(locale === 'en' && { enPublishedAt: data.enPublishedAt }),
     ...(data.parent && { parent: data.parent }), incidentKey: data.incidentKey,
@@ -130,7 +130,7 @@ function checkItem(item, entry, locale) {
   const { title, description, action, url, pubDate, enPublishedAt, product, vendor, productIds } = entry;
   const label = labels[locale];
   assert.equal(item.link, url);
-  assert.deepEqual(item.guid, { '#text': url.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
+  assert.deepEqual(item.guid, { '#text': 'https://sec.21ideas.org' + path(locale, entry.id), '@_isPermaLink': 'true' });
   assert.equal(item.pubDate, new Date(enPublishedAt ?? pubDate).toUTCString());
   assert.equal(item.title, title);
   assert.equal(item.description, description);

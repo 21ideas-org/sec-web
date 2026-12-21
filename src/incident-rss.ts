@@ -96,7 +96,7 @@ export function ruRssItem(entry: SubscriptionPost<Incident>): RSSFeedItem {
     title: plainIncidentProse(entry.data.title),
     description: plainIncidentProse(entry.data.description),
     pubDate: entry.data.pubDate,
-    link: `/incidents/${entry.id}/`,
+    link: `/ru/incidents/${entry.id}/`,
     content: ruItemContent(entry),
     categories: rssCategories(entry.data, 'ru', entry.productIds),
   };

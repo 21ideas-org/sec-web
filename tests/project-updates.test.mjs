@@ -85,11 +85,11 @@ function output(site, route) {
 }
 
 async function readFeed(site, locale) {
-  const { feedIndex, title } = locales[locale];
+  const { index, feedIndex, title } = locales[locale];
   const xml = await output(site, feedIndex + 'rss.xml');
   const { channel } = parser.parse(xml).rss;
   assert.equal(channel.language, locale);
-  assert.equal(channel.link, origin + feedIndex);
+  assert.equal(channel.link, origin + index);
   assert.ok(channel.title.startsWith(title));
   return { xml, items: channel.item };
 }
@@ -117,9 +117,9 @@ async function checkPage(site, locale, path, counterpart, paired) {
   return html;
 }
 
-function checkIdentity(item, permalink, pubDate) {
+function checkIdentity(item, permalink, legacyPath, pubDate) {
   assert.equal(item.link, permalink);
-  assert.deepEqual(item.guid, { '#text': permalink.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
+  assert.deepEqual(item.guid, { '#text': 'https://sec.21ideas.org' + legacyPath, '@_isPermaLink': 'true' });
   assert.equal(item.pubDate, new Date(pubDate).toUTCString());
 }
 
@@ -152,7 +152,7 @@ test('project news replaces only its own intro and preserves existing incident o
       assert.equal(items[0].title, intro);
       assert.equal(items[0].description, introText);
       assert.equal(items[0]['content:encoded'].trim(), `<p>${introText}</p>`);
-      checkIdentity(items[0], origin + feedIndex, '2026-12-12T00:00:00.000Z');
+      checkIdentity(items[0], origin + index, feedIndex, '2026-12-12T00:00:00.000Z');
       assert.equal(existsSync(join(site, 'dist' + index, 'product-rss', 'index.html')), false);
       originalFeeds[locale] = xml;
     }
@@ -162,7 +162,7 @@ test('project news replaces only its own intro and preserves existing incident o
     build(site);
     const firstRu = await readFeed(site, 'ru');
     assert.equal(firstRu.items.length, 1);
-    checkIdentity(firstRu.items[0], origin + '/updates/product-rss/', publishedAt);
+    checkIdentity(firstRu.items[0], origin + '/ru/updates/product-rss/', '/updates/product-rss/', publishedAt);
     assert.equal((await readFeed(site, 'en')).xml, originalFeeds.en);
     assert.equal(existsSync(join(site, 'dist/en/updates/product-rss/index.html')), false);
     await checkPage(site, 'ru', '/ru/updates/product-rss/', '/en/updates/', false);
@@ -207,8 +207,8 @@ test('project news replaces only its own intro and preserves existing incident o
       const subscribePath = (locale === 'ru' ? '/ru' : prefix) + '/subscribe/';
       assert.ok(html.includes(`href="${origin + subscribePath}"`));
       const { xml, items } = await readFeed(site, locale);
-      const first = items.find(item => item.link === origin + feedIndex + 'product-rss/');
-      checkIdentity(first, origin + feedIndex + 'product-rss/', publishedAt);
+      const first = items.find(item => item.link === origin + index + 'product-rss/');
+      checkIdentity(first, origin + index + 'product-rss/', feedIndex + 'product-rss/', publishedAt);
       const body = drafts[locale].split(/^---$/m)[2].trim();
       for (const [, href] of body.matchAll(/\]\((https:\/\/[^\s)]+)\)/g)) {
         const articleHref = href === origin + '/subscribe/' ? origin + '/ru/subscribe/' : href;
@@ -226,7 +226,7 @@ test('project news replaces only its own intro and preserves existing incident o
     }
     const { items } = await readFeed(site, 'ru');
     assert.deepEqual(items.map(item => item.link), ['newest', ...[collisionId, 'product-rss'].sort(), 'older']
-      .map(slug => origin + '/updates/' + slug + '/'));
+      .map(slug => origin + '/ru/updates/' + slug + '/'));
     const escaped = items.find(item => item.link.endsWith('/' + collisionId + '/'));
     assert.equal(escaped.title, 'Title < & > " in metadata');
     assert.equal(escaped.description, 'Summary &amp; &lt;script&gt; in metadata');

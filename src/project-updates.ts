@@ -80,16 +80,18 @@ function rssDescription(text: string): string {
 
 export async function projectUpdatesRss(locale: ProjectUpdateLocale) {
   const copy = projectUpdatesPage(locale);
-  const site = new URL(copy.feedIndex, SITE_URL);
+  const legacyIndex = new URL(copy.feedIndex, SITE_URL);
+  const pageIndex = new URL(copy.index, SITE_URL);
   const entries = await publishedProjectUpdates(locale);
   const items = entries.map((entry) => {
-    const link = new URL(entry.id + '/', site);
+    // Retain the URL base for relative references in the syndicated body.
+    const resourceBase = new URL(entry.id + '/', legacyIndex);
     return {
       title: entry.data.title,
       description: rssDescription(entry.data.summary),
       pubDate: entry.data.pubDate,
-      link: link.href,
-      content: projectUpdateHtml(entry.body, link),
+      link: new URL(entry.id + '/', pageIndex).href,
+      content: projectUpdateHtml(entry.body, resourceBase),
     };
   });
   if (!items.length) {
@@ -98,14 +100,14 @@ export async function projectUpdatesRss(locale: ProjectUpdateLocale) {
       title,
       description: rssDescription(text),
       pubDate: introDate,
-      link: site.href,
-      content: projectUpdateHtml(text, site),
+      link: pageIndex.href,
+      content: projectUpdateHtml(text, legacyIndex),
     });
   }
   return incidentRss({
     title: copy.rssTitle,
     description: rssDescription(copy.description),
-    site,
+    site: pageIndex,
     items,
     customData: `<language>${locale}</language>`,
   });

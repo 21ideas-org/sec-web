@@ -74,7 +74,7 @@ export async function corpus(directory) {
 }
 
 export function rssItemFor(xml, id, locale = 'ru') {
-  const canonical = `https://tower21.org/${locale === 'en' ? 'en/' : ''}incidents/${id}/`;
+  const canonical = `https://tower21.org/${locale === 'en' ? 'en/' : 'ru/'}incidents/${id}/`;
   const item = xml
     .split('<item>')
     .slice(1)

@@ -13,7 +13,7 @@
 ```json
 {
   "id": "bisq-2026-11-20-security-alert-upd",
-  "url": "https://tower21.org/incidents/bisq-2026-11-20-security-alert-upd/",
+  "url": "https://tower21.org/ru/incidents/bisq-2026-11-20-security-alert-upd/",
   "productIds": [
     "bisq",
     "dependencies"

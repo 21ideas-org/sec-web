@@ -19,6 +19,8 @@ export function preserveRssGuids(options: SiteRssOptions): SiteRssOptions {
       }
       const guid = new URL(link);
       guid.host = legacyOrigin.host;
+      // Only the Russian HTML routes moved. Keep their original paths in the GUID.
+      guid.pathname = guid.pathname.replace(/^\/ru(?=\/(?:incidents|updates)\/)/, '');
       const escaped = guid.href.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       return {
         ...item,

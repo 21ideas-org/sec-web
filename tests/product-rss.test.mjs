@@ -136,11 +136,14 @@ test('the registry generates exactly the bilingual product feeds with complete o
         assert.deepEqual(items.map(itemSlug), expected.map(post => post.id), url);
         for (const [index, post] of expected.entries()) {
           const item = items[index];
-          const permalink = `${ORIGIN}/${prefix}incidents/${post.id}/`;
+          const permalink = `${ORIGIN}/${prefix || 'ru/'}incidents/${post.id}/`;
           seen.add(post.id);
           assert.equal(item.link, permalink);
-          assert.deepEqual(item.guid, { '#text': permalink.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
-          assert.equal(existsSync(join(dist, prefix, 'incidents', post.id, 'index.html')), true, permalink);
+          assert.deepEqual(item.guid, { '#text': `https://sec.21ideas.org/${prefix}incidents/${post.id}/`, '@_isPermaLink': 'true' });
+          assert.ok(existsSync(join(dist, new URL(item.link).pathname, 'index.html')), permalink);
+          if (locale === 'ru') {
+            assert.ok(existsSync(join(dist, 'incidents', post.id, 'index.html')), `Legacy page for ${permalink}`);
+          }
           assert.equal(item.pubDate, post.date.toUTCString(), permalink);
           assert.deepEqual(item.category.filter(category => category.startsWith('product-id:')),
             post.productIds.map(productId => 'product-id:' + productId), permalink);
@@ -204,10 +207,10 @@ test('the first real publication replaces the stable product intro even with an 
     assert.ok(date < LAUNCH_DATE);
     for (const [index, locale] of ['ru', 'en'].entries()) {
       const { channel } = await readFeed(paths[index]);
-      const permalink = `${ORIGIN}/${prefixFor(locale)}incidents/${slug}/`;
+      const permalink = `${ORIGIN}/${prefixFor(locale) || 'ru/'}incidents/${slug}/`;
       assert.equal(channel.item.length, 1);
       assert.equal(channel.item[0].link, permalink);
-      assert.deepEqual(channel.item[0].guid, { '#text': permalink.replace('https://tower21.org', 'https://sec.21ideas.org'), '@_isPermaLink': 'true' });
+      assert.deepEqual(channel.item[0].guid, { '#text': `https://sec.21ideas.org/${prefixFor(locale)}incidents/${slug}/`, '@_isPermaLink': 'true' });
       assert.equal(channel.item[0].pubDate, date.toUTCString());
     }
   });
