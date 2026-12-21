@@ -48,13 +48,13 @@ export async function text(path) {
   return readFile(path, 'utf8');
 }
 
-export function buildSite(site, { now } = {}) {
+export function buildSite(site, { now, env } = {}) {
   // Freeze Date.now in the build process when testing counters and time windows.
   const clock = now === undefined ? [] : ['--import', `data:text/javascript,Date.now=()=>${now}`];
   return spawnSync(process.execPath, [...clock, join(REPOSITORY, 'node_modules/astro/bin/astro.mjs'), 'build'], {
     cwd: site,
     encoding: 'utf8',
-    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+    env: { ...process.env, ...env, ASTRO_TELEMETRY_DISABLED: '1' },
     timeout: 120_000,
   });
 }

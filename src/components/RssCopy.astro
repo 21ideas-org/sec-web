@@ -9,7 +9,7 @@ interface Props {
 
 const { locale, name, path } = Astro.props;
 const en = locale === 'en';
-const url = new URL(path, SITE_URL).href;
+const url = new URL(path, Astro.site ?? SITE_URL).href;
 const openLabel = en ? 'Open RSS' : 'Открыть RSS';
 const copyLabel = en ? 'Copy RSS URL' : 'Копировать RSS-адрес';
 const addressLabel = en ? 'RSS URL' : 'Адрес RSS';

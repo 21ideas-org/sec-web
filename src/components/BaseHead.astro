@@ -1,5 +1,6 @@
 ---
 import { SITE_NAME, SITE_URL } from '../consts.ts';
+import { pilotOrigins } from '../../push-pilot/config.mjs';
 import '../styles/global.css';
 
 interface Props {
@@ -28,10 +29,12 @@ const {
   counterpartUrl,
   canonicalPath,
 } = Astro.props;
-const canonical = new URL(canonicalPath ?? Astro.url.pathname, SITE_URL);
+const pilot = pilotOrigins();
+const site = Astro.site ?? SITE_URL;
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, site);
 // Одна статичная карточка на локаль. Legacy /og/{critical,unpatched,patched,default}.png
 // остаются в public только ради старых превью и кодом больше не выбираются.
-const og = new URL(image ?? `/og/${locale}.png`, SITE_URL);
+const og = new URL(image ?? `/og/${locale}.png`, site);
 // Alt из утверждённого комплекта Tower 21. В EN-превью нет кириллицы.
 const ogAlt = locale === 'ru'
   ? 'Tower 21 — Критические оповещения экосистемы Биткоина'
@@ -41,14 +44,16 @@ const counterpartLocale = locale === 'ru' ? 'en' : 'ru';
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
+{pilot && <link rel="manifest" href="/push.webmanifest" />}
+{pilot && <meta name="robots" content="noindex, nofollow" />}
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{rssUrl && <link rel="alternate" type="application/rss+xml" title={rssTitle} href={new URL(rssUrl, SITE_URL)} />}
+{rssUrl && <link rel="alternate" type="application/rss+xml" title={rssTitle} href={new URL(rssUrl, site)} />}
 {
   counterpartUrl && (
     <>
       <link rel="alternate" hreflang={locale} href={canonical} />
-      <link rel="alternate" hreflang={counterpartLocale} href={new URL(counterpartUrl, SITE_URL)} />
+      <link rel="alternate" hreflang={counterpartLocale} href={new URL(counterpartUrl, site)} />
     </>
   )
 }

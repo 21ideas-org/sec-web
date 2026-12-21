@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import AlertReliability from './AlertReliability.astro';
+import PushPilot from './PushPilot.astro';
+import { pilotOrigins } from '../../push-pilot/config.mjs';
 import FeedActions from './FeedActions.astro';
 import ToggleLabel from './ToggleLabel.astro';
 import catalogue from '../data/product-subscriptions.json';
@@ -9,6 +11,7 @@ import { productRssPath, productSubscriptionIds, productSubscriptionLabel } from
 
 interface Props { locale: 'ru' | 'en' }
 const { locale } = Astro.props;
+const pilot = pilotOrigins();
 const en = locale === 'en';
 const alternateLocale = en ? 'ru' : 'en';
 const counterpartUrl = en ? '/subscribe/' : '/en/subscribe/';
@@ -49,6 +52,8 @@ const feeds = productSubscriptionIds.map(id => ({
     <header class="guide-header prose">
       <h1>{title}</h1>
     </header>
+
+    {pilot && <PushPilot {locale} apiOrigin={pilot.api} siteOrigin={pilot.site} />}
 
     <div class="featured-feeds">
       <section class="panel featured-feed" id="main-rss" aria-labelledby="main-feed-title">

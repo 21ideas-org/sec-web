@@ -1,0 +1,37 @@
+---
+interface Props {
+  locale: 'ru' | 'en';
+  apiOrigin: string;
+  siteOrigin: string;
+}
+const { locale, apiOrigin, siteOrigin } = Astro.props;
+const en = locale === 'en';
+---
+<section class="panel push-pilot" aria-labelledby="push-pilot-title" data-push-pilot
+  data-locale={locale} data-api-origin={apiOrigin} data-site-origin={siteOrigin}>
+  <div class="sec-h"><h2 id="push-pilot-title">{en ? 'Test push notifications' : 'Пробные пуш-оповещения'}</h2></div>
+  <p>{en
+    ? 'On iPhone, use Share → Add to Home Screen, then open Tower 21 from its icon to enable notifications.'
+    : 'На iPhone откройте меню «Поделиться», выберите «На экран “Домой”», затем откройте Tower 21 с иконки и включите оповещения.'}</p>
+  <p>{en
+    ? 'Tower 21 stores a random subscription ID, delivery details, and language. The browser’s push service handles delivery. Share the subscription ID with the pilot operator for a test.'
+    : 'Tower 21 хранит случайный ID подписки, данные доставки и язык. Оповещение доставляет пуш-служба браузера. Для проверки передайте ID подписки оператору стенда.'}</p>
+  <p data-push-status role="status">{en ? 'Checking browser support…' : 'Проверяем поддержку в браузере…'}</p>
+  <p data-push-id-row hidden>{en ? 'Subscription ID' : 'ID подписки'} <code data-push-id></code></p>
+  <div class="push-actions">
+    <button type="button" data-push-enable hidden>{en ? 'Enable notifications' : 'Включить оповещения'}</button>
+    <button type="button" data-push-disable hidden>{en ? 'Disable notifications' : 'Отключить оповещения'}</button>
+    <button type="button" data-push-reset hidden>{en ? 'Reset this browser subscription' : 'Сбросить подписку в браузере'}</button>
+    <button type="button" data-push-refresh hidden>{en ? 'Retry status check' : 'Проверить ещё раз'}</button>
+  </div>
+  <noscript>{en ? 'Enable JavaScript to take part in the push pilot.' : 'Для пробных пушей нужен JavaScript.'}</noscript>
+</section>
+<script>
+  import '../push-pilot-client.ts';
+</script>
+<style>
+  .push-pilot { margin-bottom: var(--step); padding: var(--step); }
+  .push-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .push-actions button { font: inherit; cursor: pointer; }
+  [data-push-id] { overflow-wrap: anywhere; }
+</style>

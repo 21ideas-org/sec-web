@@ -35,7 +35,7 @@ Issue обязан содержать применимые решения websit
   `enPublishedAt >= pubDate`; private evidence и неизвестные поля останавливают build.
   Artifact frontmatter-only: непустое Markdown body также останавливает build, а не
   публикуется и не отбрасывается молча. Общие EN RSS и JSON читают готовые EN artifacts
-  по frozen `enPublishedAt`. Во всех RSS публичный `link` использует `tower21.org`,
+  по frozen `enPublishedAt`. В RSS обычной сборки публичный `link` использует `tower21.org`,
   а GUID сохраняет прежний origin `https://sec.21ideas.org` и прежний путь.
   Правило применяется и к новым элементам, чтобы GUID не зависели от даты сборки.
   Точные slug ручного импорта из
@@ -123,6 +123,15 @@ Issue обязан содержать применимые решения websit
   Telegram target (`channel` или `dry_channel`) и не выбирает другой website, staging
   или mode-specific content. PAT, live seed/state, Pages/DNS/settings и deploy — human
   rollout, не agent implementation.
+
+## Пилот Web Push
+
+- Изолированный staging origin, база, VAPID-ключи и тестовые записи. Service worker
+  показывает пуш и открывает каноническую страницу своего origin. Кеш оповещений
+  и автоматическая рассылка в пилот не входят.
+- При staging-сборке ссылки и GUID лент используют staging origin. Обычная сборка
+  сохраняет публичные ссылки и legacy GUID. Развёртывание и ручная проверка
+  на устройствах — отдельная задача владельца. См. [инструкцию пилота](docs/push-pilot.md).
 
 ## Не менять автономно
 

@@ -16,7 +16,7 @@ const { locale, entry, counterpartUrl } = Astro.props;
 const copy = projectUpdatesPage(locale);
 const { title, summary, pubDate } = entry.data;
 const canonicalPath = copy.index + entry.id + '/';
-const html = projectUpdateHtml(entry.body, new URL(canonicalPath, SITE_URL), 'article');
+const html = projectUpdateHtml(entry.body, new URL(canonicalPath, Astro.site ?? SITE_URL), 'article');
 ---
 <Base
   locale={locale}

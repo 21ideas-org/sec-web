@@ -1,9 +1,10 @@
 // @ts-check
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import { pilotOrigins } from './push-pilot/config.mjs';
 
 export default defineConfig({
-  site: 'https://tower21.org',
+  site: pilotOrigins()?.site ?? 'https://tower21.org',
   base: '/',
   // Tests symlink the locked node_modules tree into isolated site copies. Keep the
   // content store site-local so one fixture build cannot leak entries into another.

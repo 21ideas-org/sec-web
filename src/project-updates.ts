@@ -76,9 +76,9 @@ function rssDescription(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-export async function projectUpdatesRss(locale: ProjectUpdateLocale) {
+export async function projectUpdatesRss(locale: ProjectUpdateLocale, origin?: URL) {
   const copy = projectUpdatesPage(locale);
-  const site = new URL(copy.index, SITE_URL);
+  const site = new URL(copy.index, origin ?? SITE_URL);
   const entries = await publishedProjectUpdates(locale);
   const items = entries.map((entry) => {
     const link = new URL(entry.id + '/', site);
