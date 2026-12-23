@@ -129,7 +129,7 @@ test('direct subscription aliases work for new slugs independently of reviewed h
     ['ESP-Miner', ['bitaxe', 'mining']], ['Braiins Pool', ['mining']], ['BOLT 12', ['lightning-protocol']],
     ['BOLT 11', ['lightning-protocol']], ['bolt11 (npm)', ['dependencies']], ['bolt11', []],
     ['Ledger Live', ['ledger']], ['breez/spark-sdk', ['breez']], ['Breez Spark SDK', ['breez']],
-    ['Boltz', ['swaps']], ['Bitcoin Knots', []], ['Stacker News', []], ['Casa', []],
+    ['Boltz', ['swaps']], ['Bitcoin Knots', []], ['Stacker News', []], ['Casa', ['casa']], ['Casa Wallet', ['casa']], ['Casa Multisig', ['casa']],
   ] as const) assert.deepEqual(publicationProductIds('', input), expected);
   for (const unknown of [undefined, '  ', 'bitciin', 'bitcion']) assert.deepEqual(publicationProductIds('', unknown), []);
 });
@@ -138,6 +138,7 @@ test('component names identify product families without new aliases or a reviewe
   for (const [product, ids] of [
     ['coinos-server', ['coinos']],
     ['coinos mint', ['coinos']],
+    ['Casa subscription service', ['casa']],
     ['ledger taproot signing', ['ledger']],
     ['  (LEDGER)  Taproot signing', ['ledger']],
     ['Coinos (coinos-server)', ['coinos']],
@@ -168,6 +169,8 @@ test('word matching respects exact, editorial and package boundaries', () => {
   assert.deepEqual(publicationProductIds('', 'bitcoin-core/secp256k1'), ['dependencies']);
   assert.deepEqual(publicationProductIds('', 'Blockstream-electrs / Ledger'), ['ledger']);
   assert.ok(!publicationProductIds('', 'electrum-clientLedger').includes('ledger'));
+  assert.deepEqual(publicationProductIds('casa-2026-09-09-security-alert', 'Casa'), ['trezor', 'bitbox']);
+  assert.deepEqual(publicationProductIds('casa-2026-10-20-security-alert', 'Ledger'), ['ledger']);
   assert.deepEqual(publicationProductIds('bitcoin-knots-2026-10-28-security-alert', 'Bitcoin Core'), []);
   assert.deepEqual(publicationProductIds('liana-2026-12-14-security-alert', 'ledger taproot signing'), ['ledger', 'liana']);
   for (const product of ['ElectrumX server', 'LedgerLive', 'Ledger2', 'яLedger', 'Ledgerя',
@@ -179,7 +182,7 @@ test('word matching respects exact, editorial and package boundaries', () => {
 
 test('catalogue aliases select one family and reviewed assignments contain valid distinct IDs', () => {
   const ids = Object.keys(catalogue);
-  assert.equal(ids.length, 54);
+  assert.equal(ids.length, 55);
   assert.ok(!ids.includes('bitcoin-knots'));
   for (const [id, { name, aliases }] of Object.entries(catalogue)) {
     assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);

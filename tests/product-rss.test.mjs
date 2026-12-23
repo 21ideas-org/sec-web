@@ -98,6 +98,8 @@ test('the registry generates exactly the bilingual product feeds with complete o
         ['coinos-2026-12-14-security-alert', ['coinos']],
         ['coinos-2026-12-14-security-alert-upd', ['coinos']],
         ['liana-2026-12-14-security-alert', ['ledger', 'liana']],
+        ['casa-2026-12-21-security-alert', ['casa']],
+        ['casa-2026-12-21-security-alert-upd', ['casa']],
       ]);
       for (const [slug, ids] of restored) {
         assert.deepEqual(json.items.find(item => item.id === slug)?.productIds, ids, slug);
