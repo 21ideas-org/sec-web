@@ -177,6 +177,7 @@
   "keystone-2026-11-07-security-alert": ["keystone"],
   "keystone-2026-11-17-security-alert": ["dependencies", "platform-security"],
   "keystone-2026-12-02-security-alert": ["platform-security"],
+  "keystone-2026-12-21-security-alert-upd": ["platform-security"],
   "ldk-2026-10-02-security-alert": ["ldk"],
   "ledger-2026-08-27-donjon-bulletins": ["ledger"],
   "ledger-2026-08-28-qr-phishing": ["ledger"],
@@ -281,6 +282,7 @@
   "umbrel-2026-08-27-cln-update": ["umbrel", "core-lightning"],
   "umbrel-2026-11-01-security-alert": ["umbrel"],
   "umbrel-2026-11-11-security-alert": ["umbrel", "lnbits"],
+  "umbrel-2026-12-18-security-alert": ["umbrel", "dependencies"],
   "unchained-2026-10-13-security-alert": ["ledger"],
   "wasabi-2026-10-27-security-alert": ["wasabi-wallet"],
   "zeus-2026-09-18-security-alert": ["zeus"]
