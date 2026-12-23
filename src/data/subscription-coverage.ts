@@ -69,6 +69,10 @@ export const subscriptionCoverage = {
     ru: 'Обозреватели Mempool и Esplora, индексаторы electrs, ElectrumX и Fulcrum.',
     en: 'Mempool and Esplora explorers, and indexers such as electrs, ElectrumX and Fulcrum.',
   },
+  casa: {
+    ru: 'Сервис Casa, включая кошельки, мультисиг, хранилища, аккаунты и подписки.',
+    en: 'The Casa service, including wallets, multisig, vaults, accounts and subscriptions.',
+  },
   coinos: {
     ru: 'Кошелёк и сервер Coinos, включая Coinos Ark Server.',
     en: 'Coinos wallet and server, including Coinos Ark Server.',
@@ -94,8 +98,8 @@ export const subscriptionCoverage = {
     en: 'Electrum Bitcoin wallet (spesmilo/electrum).',
   },
   'external-services': {
-    ru: 'Отдельные приложения и сервисы, например Amboss, Bitrefill и Casa Wallet.',
-    en: 'Selected apps and services such as Amboss, Bitrefill and Casa Wallet.',
+    ru: 'Отдельные приложения и сервисы, например Amboss и Bitrefill.',
+    en: 'Selected apps and services such as Amboss and Bitrefill.',
   },
   fedimint: {
     ru: 'Программное обеспечение федераций Fedimint.',
