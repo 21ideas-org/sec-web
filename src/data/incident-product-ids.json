@@ -249,6 +249,7 @@
   "stacker-news-security-2026-09-18-security-alert": ["lightning-protocol"],
   "stacker-news-security-2026-09-20-security-alert": ["external-services"],
   "stacker-news-security-2026-09-21-security-alert": ["coldcard"],
+  "stacker-news-security-2027-01-01-security-alert": ["dependencies"],
   "start9-2026-08-26-cln-update": ["start9", "core-lightning"],
   "start9-2026-09-01-security-alert": ["start9", "core-lightning"],
   "start9-2026-09-15-security-alert": ["start9", "core-lightning"],
