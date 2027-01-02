@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { copyFile, writeFile } from 'node:fs/promises';
+import { copyFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { buildSite, copySite, FIXTURES, frontmatter, subscriptionItems, text, withTemporaryDirectory } from './helpers/site.mjs';
@@ -9,8 +9,8 @@ async function writeEntry(directory, id, fields, body = '') {
   await writeFile(join(directory, id + '.md'), '---\n' + header + '\n---\n' + body);
 }
 
-function build(site) {
-  const result = buildSite(site);
+function build(site, options) {
+  const result = buildSite(site, options);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 }
 
@@ -133,6 +133,102 @@ test('real updates keep their own text when the root is in the same feed', async
         }
       }
     }
+  });
+});
+
+test('editorial links connect the published Alby and Casa histories in both locales', async () => {
+  const pairs = [
+    ['alby-go-2027-01-02-security-alert', 'mynode-2027-01-02-security-alert'],
+    ['casa-2026-12-21-security-alert-upd', 'casa-2026-12-21-security-alert'],
+  ];
+  await withTemporaryDirectory(async site => {
+    const ids = new Set(pairs.flat());
+    await copySite(site, { russianIncidentIds: ids, emptyEnglishIncidents: true });
+    const english = join(site, 'src/content/en/incidents');
+    for (const id of ids) {
+      await copyFile(new URL(`../src/content/en/incidents/${id}.md`, import.meta.url), join(english, id + '.md'));
+    }
+    const path = 'src/data/incident-thread-overrides.json';
+    const catalog = JSON.parse(await text(new URL('../' + path, import.meta.url)));
+    const selected = Object.fromEntries(Object.entries(catalog).filter(([id]) => ids.has(id)));
+    const writeOverrides = (data) => writeFile(join(site, path), JSON.stringify(data));
+    const options = { now: Date.parse('2027-01-03T00:00:00.000Z') };
+
+    await writeOverrides(selected);
+    build(site, options);
+    const feedBeforeRemoval = new Map();
+    for (const locale of ['ru', 'en']) {
+      const items = await itemsMatchingRss(site, locale);
+      const directory = join(site, 'src/content', locale === 'en' ? 'en' : '', 'incidents');
+      const feed = await text(join(site, 'dist', locale, 'feed/index.html'));
+      const prefix = locale === 'en' ? 'en/' : '';
+      const home = await text(join(site, 'dist', locale, 'index.html'));
+      const stats = home.match(/(?:за год|past year)<b>(\d+)<\/b>/);
+      assert.equal(Number(stats?.[1]), 2, locale);
+      assert.match(home, /(?:всего|alerts)<b>4<\/b>/);
+      assert.ok(home.includes('data-since="2027-01-02T03:12:07.496Z"'), locale);
+      feedBeforeRemoval.set(locale, {
+        items,
+        rss: await text(join(site, 'dist', prefix + 'rss.xml')),
+        count: Number(stats[1]),
+      });
+      for (const [child, parent] of pairs) {
+        const update = items.find(item => item.id === child);
+        const root = items.find(item => item.id === parent);
+        assert.equal(update.parent, parent, child);
+        assert.equal(root.parent, undefined, parent);
+        assert.notEqual(update.incidentKey, root.incidentKey, child);
+        for (const [item, other] of [[update, root], [root, update]]) {
+          const source = frontmatter(await text(join(directory, item.id + '.md')));
+          assert.equal(item.incidentKey, source.incidentKey);
+          assert.equal(item.pubDate, source.pubDate.toISOString());
+          const page = await text(join(site, 'dist', locale, 'incidents', item.id, 'index.html'));
+          assert.ok(page.includes('class="thread"'), item.id);
+          assert.ok(page.includes(`href="/${locale}/incidents/${other.id}/"`), item.id);
+          if (locale === 'ru') {
+            assert.equal(page, await text(join(site, 'dist/incidents', item.id, 'index.html')));
+          }
+        }
+        const row = feed.split('<div class="row"').find(part => part.includes(`href="/${locale}/incidents/${child}/"`));
+        assert.ok(row?.includes('class="upd"'), child);
+      }
+    }
+
+    const removed = new Set(pairs.map(([child]) => child));
+    await writeOverrides(Object.fromEntries(Object.entries(selected).filter(([id]) => !removed.has(id))));
+    build(site, options);
+    for (const [locale, before] of feedBeforeRemoval) {
+      const prefix = locale === 'en' ? 'en/' : '';
+      const home = await text(join(site, 'dist', locale, 'index.html'));
+      assert.ok(home.includes('data-since="2027-01-02T03:51:49.346Z"'), locale);
+      assert.match(home, new RegExp(`(?:за год|past year)<b>${before.count + 2}</b>`));
+      assert.equal(await text(join(site, 'dist', prefix + 'rss.xml')), before.rss);
+      const items = await itemsMatchingRss(site, locale);
+      assert.deepEqual(before.items.map(item => {
+        if (!removed.has(item.id)) return item;
+        const { parent, ...original } = item;
+        return original;
+      }), items);
+      for (const [child, parent] of pairs) {
+        const page = await text(join(site, 'dist', locale, 'incidents', child, 'index.html'));
+        assert.ok(!page.includes(`href="/${locale}/incidents/${parent}/"`), child);
+      }
+    }
+
+    const [child, parent] = pairs[0];
+    await rm(join(english, parent + '.md'));
+    await writeOverrides(selected);
+    build(site, options);
+    const page = await text(join(site, 'dist/en/incidents', child, 'index.html'));
+    assert.ok(page.includes(`href="/ru/incidents/${parent}/">Russian incident history</a>`));
+    assert.ok(!page.includes(`href="/en/incidents/${parent}/"`));
+    const enItems = await itemsMatchingRss(site, 'en');
+    assert.equal(enItems.find(item => item.id === child).parent, parent);
+    assert.equal(enItems.some(item => item.id === parent), false);
+    const enHome = await text(join(site, 'dist/en/index.html'));
+    assert.match(enHome, /past year<b>2<\/b>/);
+    assert.match(enHome, /alerts<b>3<\/b>/);
+    assert.ok(enHome.includes('data-since="2027-01-02T03:12:07.496Z"'));
   });
 });
 

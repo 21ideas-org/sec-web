@@ -1,6 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { isEnHistoricalImport } from './en-historical-import.ts';
 import type { EnIncident } from './en-incidents.ts';
+import threadOverrides from './data/incident-thread-overrides.json' with { type: 'json' };
+import { resolveIncidentParents, resolveRussianIncidentParents } from './incident-threads.ts';
 import { publicationProductIds } from './product-subscriptions.ts';
 import { statusDiagnostic } from './status.ts';
 
@@ -54,7 +56,7 @@ const byDateDesc = <T extends { data: { pubDate: Date } }>(a: T, b: T) =>
   b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
 
 export async function allIncidents(): Promise<Incident[]> {
-  const entries = (await getCollection('incidents')).filter(live).sort(byDateDesc);
+  const entries = resolveRussianIncidentParents(await getCollection('incidents', live), threadOverrides).sort(byDateDesc);
   for (const entry of entries) {
     const diagnostic = statusDiagnostic(entry.data);
     if (diagnostic) console.warn(`[status] ${diagnostic}`);
@@ -63,7 +65,11 @@ export async function allIncidents(): Promise<Incident[]> {
 }
 
 export async function allEnIncidents(): Promise<EnIncident[]> {
-  const entries = await getCollection('enIncidents');
+  const [russian, english] = await Promise.all([
+    getCollection('incidents', live),
+    getCollection('enIncidents'),
+  ]);
+  const { english: entries } = resolveIncidentParents(russian, english, threadOverrides);
   for (const entry of entries) {
     const diagnostic = statusDiagnostic(entry.data);
     if (diagnostic) console.warn(`[status] ${diagnostic}`);
