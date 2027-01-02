@@ -65,6 +65,7 @@ test('the registry generates exactly the bilingual product feeds with complete o
     const originals = (await corpus(join(site, 'src/content/incidents'))).filter(({ data }) => !data.draft && !data.external);
     const russianBySlug = new Map(originals.map(({ id, data }) => [id, data]));
     const editions = { ru: originals, en: await corpus(join(site, 'src/content/en/incidents')) };
+    assert.deepEqual(publicationProductIds('unreviewed-mcp-alert', 'mcp server packages'), []);
     const productIds = Object.keys(catalogue).sort();
     const services = new Set();
     let largestFeed = { bytes: 0 };
@@ -104,7 +105,15 @@ test('the registry generates exactly the bilingual product feeds with complete o
         ['umbrel-2026-12-18-security-alert', ['umbrel', 'dependencies']],
         ['bitbox02-2026-12-21-security-alert', ['bitbox']],
         ['keystone-2026-12-21-security-alert', ['keystone']],
+        ['ghsa-malware-2026-12-31-security-alert', ['dependencies']],
+        ['alby-go-2027-01-02-security-alert', ['alby']],
+        ['mynode-2027-01-02-security-alert', ['alby']],
       ]);
+      const mcpReview = 'stacker-news-security-2027-01-01-security-alert';
+      const hasMcpReview = locale === 'ru' || editions.en.some(post => post.id === mcpReview);
+      assert.equal(main.filter(item => itemSlug(item) === mcpReview).length, hasMcpReview ? 1 : 0);
+      assert.equal(json.items.filter(item => item.id === mcpReview).length, hasMcpReview ? 1 : 0);
+      if (hasMcpReview) restored.set(mcpReview, ['dependencies']);
       for (const [slug, ids] of restored) {
         assert.deepEqual(json.items.find(item => item.id === slug)?.productIds, ids, slug);
         assert.deepEqual(mainItems.get(slug).category.filter(value => value.startsWith('product-id:')),
