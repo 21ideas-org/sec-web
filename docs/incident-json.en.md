@@ -65,7 +65,7 @@ renameSync(file + '.tmp', file);
 
 Set `showDetails` to `false` to omit descriptions and actions for ordinary alerts. Warnings still appear.
 
-Each update has its own `id` and `url`. Use `id` to detect duplicates within the feed. Several updates can share a `parent` or `incidentKey`. The script also prints the original alert’s URL when available.
+Each update has its own `id` and `url`. Use `id` to detect duplicates within the feed. Posts in the same thread can have different original `incidentKey` values. Group updates by `parent` and roots by `id`. The script also prints the original alert’s URL when available.
 
 ## Polling the feed
 
@@ -93,7 +93,7 @@ The root object contains `version` (the integer `2`) and `items` (an array of pu
 | `links` | An array of `{label, url}` objects from the publication. URLs must be absolute HTTP(S) URLs without credentials. Links with literal ASCII control characters (C0 and DEL) are omitted. Percent encoding is preserved. Supported links to the same X post are deduplicated to one canonical link. |
 | `productIds` | Required array of unique subscription IDs for this publication. A publication with an empty array remains eligible for the general feed. Updates can have their own set of IDs. |
 | `product`, `vendor` | Optional display strings for the product and the vendor or source named in the publication. Known variants are normalized, and unknown values keep their original spelling. |
-| `incidentKey`, `parent` | Optional strings. `incidentKey` groups posts about one incident. For updates, `parent` is the original alert’s ID. The original may be missing from the feed, for example if it was imported. |
+| `incidentKey`, `parent` | Optional strings. `incidentKey` preserves the publication’s original key. For updates, `parent` is the thread root’s ID after editorial links are applied. The root may be missing from the feed, for example if it was imported. |
 | `unsafeInstruction`, `hijacked` | Optional flags emitted with the value `true`. `unsafeInstruction` marks an unsafe instruction in the publication and suppresses status facts. `hijacked` marks signs that an official account was compromised. Either flag results in an empty `links` array. |
 
 Ignore unknown fields so clients can accept additions to JSON v2. Render strings as plain text, preserve line breaks and disable automatic links. Use `url` for the article and `links` for sources. Some names use `[.]` in place of dots. The feed excludes the raw Markdown body.

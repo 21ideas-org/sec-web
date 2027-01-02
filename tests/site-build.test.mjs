@@ -1079,7 +1079,9 @@ links: [{label: Source, url: "https://source.example/advice"}]
     assert.ok(index.includes('data-since="2034-09-03T23:59:59.000Z"'), 'late updates must not reset the root counter');
     const entries = [...await corpus(join(site, 'src/content/incidents')), ...await corpus(join(site, 'src/content/archive'))];
     const own = entries.filter(({ data }) => !data.external && !data.draft);
-    const recentRoots = own.filter(({ data }) => !data.parent && data.pubDate.valueOf() >= Date.now() - 365 * 864e5);
+    const overrides = JSON.parse(await text(join(site, 'src/data/incident-thread-overrides.json')));
+    const recentRoots = own.filter(({ id, data }) =>
+      !(Object.hasOwn(overrides, id) ? overrides[id] : data.parent) && data.pubDate.valueOf() >= Date.now() - 365 * 864e5);
     for (const { id } of own) {
       assert.ok(feed.includes(`href="/ru/incidents/${id}/"`), `${id} missing from full Russian feed`);
       assert.ok(existsSync(join(site, 'dist/incidents', id, 'index.html')), `${id} missing its page`);

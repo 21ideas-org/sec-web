@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +40,10 @@ export async function copySite(target, { emptyEnglishIncidents = false, russianI
     const incidents = join(target, 'src/content/en/incidents');
     await rm(incidents, { recursive: true, force: true });
     await mkdir(incidents, { recursive: true });
+  }
+  if (russianIncidentIds && emptyEnglishIncidents) {
+    // A reduced fixture corpus owns its editorial relationships.
+    await writeFile(join(target, 'src/data/incident-thread-overrides.json'), '{}');
   }
   await symlink(join(REPOSITORY, 'node_modules'), join(target, 'node_modules'), 'dir');
 }
